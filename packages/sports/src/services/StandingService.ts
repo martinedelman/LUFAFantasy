@@ -382,7 +382,9 @@ export class StandingService {
   private isCountableStandingGame(game: Game): boolean {
     const isRelevantStatus = game.status === "in_progress" || game.status === "completed";
     const isRegularSeason = !game.phase || game.phase === "regular";
-    return isRelevantStatus && isRegularSeason;
+    // Guest games of a "groups_playoffs" tournament are official but never count for a table.
+    const countsForStandings = game.format?.countsForStandings !== false;
+    return isRelevantStatus && isRegularSeason && countsForStandings;
   }
 
   /**

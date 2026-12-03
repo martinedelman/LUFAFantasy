@@ -4400,6 +4400,7 @@ export const TournamentScalarFieldEnum = {
   status: 'status',
   format: 'format',
   playoffCriteria: 'playoffCriteria',
+  structure: 'structure',
   rules: 'rules',
   prizes: 'prizes',
   modality: 'modality',
@@ -4502,6 +4503,17 @@ export const GameScalarFieldEnum = {
   score: 'score',
   statistics: 'statistics',
   notes: 'notes',
+  formatCode: 'formatCode',
+  stage: 'stage',
+  groupCode: 'groupCode',
+  countsForStandings: 'countsForStandings',
+  fieldNumber: 'fieldNumber',
+  homeSource: 'homeSource',
+  awaySource: 'awaySource',
+  label: 'label',
+  decidesPlaces: 'decidesPlaces',
+  exclusiveSlot: 'exclusiveSlot',
+  assignmentLocked: 'assignmentLocked',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4731,7 +4743,11 @@ export type TournamentDivisionScalarFieldEnum = (typeof TournamentDivisionScalar
 export const TournamentTeamScalarFieldEnum = {
   tournamentId: 'tournamentId',
   teamId: 'teamId',
-  ordinal: 'ordinal'
+  ordinal: 'ordinal',
+  groupCode: 'groupCode',
+  isGuest: 'isGuest',
+  fixedFinalPosition: 'fixedFinalPosition',
+  code: 'code'
 } as const
 
 export type TournamentTeamScalarFieldEnum = (typeof TournamentTeamScalarFieldEnum)[keyof typeof TournamentTeamScalarFieldEnum]

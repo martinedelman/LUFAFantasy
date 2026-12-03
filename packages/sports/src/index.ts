@@ -13,3 +13,6 @@ export * from "./services/StatisticsService";
 export * from "./services/TeamDefenseRankingService";
 export * from "./services/TeamService";
 export * from "./services/TournamentService";
+export * from "./services/TournamentBracketService";
+export * from "./services/groupsPlayoffs";
+export * from "./services/groupsPlayoffsSeed";

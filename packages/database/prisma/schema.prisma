@@ -69,6 +69,9 @@ model Tournament {
   status               String    @default("upcoming")
   format               String    @default("league")
   playoffCriteria      String?   @map("playoff_criteria")
+  /// Config of a "groups_playoffs" tournament: fields, timezone, groups,
+  /// schedule breaks, tiebreakers and the manual order of a group draw.
+  structure            Json?
   rules                Json?
   prizes               Json?
   /// "flag" | "tackle". Games, standings and stats inherit it via tournament_id.
@@ -237,6 +240,23 @@ model Game {
   score           Json
   statistics      Json
   notes           String?
+  /// Fixture id inside a "groups_playoffs" tournament (G01, CF1, SO1, FINAL).
+  formatCode         String?   @map("format_code")
+  /// group | guest | quarterfinal | semifinal_gold | semifinal_silver | place_7 | place_5 | place_3 | final
+  stage              String?
+  groupCode          String?   @map("group_code")
+  countsForStandings Boolean   @default(true) @map("counts_for_standings")
+  /// 1-based field ("Cancha 1") from the tournament structure.
+  fieldNumber        Int?      @map("field_number")
+  /// Where each side comes from: {type:"group_position",group,position} | {type:"winner_of"|"loser_of",code}
+  homeSource         Json?     @map("home_source")
+  awaySource         Json?     @map("away_source")
+  label              String?
+  /// Final places this game decides, winner first ([1, 2]).
+  decidesPlaces      Json?     @map("decides_places")
+  exclusiveSlot      Boolean   @default(false) @map("exclusive_slot")
+  /// An admin forced the matchup; automatic resolution leaves it alone.
+  assignmentLocked   Boolean   @default(false) @map("assignment_locked")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
@@ -254,6 +274,7 @@ model Game {
   @@index([phase])
   @@index([tournamentId, divisionId, playoffSlot])
   @@index([week])
+  @@index([tournamentId, formatCode])
   @@map("games")
 }
 
@@ -531,9 +552,17 @@ model TournamentDivision {
 }
 
 model TournamentTeam {
-  tournamentId String @map("tournament_id")
-  teamId       String @map("team_id")
-  ordinal      Int    @default(0)
+  tournamentId       String  @map("tournament_id")
+  teamId             String  @map("team_id")
+  ordinal            Int     @default(0)
+  /// Group of a "groups_playoffs" tournament ("A", "B"); null for a guest.
+  groupCode          String? @map("group_code")
+  /// Guest team: plays official games that never count for a group table.
+  isGuest            Boolean @default(false) @map("is_guest")
+  /// Final place known in advance (a guest that skips the playoffs).
+  fixedFinalPosition Int?    @map("fixed_final_position")
+  /// Code used by the fixture ("A1", "B3", "X").
+  code               String?
 
   tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
   team       Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)

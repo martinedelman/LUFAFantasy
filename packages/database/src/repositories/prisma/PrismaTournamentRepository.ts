@@ -107,6 +107,10 @@ export class PrismaTournamentRepository implements ITournamentRepository {
   }
 
   private async syncMemberships(tx: any, tournamentId: string, divisions: unknown[], teams: unknown[]): Promise<void> {
+    // Keep the "groups_playoffs" data (group, guest, code) of teams that stay in the tournament.
+    const previous = new Map<string, any>(
+      (await tx.tournamentTeam.findMany({ where: { tournamentId } })).map((row: any) => [row.teamId, row]),
+    );
     await tx.tournamentDivision.deleteMany({ where: { tournamentId } });
     await tx.tournamentTeam.deleteMany({ where: { tournamentId } });
     if (divisions.length) {
@@ -116,7 +120,18 @@ export class PrismaTournamentRepository implements ITournamentRepository {
     }
     if (teams.length) {
       await tx.tournamentTeam.createMany({
-        data: teams.map((teamId, ordinal) => ({ tournamentId, teamId: String(teamId), ordinal })),
+        data: teams.map((teamId, ordinal) => {
+          const kept = previous.get(String(teamId));
+          return {
+            tournamentId,
+            teamId: String(teamId),
+            ordinal,
+            groupCode: kept?.groupCode ?? null,
+            isGuest: kept?.isGuest ?? false,
+            fixedFinalPosition: kept?.fixedFinalPosition ?? null,
+            code: kept?.code ?? null,
+          };
+        }),
       });
     }
   }

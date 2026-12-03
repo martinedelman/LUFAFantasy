@@ -5,3 +5,4 @@ export type { IPlayerRepository, PlayerModalityProfile } from "./IPlayerReposito
 export type { IStandingRepository } from "./IStandingRepository";
 export type { ITeamRepository } from "./ITeamRepository";
 export type { ITournamentRepository } from "./ITournamentRepository";
+export type { ITournamentFormatRepository, TournamentFormatRecord } from "./ITournamentFormatRepository";
