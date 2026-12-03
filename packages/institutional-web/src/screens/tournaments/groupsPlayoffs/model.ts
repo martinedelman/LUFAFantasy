@@ -134,39 +134,42 @@ export const STATUS_LABELS: Record<GameStatus, string> = {
   cancelled: "Cancelado",
 };
 
-/** Palette taken from the official fixture image. */
+/** Group colors from the official fixture image, used as accents on the site's light UI. */
 const GROUP_PALETTE = [
-  { card: "bg-[#2f6fdb]", chip: "bg-[#5b8fe8]", text: "text-[#9cc0ff]", dot: "bg-[#2f6fdb]" },
-  { card: "bg-[#e07a2e]", chip: "bg-[#f09a55]", text: "text-[#ffb27a]", dot: "bg-[#e07a2e]" },
-  { card: "bg-[#7c4dcc]", chip: "bg-[#9a74de]", text: "text-[#c7adff]", dot: "bg-[#7c4dcc]" },
-  { card: "bg-[#c2416b]", chip: "bg-[#d86a8e]", text: "text-[#ff9fbf]", dot: "bg-[#c2416b]" },
+  { chip: "bg-[#2f6fdb]", accent: "border-l-[#2f6fdb]", label: "text-[#2557b3]", dot: "bg-[#2f6fdb]" },
+  { chip: "bg-[#e07a2e]", accent: "border-l-[#e07a2e]", label: "text-[#b35a17]", dot: "bg-[#e07a2e]" },
+  { chip: "bg-[#7c4dcc]", accent: "border-l-[#7c4dcc]", label: "text-[#5f37a8]", dot: "bg-[#7c4dcc]" },
+  { chip: "bg-[#c2416b]", accent: "border-l-[#c2416b]", label: "text-[#9b2f53]", dot: "bg-[#c2416b]" },
 ];
-export const GUEST_STYLE = { card: "bg-[#137a72]", chip: "bg-[#21a497]", text: "text-[#7fe0d5]", dot: "bg-[#137a72]" };
+export const GUEST_STYLE = { chip: "bg-[#137a72]", accent: "border-l-[#137a72]", label: "text-[#0f6159]", dot: "bg-[#137a72]" };
 
 export function groupStyle(groups: { code: string }[], code: string | null | undefined) {
   const index = groups.findIndex((group) => group.code === code);
   return index >= 0 ? GROUP_PALETTE[index % GROUP_PALETTE.length] : GUEST_STYLE;
 }
 
-export function stageCardClass(game: BracketGame, groups: { code: string }[]): string {
+/** Card surface and label color per stage: white cards with a colored left border. */
+export function stageCardStyle(game: BracketGame, groups: { code: string }[]): { card: string; label: string } {
   switch (game.stage) {
-    case "group":
-      return `${groupStyle(groups, game.groupCode).card} text-white`;
+    case "group": {
+      const style = groupStyle(groups, game.groupCode);
+      return { card: `bg-white ${style.accent}`, label: style.label };
+    }
     case "guest":
-      return `${GUEST_STYLE.card} text-white`;
+      return { card: `bg-white ${GUEST_STYLE.accent}`, label: GUEST_STYLE.label };
     case "quarterfinal":
-      return "border border-slate-500/60 bg-[#283553] text-white";
+      return { card: "bg-white border-l-slate-500", label: "text-slate-600" };
     case "semifinal_gold":
     case "place_3":
-      return "bg-[#d4a62a] text-[#1b1606]";
+      return { card: "bg-amber-50 border-l-amber-500", label: "text-amber-700" };
     case "final":
-      return "bg-gradient-to-b from-[#f1cf55] to-[#d4a62a] text-[#1b1606] ring-2 ring-[#f6dc7a]";
+      return { card: "bg-amber-50 border-l-amber-500 ring-1 ring-amber-300", label: "text-amber-700" };
     case "semifinal_silver":
     case "place_5":
     case "place_7":
-      return "bg-[#8a97ab] text-white";
+      return { card: "bg-gray-50 border-l-gray-400", label: "text-gray-600" };
     default:
-      return "bg-slate-600 text-white";
+      return { card: "bg-white border-l-gray-300", label: "text-gray-600" };
   }
 }
 

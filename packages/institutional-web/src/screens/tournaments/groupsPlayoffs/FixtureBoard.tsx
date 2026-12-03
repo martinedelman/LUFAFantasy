@@ -52,19 +52,19 @@ export default function FixtureBoard({
         const teamPlaysToday = !teamFilter || day.games.some((game) => gameHasTeam(game, teamFilter));
 
         return (
-          <section key={day.date} className="rounded-2xl bg-[#1b2740] p-4 text-white shadow-lg sm:p-5">
+          <section key={day.date} className="rounded-lg bg-white p-4 shadow sm:p-5">
             <header className="mb-3">
-              <h3 className="text-xl font-extrabold">
+              <h3 className="text-xl font-semibold text-gray-900">
                 {formatDayTitle(day.date)} · {day.isPlayoffs ? "Playoffs" : "Grupos"}
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-sm text-gray-500">
                 {day.isPlayoffs
                   ? "G = ganador · P = perdedor · puestos 1° a 8°"
                   : `${day.games.length} partidos${guestGames && guestName ? ` · ${guestGames} de ${guestName}` : ""}`}
               </p>
             </header>
 
-            <div className="hidden gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:grid" style={columns}>
+            <div className="hidden gap-2 text-xs font-medium uppercase tracking-wider text-gray-500 sm:grid" style={columns}>
               <span>Hora</span>
               {fields.map((field) => (
                 <span key={field}>{field}</span>
@@ -72,7 +72,7 @@ export default function FixtureBoard({
             </div>
 
             {!teamPlaysToday && (
-              <p className="mt-3 rounded-lg border border-dashed border-slate-600 p-4 text-center text-sm text-slate-300">
+              <p className="mt-3 rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500">
                 {teamsById.get(teamFilter)?.name} no juega esta jornada
                 {day.isPlayoffs ? " (o su cruce todavía no está definido)" : ""}.
               </p>
@@ -84,11 +84,11 @@ export default function FixtureBoard({
                   if (row.kind === "break") {
                     return (
                       <div key={`break-${row.time}`} className="grid items-stretch gap-2 sm:grid" style={columns}>
-                        <span className="self-center text-sm font-bold text-slate-200">
+                        <span className="self-center text-sm font-semibold text-gray-700">
                           {shortHour(row.time)}–{shortHour(row.end)}
                         </span>
                         <div
-                          className="flex min-h-[56px] items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.06)_0_10px,transparent_10px_20px)] px-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-slate-100 ring-1 ring-white/10"
+                          className="flex min-h-[56px] items-center justify-center rounded-lg bg-[repeating-linear-gradient(135deg,rgba(100,116,139,0.08)_0_10px,transparent_10px_20px)] px-3 text-center text-sm font-semibold uppercase tracking-[0.16em] text-gray-600 ring-1 ring-gray-200"
                           style={{ gridColumn: `span ${fields.length} / span ${fields.length}` }}
                         >
                           {row.label}
@@ -99,7 +99,7 @@ export default function FixtureBoard({
 
                   return (
                     <div key={row.time} className="grid items-stretch gap-2" style={columns}>
-                      <span className="self-center text-sm font-bold text-slate-200">{row.time}</span>
+                      <span className="self-center text-sm font-semibold text-gray-700">{row.time}</span>
                       {row.spanning ? (
                         <div style={{ gridColumn: `span ${fields.length} / span ${fields.length}` }}>
                           <GameCard
@@ -129,7 +129,7 @@ export default function FixtureBoard({
                           ) : (
                             <div
                               key={`empty-${index}`}
-                              className="min-h-[64px] rounded-lg border border-dashed border-slate-600/70"
+                              className="min-h-[64px] rounded-md border border-dashed border-gray-300"
                               aria-label={`${fields[index]} libre`}
                             />
                           ),
@@ -141,7 +141,7 @@ export default function FixtureBoard({
               <div className="grid gap-2" style={columns}>
                 <span />
                 <p
-                  className="rounded-lg border border-dashed border-slate-600/70 py-3 text-center text-xs tracking-wide text-slate-400"
+                  className="rounded-md border border-dashed border-gray-300 py-3 text-center text-xs tracking-wide text-gray-500"
                   style={{ gridColumn: `span ${fields.length} / span ${fields.length}` }}
                 >
                   {day.isPlayoffs

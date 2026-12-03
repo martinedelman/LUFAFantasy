@@ -31,9 +31,9 @@ export default function BracketBoard(props: BracketBoardProps) {
         );
         if (!games.length) return null;
         return (
-          <section key={column.title} className="rounded-2xl bg-[#1b2740] p-4 text-white shadow-lg">
-            <h3 className="text-lg font-extrabold">{column.title}</h3>
-            <p className="mb-3 text-xs text-slate-400">{column.subtitle}</p>
+          <section key={column.title} className="rounded-lg bg-white p-4 shadow">
+            <h3 className="text-lg font-semibold text-gray-900">{column.title}</h3>
+            <p className="mb-3 text-sm text-gray-500">{column.subtitle}</p>
             <div className="space-y-3">
               {games.map((game) => (
                 <GameCard

@@ -123,11 +123,11 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-[#121a2c] p-4 text-white shadow-lg sm:p-6">
+      <div className="rounded-lg bg-white p-4 shadow sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h2 className="text-2xl font-extrabold sm:text-3xl">Fixture</h2>
-            <p className="mt-1 text-sm text-slate-300">
+            <h2 className="text-xl font-semibold text-gray-900">Fixture</h2>
+            <p className="mt-1 text-sm text-gray-500">
               {view.structure.groups.length} grupos
               {guests.length ? ` + ${guests.map((team) => team.name).join(", ")} (invitado)` : ""} · {view.structure.fields.length}{" "}
               canchas · partidos de {view.structure.matchDurationMinutes} min
@@ -135,22 +135,22 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             {groupLegend.map((group) => (
-              <div key={group.label} className={`rounded-lg px-3 py-2 ${group.style.card}`}>
-                <p className="text-sm font-bold">{group.label}</p>
-                <p className="text-xs text-white/85">{group.teams.map((team) => team.name).join(" · ")}</p>
+              <div key={group.label} className={`rounded-md border border-l-4 border-t-[color:var(--border)] border-r-[color:var(--border)] border-b-[color:var(--border)] bg-white px-3 py-2 ${group.style.accent}`}>
+                <p className={`text-sm font-semibold ${group.style.label}`}>{group.label}</p>
+                <p className="text-xs text-gray-600">{group.teams.map((team) => team.name).join(" · ")}</p>
               </div>
             ))}
             {guests.map((team) => (
-              <div key={team.teamId} className={`rounded-lg px-3 py-2 ${GUEST_STYLE.card}`}>
-                <p className="text-sm font-bold">{team.name}</p>
-                <p className="text-xs text-white/85">Invitado · no suma para los grupos</p>
+              <div key={team.teamId} className={`rounded-md border border-l-4 border-t-[color:var(--border)] border-r-[color:var(--border)] border-b-[color:var(--border)] bg-white px-3 py-2 ${GUEST_STYLE.accent}`}>
+                <p className={`text-sm font-semibold ${GUEST_STYLE.label}`}>{team.name}</p>
+                <p className="text-xs text-gray-600">Invitado · no suma para los grupos</p>
               </div>
             ))}
           </div>
         </div>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div role="tablist" aria-label="Secciones del torneo" className="flex flex-wrap gap-1 rounded-lg bg-white/5 p-1">
+          <div role="tablist" aria-label="Secciones del torneo" className="flex flex-wrap gap-1 rounded-lg bg-[var(--background)] p-1">
             {TABS.map((item) => (
               <button
                 key={item.id}
@@ -158,8 +158,8 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
                 aria-selected={tab === item.id}
                 type="button"
                 onClick={() => selectTab(item.id)}
-                className={`rounded-md px-3 py-1.5 text-sm font-semibold ${
-                  tab === item.id ? "bg-white text-slate-900" : "text-slate-200 hover:bg-white/10"
+                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                  tab === item.id ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
                 }`}
               >
                 {item.label}
@@ -167,12 +167,12 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 text-sm text-slate-300">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
               Mi equipo
               <select
                 value={teamFilter}
                 onChange={(event) => setTeamFilter(event.target.value)}
-                className="rounded-md border border-white/15 bg-[#1b2740] px-2 py-1.5 text-sm text-white"
+                className="rounded-md border-gray-300 py-1.5 pl-3 pr-8 text-sm text-gray-900 focus:border-green-500 focus:outline-none focus:ring-green-500"
               >
                 <option value="">Todos</option>
                 {sortedTeams.map((team) => (
@@ -186,7 +186,7 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
               <button
                 type="button"
                 onClick={recalculate}
-                className="rounded-md bg-white/10 px-3 py-1.5 text-sm font-semibold hover:bg-white/20"
+                className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
               >
                 Recalcular cruces
               </button>
@@ -223,7 +223,7 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
         />
       )}
       {tab === "grupos" && (
-        <GroupTables view={view} teamsById={teamsById} teamFilter={teamFilter} isAdmin={isAdmin} onResolveDraw={setDrawTable} />
+        <GroupTables view={view} teamsById={teamsById} isAdmin={isAdmin} onResolveDraw={setDrawTable} />
       )}
       {tab === "llave" && (
         <BracketBoard

@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { StandingsTable } from "../../../components/StandingsTable";
+import { toGroupStandingsTables } from "../../standings/groupStandings";
 import {
   GUEST_STYLE,
   formatDayTitle,
@@ -15,103 +17,67 @@ import {
 interface GroupTablesProps {
   view: BracketView;
   teamsById: Map<string, FormatTeam>;
-  teamFilter: string;
   isAdmin: boolean;
   onResolveDraw: (group: GroupStandings) => void;
 }
 
-const signed = (value: number) => (value > 0 ? `+${value}` : String(value));
-
-export function GroupTables({ view, teamsById, teamFilter, isAdmin, onResolveDraw }: GroupTablesProps) {
-  const showTies = view.structure.allowGroupTies;
-  const headers = ["PJ", "PG", ...(showTies ? ["PE"] : []), "PP", "PF", "PC", "DIF"];
+/** One table per group with the same table component as the Posiciones page. */
+export function GroupTables({ view, teamsById, isAdmin, onResolveDraw }: GroupTablesProps) {
+  const router = useRouter();
+  const tables = toGroupStandingsTables(view);
 
   return (
-    <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-2">
-        {view.groups.map((table) => {
-          const group = view.structure.groups.find((item) => item.code === table.group);
-          const style = groupStyle(view.structure.groups, table.group);
-          const pendingDraw = table.complete && !table.resolved;
-          const hasDraw = Boolean(view.structure.manualGroupOrder?.[table.group]?.length);
-          return (
-            <section key={table.group} className="overflow-hidden rounded-2xl bg-[#1b2740] text-white shadow-lg">
-              <header className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 ${style.card}`}>
-                <div>
-                  <h3 className="text-lg font-extrabold">{group?.name || `Grupo ${table.group}`}</h3>
-                  <p className="text-xs text-white/85">
-                    {table.gamesPlayed} de {table.gamesTotal} partidos jugados
-                    {table.resolved ? " · posiciones definidas" : ""}
-                  </p>
-                </div>
+    <div className="space-y-6">
+      {tables.map(({ code, name, table, standings }) => {
+        const style = groupStyle(view.structure.groups, code);
+        const pendingDraw = table.complete && !table.resolved;
+        const hasDraw = Boolean(view.structure.manualGroupOrder?.[code]?.length);
+        return (
+          <section key={code} aria-labelledby={`group-table-${code}`} className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className={`h-3 w-3 rounded-full ${style.dot}`} aria-hidden="true" />
+                <h3 id={`group-table-${code}`} className="text-xl font-semibold text-gray-900">
+                  {name}
+                </h3>
                 {pendingDraw && (
-                  <span className="rounded-full bg-amber-300 px-2.5 py-1 text-xs font-bold text-amber-950">Sorteo pendiente</span>
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                    Sorteo pendiente
+                  </span>
                 )}
-              </header>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[480px] text-sm">
-                  <thead className="text-[11px] uppercase tracking-wider text-slate-400">
-                    <tr>
-                      <th className="px-3 py-2 text-left font-semibold">#</th>
-                      <th className="px-2 py-2 text-left font-semibold">Equipo</th>
-                      {headers.map((header) => (
-                        <th key={header} className="px-2 py-2 text-right font-semibold">
-                          {header}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {table.rows.map((row) => {
-                      const team = teamsById.get(row.teamId);
-                      const highlighted = teamFilter === row.teamId;
-                      return (
-                        <tr
-                          key={row.teamId}
-                          className={`border-t border-white/5 ${highlighted ? "bg-white/10" : ""}`}
-                        >
-                          <td className="px-3 py-2 font-bold text-slate-300">{row.position}</td>
-                          <td className="px-2 py-2 font-semibold">
-                            <Link href={`/teams/${row.teamId}`} className="hover:underline">
-                              {team?.name || row.teamId}
-                            </Link>
-                            {table.complete && row.needsDraw && (
-                              <span className="ml-2 text-[11px] font-semibold text-amber-300">empatado</span>
-                            )}
-                            {row.decidedByDraw && <span className="ml-2 text-[11px] text-slate-400">(sorteo)</span>}
-                          </td>
-                          <td className="px-2 py-2 text-right tabular-nums">{row.played}</td>
-                          <td className="px-2 py-2 text-right tabular-nums">{row.wins}</td>
-                          {showTies && <td className="px-2 py-2 text-right tabular-nums">{row.ties}</td>}
-                          <td className="px-2 py-2 text-right tabular-nums">{row.losses}</td>
-                          <td className="px-2 py-2 text-right tabular-nums">{row.pointsFor}</td>
-                          <td className="px-2 py-2 text-right tabular-nums">{row.pointsAgainst}</td>
-                          <td className="px-2 py-2 text-right font-semibold tabular-nums">{signed(row.pointDifferential)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                {hasDraw && !pendingDraw && (
+                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+                    Definido por sorteo
+                  </span>
+                )}
               </div>
-              {isAdmin && table.complete && (pendingDraw || hasDraw) && (
-                <div className="border-t border-white/5 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <p className="text-sm text-gray-500">
+                  {table.gamesPlayed} de {table.gamesTotal} partidos jugados
+                </p>
+                {isAdmin && table.complete && (pendingDraw || hasDraw) && (
                   <button
                     type="button"
                     onClick={() => onResolveDraw(table)}
-                    className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20"
+                    className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
                   >
                     {pendingDraw ? "Resolver sorteo" : "Editar sorteo"}
                   </button>
-                </div>
-              )}
-            </section>
-          );
-        })}
-      </div>
+                )}
+              </div>
+            </div>
+            <StandingsTable
+              standings={standings}
+              emptyMessage="No hay equipos en este grupo"
+              onRowClick={(standing) => router.push(`/teams/${standing.team._id}`)}
+            />
+          </section>
+        );
+      })}
 
       <GuestCards view={view} teamsById={teamsById} />
 
-      <p className="text-xs text-slate-500">
+      <p className="text-sm text-gray-500">
         Solo cuentan los partidos entre equipos del mismo grupo. Un empate vale medio partido ganado. Desempate: victorias →
         resultado entre ellos (si empatan 2) → diferencia de puntos → menos puntos en contra → sorteo.
       </p>
@@ -127,10 +93,10 @@ function GuestCards({ view, teamsById }: { view: BracketView; teamsById: Map<str
         const team = teamsById.get(record.teamId);
         const games = view.games.filter((game) => gameHasTeam(game, record.teamId));
         return (
-          <section key={record.teamId} className="rounded-2xl bg-[#1b2740] p-4 text-white shadow-lg">
-            <header className={`-mx-4 -mt-4 mb-3 rounded-t-2xl px-4 py-3 ${GUEST_STYLE.card}`}>
-              <h3 className="text-lg font-extrabold">{team?.name}</h3>
-              <p className="text-xs text-white/85">
+          <section key={record.teamId} className={`rounded-lg border-l-4 bg-white p-4 shadow sm:p-5 ${GUEST_STYLE.accent}`}>
+            <header className="mb-3">
+              <h3 className={`text-xl font-semibold ${GUEST_STYLE.label}`}>{team?.name}</h3>
+              <p className="text-sm text-gray-500">
                 Invitado · {record.played} de {games.length} partidos · {record.wins} G · {record.losses} P
                 {record.ties ? ` · ${record.ties} E` : ""} · no suma para la tabla de los grupos
                 {team?.fixedFinalPosition ? ` · termina ${team.fixedFinalPosition}°` : ""}
@@ -145,23 +111,32 @@ function GuestCards({ view, teamsById }: { view: BracketView; teamsById: Map<str
                 const { date, time } = zonedParts(game.scheduledDate, view.structure.timezone);
                 const done = game.status === "completed";
                 return (
-                  <li key={game.id} className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2 text-sm">
+                  <li
+                    key={game.id}
+                    className="flex items-center justify-between rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900"
+                  >
                     <span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-gray-500">
                         {formatDayTitle(date)} · {time}
                       </span>
                       <br />
                       vs{" "}
-                      <span className={`rounded px-1 font-semibold ${groupStyle(view.structure.groups, rival?.groupCode).chip}`}>
+                      <span
+                        className={`rounded px-1 font-semibold text-white ${groupStyle(view.structure.groups, rival?.groupCode).chip}`}
+                      >
                         {rival?.name}
                       </span>
                     </span>
                     {done ? (
-                      <span className={`font-mono font-bold ${own > other ? "text-emerald-300" : own < other ? "text-red-300" : ""}`}>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          own > other ? "bg-green-100 text-green-800" : own < other ? "bg-red-100 text-red-800" : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
                         {own > other ? "G" : own < other ? "P" : "E"} {own}–{other}
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-400">Programado</span>
+                      <span className="text-xs text-gray-500">Programado</span>
                     )}
                   </li>
                 );
@@ -177,26 +152,30 @@ function GuestCards({ view, teamsById }: { view: BracketView; teamsById: Map<str
 export function FinalPositions({ view, teamsById }: { view: BracketView; teamsById: Map<string, FormatTeam> }) {
   const medal = (position: number) =>
     position === 1
-      ? "bg-gradient-to-r from-[#f1cf55] to-[#d4a62a] text-[#1b1606]"
+      ? "border-amber-300 bg-amber-50"
       : position === 2
-        ? "bg-slate-300 text-slate-900"
+        ? "border-gray-300 bg-gray-50"
         : position === 3
-          ? "bg-[#c98a4b] text-white"
-          : "bg-white/5 text-white";
+          ? "border-orange-200 bg-orange-50"
+          : "border-gray-200 bg-white";
+  const icon = (position: number) => (position === 1 ? "🥇" : position === 2 ? "🥈" : position === 3 ? "🥉" : null);
   return (
-    <section className="rounded-2xl bg-[#1b2740] p-4 text-white shadow-lg sm:p-5">
-      <h3 className="mb-3 text-xl font-extrabold">Posiciones finales</h3>
+    <section className="rounded-lg bg-white p-4 shadow sm:p-6">
+      <h3 className="mb-4 text-xl font-semibold text-gray-900">Posiciones finales</h3>
       <ol className="space-y-2">
         {view.finalPositions.map((item) => {
           const team = item.teamId ? teamsById.get(item.teamId) : undefined;
           const game = view.games.find((entry) => entry.code === item.decidedBy);
           return (
-            <li key={item.position} className={`flex items-center justify-between rounded-lg px-4 py-2.5 ${medal(item.position)}`}>
+            <li
+              key={item.position}
+              className={`flex items-center justify-between rounded-md border px-4 py-2.5 text-gray-900 ${medal(item.position)}`}
+            >
               <span className="flex items-center gap-3">
-                <span className="w-8 text-lg font-extrabold">{item.position}°</span>
-                <span className="font-semibold">{team?.name || "A definir"}</span>
+                <span className="w-10 text-lg font-semibold">{icon(item.position) || `${item.position}°`}</span>
+                <span className={team ? "font-medium" : "text-gray-400"}>{team?.name || "A definir"}</span>
               </span>
-              <span className="text-xs opacity-75">
+              <span className="text-xs text-gray-500">
                 {item.decidedBy === "fixed" ? "Invitado" : game?.label || item.decidedBy}
               </span>
             </li>
