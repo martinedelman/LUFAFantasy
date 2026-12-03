@@ -111,7 +111,7 @@ POST /api/teams
 POST /api/teams/:id/players
 POST /api/tournaments
 POST /api/tournaments/:id/bracket/resolve
-POST /api/webhooks/mercado-pago
+POST /api/webhooks/handy/:orderId
 PUT /api/games
 PUT /api/games/:id
 PUT /api/games/:id/result
