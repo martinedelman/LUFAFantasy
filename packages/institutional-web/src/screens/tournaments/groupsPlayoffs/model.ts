@@ -22,6 +22,7 @@ export interface FormatTeam {
   name: string;
   shortName?: string | null;
   logo?: string | null;
+  colors?: { primary?: string; secondary?: string } | null;
   code?: string | null;
   groupCode?: string | null;
   isGuest: boolean;

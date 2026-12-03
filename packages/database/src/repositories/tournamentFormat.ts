@@ -29,6 +29,7 @@ export class PrismaTournamentFormatRepository implements ITournamentFormatReposi
         name: membership.team?.name || "",
         shortName: membership.team?.shortName ?? null,
         logo: membership.team?.logo ?? null,
+        colors: membership.team?.colors ?? null,
         code: membership.code ?? null,
         groupCode: membership.groupCode ?? null,
         isGuest: Boolean(membership.isGuest),
