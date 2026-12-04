@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ErrorMessage from "../../components/ErrorMessage";
 import FilterAccordion from "../../components/FilterAccordion";
 import PageHero from "../../components/PageHero";
 import { StandingsSkeleton, StandingsTable, type Standing } from "../../components/StandingsTable";
 import { useCachedState } from "../../hooks/useCachedState";
+import type { BracketView } from "../tournaments/groupsPlayoffs/model";
+import { toGroupStandingsTables, type GroupStandingsTable } from "./groupStandings";
 
 const standingsHero = {
   path: "/standings",
@@ -19,6 +22,8 @@ interface Tournament {
   _id: string;
   name: string;
   year: number;
+  /** "groups_playoffs" shows one table per group instead of a division table. */
+  format?: string;
   divisions: {
     _id: string;
     name: string;
@@ -29,6 +34,8 @@ interface Tournament {
 export default function StandingsPage() {
   const router = useRouter();
   const [standings, setStandings] = useState<Standing[]>([]);
+  const [groupTables, setGroupTables] = useState<GroupStandingsTable[]>([]);
+  const [guestNames, setGuestNames] = useState<string[]>([]);
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +81,27 @@ export default function StandingsPage() {
     }
   }, [selectedTournament, selectedDivision, setFilters]);
 
+  const isGroupsFormat = tournaments.find((t) => t._id === selectedTournament)?.format === "groups_playoffs";
+
+  const fetchGroupStandings = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await fetch(`/api/tournaments/${selectedTournament}/bracket`, { cache: "no-store" });
+      const data = (await response.json()) as { success?: boolean; data?: BracketView; message?: string };
+      if (data.success && data.data) {
+        setGroupTables(toGroupStandingsTables(data.data));
+        setGuestNames(data.data.teams.filter((team) => team.isGuest).map((team) => team.name));
+      } else {
+        setError(data.message || "Error al cargar las tablas de los grupos");
+      }
+    } catch {
+      setError("Error de conexión. Por favor, intenta de nuevo.");
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedTournament]);
+
   const fetchStandings = useCallback(async () => {
       if (!selectedTournament || !selectedDivision) {
       setStandings([]);
@@ -112,10 +140,17 @@ export default function StandingsPage() {
   }, [filtersHydrated, fetchTournaments]);
 
   useEffect(() => {
-    if (selectedTournament && selectedDivision) {
+    if (!selectedTournament || !tournaments.length) return;
+    if (isGroupsFormat) {
+      fetchGroupStandings();
+    } else if (selectedDivision) {
       fetchStandings();
+    } else {
+      // A tournament without divisions has nothing to load; don't leave the skeleton spinning.
+      setStandings([]);
+      setLoading(false);
     }
-  }, [selectedTournament, selectedDivision, fetchStandings]);
+  }, [selectedTournament, selectedDivision, tournaments.length, isGroupsFormat, fetchStandings, fetchGroupStandings]);
 
   const selectedTournamentData = tournaments.find((t) => t._id === selectedTournament);
   const availableDivisions = selectedTournamentData?.divisions || [];
@@ -156,7 +191,7 @@ export default function StandingsPage() {
               </select>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className={`lg:col-span-5 ${isGroupsFormat ? "hidden" : ""}`}>
               <label htmlFor="division" className="block text-sm font-medium text-gray-700">
                 División
               </label>
@@ -182,6 +217,7 @@ export default function StandingsPage() {
                 onClick={() => {
                   resetCachedFilters();
                   setStandings([]);
+                  setGroupTables([]);
                 }}
                 className="inline-flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
               >
@@ -199,8 +235,43 @@ export default function StandingsPage() {
           </div>
         )}
 
+        {/* Groups + playoffs: one independent table per group */}
+        {isGroupsFormat && (
+          <div className="space-y-8">
+            {loading
+              ? [0, 1].map((index) => <StandingsSkeleton key={index} />)
+              : groupTables.map((group) => (
+                  <section key={group.code} aria-labelledby={`group-${group.code}`}>
+                    <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                      <h2 id={`group-${group.code}`} className="text-xl font-semibold text-gray-900">
+                        {group.name}
+                      </h2>
+                      <p className="text-sm text-gray-500">
+                        {group.table.gamesPlayed} de {group.table.gamesTotal} partidos jugados
+                        {group.table.complete && !group.table.resolved ? " · sorteo pendiente" : ""}
+                      </p>
+                    </div>
+                    <StandingsTable
+                      standings={group.standings}
+                      emptyMessage="No hay equipos en este grupo"
+                      onRowClick={(standing) => router.push(`/teams/${standing.team._id}`)}
+                    />
+                  </section>
+                ))}
+            {!loading && groupTables.length > 0 && (
+              <p className="text-sm text-gray-500">
+                Solo cuentan los partidos entre equipos del mismo grupo.
+                {guestNames.length ? ` Los partidos de ${guestNames.join(", ")} no suman para estas tablas.` : ""}{" "}
+                <Link href={`/tournaments/${selectedTournament}?tab=grupos`} className="font-medium text-brand-700 hover:underline">
+                  Ver fixture y llave
+                </Link>
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Standings Table */}
-        {(selectedDivision || loading) && (
+        {!isGroupsFormat && (selectedDivision || loading) && (
           <div>
             {loading ? (
               <StandingsSkeleton />
@@ -213,7 +284,7 @@ export default function StandingsPage() {
           </div>
         )}
 
-        {!selectedDivision && !loading && (
+        {!isGroupsFormat && !selectedDivision && !loading && (
           <div className="text-center py-12 bg-white rounded-lg shadow">
             <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path

@@ -3,6 +3,7 @@ import type { GameEventType } from "@lufa/contracts/game-events";
 import { Venue } from "./valueObjects/Venue";
 import { GameScore, QuarterScore } from "./valueObjects/Score";
 import { TeamStatistics } from "./valueObjects/TeamStatistics";
+import type { GameFormatInfo } from "./GroupsPlayoffsFormat";
 
 export type GameStatus = "scheduled" | "in_progress" | "completed" | "postponed" | "cancelled";
 export type GamePhase = "regular" | "playoff" | "final";
@@ -69,6 +70,8 @@ export class Game extends AggregateRoot {
   public readonly statistics: GameStatistics;
   public readonly presentPlayers?: GamePresentPlayers;
   public readonly notes?: string;
+  /** Only for games of a "groups_playoffs" tournament. */
+  public readonly format?: GameFormatInfo;
 
   constructor(
     tournament: string,
@@ -92,6 +95,7 @@ export class Game extends AggregateRoot {
     id?: string,
     createdAt?: Date,
     updatedAt?: Date,
+    format?: GameFormatInfo,
   ) {
     super(id, createdAt, updatedAt);
     this.tournament = tournament;
@@ -115,6 +119,7 @@ export class Game extends AggregateRoot {
     };
     this.presentPlayers = presentPlayers;
     this.notes = notes;
+    this.format = format;
   }
 
   /**
@@ -182,6 +187,7 @@ export class Game extends AggregateRoot {
       this.id,
       this.createdAt,
       this.updatedAt,
+      this.format,
     );
   }
 
@@ -215,6 +221,7 @@ export class Game extends AggregateRoot {
       this.id,
       this.createdAt,
       this.updatedAt,
+      this.format,
     );
   }
 

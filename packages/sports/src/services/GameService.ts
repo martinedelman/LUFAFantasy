@@ -13,6 +13,15 @@ interface ScoreUpdate {
 
 type WalkOverWinner = "home" | "away";
 
+/**
+ * Hooks of the "groups_playoffs" format (TournamentBracketService), so games
+ * with format data keep their playoff matchups in step with results.
+ */
+export interface GameFormatHooks {
+  assertCanComplete(game: Game, homeScore: number, awayScore: number): Promise<void>;
+  handleGameChange(game: Game): Promise<void>;
+}
+
 interface CreateGameEventInput {
   quarter: number;
   time?: string;
@@ -42,7 +51,17 @@ export class GameService {
     private readonly gameRepo: IGameRepository,
     private readonly teamRepo: ITeamRepository,
     private readonly standingService: StandingService,
+    private readonly formatHooks?: GameFormatHooks,
   ) {}
+
+  private async notifyFormatChange(game: Game): Promise<void> {
+    if (!this.formatHooks || !game.format) return;
+    try {
+      await this.formatHooks.handleGameChange(game);
+    } catch (error) {
+      console.error("No se pudieron actualizar los cruces del torneo", error);
+    }
+  }
 
   /**
    * Crea un nuevo partido
@@ -169,6 +188,7 @@ export class GameService {
     if (this.hasStandingsImpact(updatedGame)) {
       await this.recalculateStandingsForGame(updatedGame);
     }
+    await this.notifyFormatChange(updatedGame);
 
     return updatedGame;
   }
@@ -367,6 +387,10 @@ export class GameService {
       throw new Error("Solo se pueden completar partidos en progreso");
     }
 
+    if (this.formatHooks && game.format) {
+      await this.formatHooks.assertCanComplete(game, game.score.home.total, game.score.away.total);
+    }
+
     // Actualizar en DB
     const updatedGame = await this.gameRepo.updateStatus(id, "completed");
 
@@ -374,6 +398,7 @@ export class GameService {
     if (this.hasStandingsImpact(updatedGame)) {
       await this.recalculateStandingsForGame(updatedGame);
     }
+    await this.notifyFormatChange(updatedGame);
 
     return updatedGame;
   }
@@ -406,6 +431,7 @@ export class GameService {
     if (this.hasStandingsImpact(completedGame)) {
       await this.recalculateStandingsForGame(completedGame);
     }
+    await this.notifyFormatChange(completedGame);
 
     return completedGame;
   }
@@ -664,6 +690,7 @@ export class GameService {
       game.id,
       game.createdAt,
       game.updatedAt,
+      game.format,
     );
 
     // Validar
@@ -677,6 +704,7 @@ export class GameService {
     if (this.hasStandingsImpact(game) || this.hasStandingsImpact(savedGame)) {
       await this.recalculateStandingsForGames([game, savedGame]);
     }
+    await this.notifyFormatChange(savedGame);
 
     return savedGame;
   }

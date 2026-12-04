@@ -56,6 +56,7 @@ GET /api/teams
 GET /api/teams/:id
 GET /api/tournaments
 GET /api/tournaments/:id
+GET /api/tournaments/:id/bracket
 PATCH /api/admin/game-event-corrections/:id
 PATCH /api/admin/commerce/orders/:id/fulfillment
 PATCH /api/admin/commerce/sellers/:id
@@ -63,6 +64,7 @@ PATCH /api/admin/settings
 PATCH /api/admin/users/:id
 PATCH /api/fantasy/v1/auth/me
 PATCH /api/games/:id/complete
+PATCH /api/games/:id/assignment
 PATCH /api/games/:id/events/:eventId
 PATCH /api/games/:id/start
 PATCH /api/games/:id/walkover
@@ -108,12 +110,15 @@ POST /api/statistics/teams
 POST /api/teams
 POST /api/teams/:id/players
 POST /api/tournaments
+POST /api/tournaments/:id/bracket/resolve
 POST /api/webhooks/handy/:orderId
 PUT /api/games
 PUT /api/games/:id
+PUT /api/games/:id/result
 PUT /api/players/:id
 PUT /api/teams/:id
 PUT /api/tournaments/:id
+PUT /api/tournaments/:id/groups/:group/order
 GET /api/admin/digital-credentials/:id
 PATCH /api/admin/digital-credentials/:id
 POST /api/admin/digital-credentials/:id/memberships

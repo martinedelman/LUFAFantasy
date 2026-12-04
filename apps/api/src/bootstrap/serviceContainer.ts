@@ -7,6 +7,7 @@ import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository } f
 import { FantasyCompetitionService, FantasyIdentityService } from "@lufa/fantasy-core";
 import { AuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
 import { PrismaPasskeyRepository } from "@lufa/database/repositories/passkeys";
+import { PrismaTournamentFormatRepository } from "@lufa/database/repositories/tournamentFormat";
 import { resolvePasskeyConfig } from "@/lib/passkeyConfig";
 import { CommerceService } from "@lufa/commerce";
 import { PrismaCommerceRepository } from "@lufa/database/repositories/commerce";
@@ -26,6 +27,7 @@ import {
   StatisticsService,
   TeamDefenseRankingService,
   TeamService,
+  TournamentBracketService,
   TournamentService,
 } from "@lufa/sports";
 
@@ -46,7 +48,13 @@ const standingService = new StandingService(
   tournamentRepository,
   teamRepository,
 );
-const gameService = new GameService(gameRepository, teamRepository, standingService);
+// El formato "grupos + playoffs" sólo existe en PostgreSQL.
+const tournamentBracketService = new TournamentBracketService(
+  gameRepository,
+  new PrismaTournamentFormatRepository(),
+  standingService,
+);
+const gameService = new GameService(gameRepository, teamRepository, standingService, tournamentBracketService);
 const playerService = new PlayerService(playerRepository, teamRepository);
 const teamService = new TeamService(teamRepository, divisionRepository);
 const divisionService = new DivisionService(divisionRepository, tournamentRepository);
@@ -128,6 +136,7 @@ export const serviceContainer = {
   standingService,
   statisticsService: new StatisticsService(gameRepository, playerRepository, teamRepository, auxiliaryRepository),
   teamService,
+  tournamentBracketService,
   tournamentService: new TournamentService(tournamentRepository, divisionRepository, teamRepository, standingService),
   weeklyDigestEmailService: new WeeklyDigestEmailService(emailService, dashboardService, userRepository),
 } as const;
