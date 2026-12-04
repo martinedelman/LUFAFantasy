@@ -11,9 +11,9 @@
   ],
   "teams": [
     { "id": "A1", "name": "El Capitán", "group": "A" },
-    { "id": "A2", "name": "Sisnajo", "group": "A" },
+    { "id": "A2", "name": "Sinsajo", "group": "A" },
     { "id": "A3", "name": "Leviatanes", "group": "A" },
-    { "id": "A4", "name": "Espectros", "group": "A" },
+    { "id": "A4", "name": "Espectros Flag Football", "group": "A" },
     { "id": "B1", "name": "Orcos", "group": "B" },
     { "id": "B2", "name": "KND", "group": "B" },
     { "id": "B3", "name": "Necromancers", "group": "B" },

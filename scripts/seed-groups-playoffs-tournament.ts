@@ -58,12 +58,12 @@ async function main() {
 
   console.log(`${dryRun ? "[dry-run] " : ""}${seed.name} · ${modality} · ${seed.teams.length} equipos · ${seed.games.length} partidos`);
 
-  // 1. Division that holds the tournament games (and new teams).
-  let division = await db.division.findFirst({ where: { name: seed.name, modality } });
-  if (!division) {
-    console.log(`+ división "${seed.name}"`);
-    if (!dryRun) division = await db.division.create({ data: { name: seed.name, category: "mixto", modality } });
-  }
+  // 1. Division that holds the tournament games (and new teams): the existing one of
+  // the spec's category (default "mixto") for this modality. Never create one per tournament.
+  const category = (spec.tournament as { division_category?: string }).division_category?.trim() || "mixto";
+  const division = await db.division.findFirst({ where: { category, modality }, orderBy: { createdAt: "asc" } });
+  if (!division) throw new Error(`No hay una división "${category}" de ${modality}. Creala antes de cargar el torneo.`);
+  console.log(`= división "${division.name}" (${division.id})`);
 
   // 2. Teams: reuse by name (accents and case ignored), create the missing ones.
   const existingTeams = await db.team.findMany({ where: { division: { modality } } });
