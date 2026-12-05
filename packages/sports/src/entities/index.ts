@@ -28,3 +28,22 @@ export { Standing } from "./Standing";
 
 export { Division } from "./Division";
 export type { DivisionCategory } from "./Division";
+
+export {
+  GROUPS_PLAYOFFS_FORMAT,
+  PLAYOFF_STAGES,
+  DEFAULT_GROUP_TIEBREAKERS,
+  isPlayoffStage,
+  normalizeTournamentStructure,
+  describeTeamSource,
+} from "./GroupsPlayoffsFormat";
+export type {
+  FormatStage,
+  TeamSource,
+  GameFormatInfo,
+  ScheduleBreak,
+  FormatGroup,
+  GroupTiebreaker,
+  TournamentStructure,
+  FormatTeam,
+} from "./GroupsPlayoffsFormat";

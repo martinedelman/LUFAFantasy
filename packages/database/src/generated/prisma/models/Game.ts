@@ -28,10 +28,12 @@ export type AggregateGame = {
 
 export type GameAvgAggregateOutputType = {
   week: number | null
+  fieldNumber: number | null
 }
 
 export type GameSumAggregateOutputType = {
   week: number | null
+  fieldNumber: number | null
 }
 
 export type GameMinAggregateOutputType = {
@@ -49,6 +51,14 @@ export type GameMinAggregateOutputType = {
   week: number | null
   round: string | null
   notes: string | null
+  formatCode: string | null
+  stage: string | null
+  groupCode: string | null
+  countsForStandings: boolean | null
+  fieldNumber: number | null
+  label: string | null
+  exclusiveSlot: boolean | null
+  assignmentLocked: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +78,14 @@ export type GameMaxAggregateOutputType = {
   week: number | null
   round: string | null
   notes: string | null
+  formatCode: string | null
+  stage: string | null
+  groupCode: string | null
+  countsForStandings: boolean | null
+  fieldNumber: number | null
+  label: string | null
+  exclusiveSlot: boolean | null
+  assignmentLocked: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -91,6 +109,17 @@ export type GameCountAggregateOutputType = {
   score: number
   statistics: number
   notes: number
+  formatCode: number
+  stage: number
+  groupCode: number
+  countsForStandings: number
+  fieldNumber: number
+  homeSource: number
+  awaySource: number
+  label: number
+  decidesPlaces: number
+  exclusiveSlot: number
+  assignmentLocked: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -99,10 +128,12 @@ export type GameCountAggregateOutputType = {
 
 export type GameAvgAggregateInputType = {
   week?: true
+  fieldNumber?: true
 }
 
 export type GameSumAggregateInputType = {
   week?: true
+  fieldNumber?: true
 }
 
 export type GameMinAggregateInputType = {
@@ -120,6 +151,14 @@ export type GameMinAggregateInputType = {
   week?: true
   round?: true
   notes?: true
+  formatCode?: true
+  stage?: true
+  groupCode?: true
+  countsForStandings?: true
+  fieldNumber?: true
+  label?: true
+  exclusiveSlot?: true
+  assignmentLocked?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -139,6 +178,14 @@ export type GameMaxAggregateInputType = {
   week?: true
   round?: true
   notes?: true
+  formatCode?: true
+  stage?: true
+  groupCode?: true
+  countsForStandings?: true
+  fieldNumber?: true
+  label?: true
+  exclusiveSlot?: true
+  assignmentLocked?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -162,6 +209,17 @@ export type GameCountAggregateInputType = {
   score?: true
   statistics?: true
   notes?: true
+  formatCode?: true
+  stage?: true
+  groupCode?: true
+  countsForStandings?: true
+  fieldNumber?: true
+  homeSource?: true
+  awaySource?: true
+  label?: true
+  decidesPlaces?: true
+  exclusiveSlot?: true
+  assignmentLocked?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -272,6 +330,17 @@ export type GameGroupByOutputType = {
   score: runtime.JsonValue
   statistics: runtime.JsonValue
   notes: string | null
+  formatCode: string | null
+  stage: string | null
+  groupCode: string | null
+  countsForStandings: boolean
+  fieldNumber: number | null
+  homeSource: runtime.JsonValue | null
+  awaySource: runtime.JsonValue | null
+  label: string | null
+  decidesPlaces: runtime.JsonValue | null
+  exclusiveSlot: boolean
+  assignmentLocked: boolean
   createdAt: Date
   updatedAt: Date
   _count: GameCountAggregateOutputType | null
@@ -318,6 +387,17 @@ export type GameWhereInput = {
   score?: Prisma.JsonFilter<"Game">
   statistics?: Prisma.JsonFilter<"Game">
   notes?: Prisma.StringNullableFilter<"Game"> | string | null
+  formatCode?: Prisma.StringNullableFilter<"Game"> | string | null
+  stage?: Prisma.StringNullableFilter<"Game"> | string | null
+  groupCode?: Prisma.StringNullableFilter<"Game"> | string | null
+  countsForStandings?: Prisma.BoolFilter<"Game"> | boolean
+  fieldNumber?: Prisma.IntNullableFilter<"Game"> | number | null
+  homeSource?: Prisma.JsonNullableFilter<"Game">
+  awaySource?: Prisma.JsonNullableFilter<"Game">
+  label?: Prisma.StringNullableFilter<"Game"> | string | null
+  decidesPlaces?: Prisma.JsonNullableFilter<"Game">
+  exclusiveSlot?: Prisma.BoolFilter<"Game"> | boolean
+  assignmentLocked?: Prisma.BoolFilter<"Game"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   tournament?: Prisma.XOR<Prisma.TournamentScalarRelationFilter, Prisma.TournamentWhereInput>
@@ -348,6 +428,17 @@ export type GameOrderByWithRelationInput = {
   score?: Prisma.SortOrder
   statistics?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  formatCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  stage?: Prisma.SortOrderInput | Prisma.SortOrder
+  groupCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  countsForStandings?: Prisma.SortOrder
+  fieldNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  homeSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  awaySource?: Prisma.SortOrderInput | Prisma.SortOrder
+  label?: Prisma.SortOrderInput | Prisma.SortOrder
+  decidesPlaces?: Prisma.SortOrderInput | Prisma.SortOrder
+  exclusiveSlot?: Prisma.SortOrder
+  assignmentLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tournament?: Prisma.TournamentOrderByWithRelationInput
@@ -381,6 +472,17 @@ export type GameWhereUniqueInput = Prisma.AtLeast<{
   score?: Prisma.JsonFilter<"Game">
   statistics?: Prisma.JsonFilter<"Game">
   notes?: Prisma.StringNullableFilter<"Game"> | string | null
+  formatCode?: Prisma.StringNullableFilter<"Game"> | string | null
+  stage?: Prisma.StringNullableFilter<"Game"> | string | null
+  groupCode?: Prisma.StringNullableFilter<"Game"> | string | null
+  countsForStandings?: Prisma.BoolFilter<"Game"> | boolean
+  fieldNumber?: Prisma.IntNullableFilter<"Game"> | number | null
+  homeSource?: Prisma.JsonNullableFilter<"Game">
+  awaySource?: Prisma.JsonNullableFilter<"Game">
+  label?: Prisma.StringNullableFilter<"Game"> | string | null
+  decidesPlaces?: Prisma.JsonNullableFilter<"Game">
+  exclusiveSlot?: Prisma.BoolFilter<"Game"> | boolean
+  assignmentLocked?: Prisma.BoolFilter<"Game"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   tournament?: Prisma.XOR<Prisma.TournamentScalarRelationFilter, Prisma.TournamentWhereInput>
@@ -411,6 +513,17 @@ export type GameOrderByWithAggregationInput = {
   score?: Prisma.SortOrder
   statistics?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  formatCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  stage?: Prisma.SortOrderInput | Prisma.SortOrder
+  groupCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  countsForStandings?: Prisma.SortOrder
+  fieldNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  homeSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  awaySource?: Prisma.SortOrderInput | Prisma.SortOrder
+  label?: Prisma.SortOrderInput | Prisma.SortOrder
+  decidesPlaces?: Prisma.SortOrderInput | Prisma.SortOrder
+  exclusiveSlot?: Prisma.SortOrder
+  assignmentLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.GameCountOrderByAggregateInput
@@ -442,6 +555,17 @@ export type GameScalarWhereWithAggregatesInput = {
   score?: Prisma.JsonWithAggregatesFilter<"Game">
   statistics?: Prisma.JsonWithAggregatesFilter<"Game">
   notes?: Prisma.StringNullableWithAggregatesFilter<"Game"> | string | null
+  formatCode?: Prisma.StringNullableWithAggregatesFilter<"Game"> | string | null
+  stage?: Prisma.StringNullableWithAggregatesFilter<"Game"> | string | null
+  groupCode?: Prisma.StringNullableWithAggregatesFilter<"Game"> | string | null
+  countsForStandings?: Prisma.BoolWithAggregatesFilter<"Game"> | boolean
+  fieldNumber?: Prisma.IntNullableWithAggregatesFilter<"Game"> | number | null
+  homeSource?: Prisma.JsonNullableWithAggregatesFilter<"Game">
+  awaySource?: Prisma.JsonNullableWithAggregatesFilter<"Game">
+  label?: Prisma.StringNullableWithAggregatesFilter<"Game"> | string | null
+  decidesPlaces?: Prisma.JsonNullableWithAggregatesFilter<"Game">
+  exclusiveSlot?: Prisma.BoolWithAggregatesFilter<"Game"> | boolean
+  assignmentLocked?: Prisma.BoolWithAggregatesFilter<"Game"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Game"> | Date | string
 }
@@ -461,6 +585,17 @@ export type GameCreateInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tournament: Prisma.TournamentCreateNestedOneWithoutGamesInput
@@ -491,6 +626,17 @@ export type GameUncheckedCreateInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedCreateNestedManyWithoutGameInput
@@ -513,6 +659,17 @@ export type GameUpdateInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutGamesNestedInput
@@ -543,6 +700,17 @@ export type GameUncheckedUpdateInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedUpdateManyWithoutGameNestedInput
@@ -569,6 +737,17 @@ export type GameCreateManyInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -588,6 +767,17 @@ export type GameUpdateManyMutationInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -611,6 +801,17 @@ export type GameUncheckedUpdateManyInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -644,12 +845,24 @@ export type GameCountOrderByAggregateInput = {
   score?: Prisma.SortOrder
   statistics?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  formatCode?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrder
+  countsForStandings?: Prisma.SortOrder
+  fieldNumber?: Prisma.SortOrder
+  homeSource?: Prisma.SortOrder
+  awaySource?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  decidesPlaces?: Prisma.SortOrder
+  exclusiveSlot?: Prisma.SortOrder
+  assignmentLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type GameAvgOrderByAggregateInput = {
   week?: Prisma.SortOrder
+  fieldNumber?: Prisma.SortOrder
 }
 
 export type GameMaxOrderByAggregateInput = {
@@ -667,6 +880,14 @@ export type GameMaxOrderByAggregateInput = {
   week?: Prisma.SortOrder
   round?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  formatCode?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrder
+  countsForStandings?: Prisma.SortOrder
+  fieldNumber?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  exclusiveSlot?: Prisma.SortOrder
+  assignmentLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -686,12 +907,21 @@ export type GameMinOrderByAggregateInput = {
   week?: Prisma.SortOrder
   round?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  formatCode?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrder
+  countsForStandings?: Prisma.SortOrder
+  fieldNumber?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  exclusiveSlot?: Prisma.SortOrder
+  assignmentLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type GameSumOrderByAggregateInput = {
   week?: Prisma.SortOrder
+  fieldNumber?: Prisma.SortOrder
 }
 
 export type GameScalarRelationFilter = {
@@ -924,6 +1154,17 @@ export type GameCreateWithoutTournamentInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   division: Prisma.DivisionCreateNestedOneWithoutGamesInput
@@ -952,6 +1193,17 @@ export type GameUncheckedCreateWithoutTournamentInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedCreateNestedManyWithoutGameInput
@@ -1007,6 +1259,17 @@ export type GameScalarWhereInput = {
   score?: Prisma.JsonFilter<"Game">
   statistics?: Prisma.JsonFilter<"Game">
   notes?: Prisma.StringNullableFilter<"Game"> | string | null
+  formatCode?: Prisma.StringNullableFilter<"Game"> | string | null
+  stage?: Prisma.StringNullableFilter<"Game"> | string | null
+  groupCode?: Prisma.StringNullableFilter<"Game"> | string | null
+  countsForStandings?: Prisma.BoolFilter<"Game"> | boolean
+  fieldNumber?: Prisma.IntNullableFilter<"Game"> | number | null
+  homeSource?: Prisma.JsonNullableFilter<"Game">
+  awaySource?: Prisma.JsonNullableFilter<"Game">
+  label?: Prisma.StringNullableFilter<"Game"> | string | null
+  decidesPlaces?: Prisma.JsonNullableFilter<"Game">
+  exclusiveSlot?: Prisma.BoolFilter<"Game"> | boolean
+  assignmentLocked?: Prisma.BoolFilter<"Game"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Game"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Game"> | Date | string
 }
@@ -1026,6 +1289,17 @@ export type GameCreateWithoutDivisionInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tournament: Prisma.TournamentCreateNestedOneWithoutGamesInput
@@ -1054,6 +1328,17 @@ export type GameUncheckedCreateWithoutDivisionInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedCreateNestedManyWithoutGameInput
@@ -1102,6 +1387,17 @@ export type GameCreateWithoutHomeTeamInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tournament: Prisma.TournamentCreateNestedOneWithoutGamesInput
@@ -1130,6 +1426,17 @@ export type GameUncheckedCreateWithoutHomeTeamInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedCreateNestedManyWithoutGameInput
@@ -1162,6 +1469,17 @@ export type GameCreateWithoutAwayTeamInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tournament: Prisma.TournamentCreateNestedOneWithoutGamesInput
@@ -1190,6 +1508,17 @@ export type GameUncheckedCreateWithoutAwayTeamInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedCreateNestedManyWithoutGameInput
@@ -1254,6 +1583,17 @@ export type GameCreateWithoutEventsInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tournament: Prisma.TournamentCreateNestedOneWithoutGamesInput
@@ -1283,6 +1623,17 @@ export type GameUncheckedCreateWithoutEventsInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedCreateNestedManyWithoutGameInput
@@ -1320,6 +1671,17 @@ export type GameUpdateWithoutEventsInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutGamesNestedInput
@@ -1349,6 +1711,17 @@ export type GameUncheckedUpdateWithoutEventsInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedUpdateManyWithoutGameNestedInput
@@ -1370,6 +1743,17 @@ export type GameCreateWithoutCorrectionsInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tournament: Prisma.TournamentCreateNestedOneWithoutGamesInput
@@ -1399,6 +1783,17 @@ export type GameUncheckedCreateWithoutCorrectionsInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedCreateNestedManyWithoutGameInput
@@ -1436,6 +1831,17 @@ export type GameUpdateWithoutCorrectionsInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutGamesNestedInput
@@ -1465,6 +1871,17 @@ export type GameUncheckedUpdateWithoutCorrectionsInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedUpdateManyWithoutGameNestedInput
@@ -1486,6 +1903,17 @@ export type GameCreateWithoutPresentPlayersInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tournament: Prisma.TournamentCreateNestedOneWithoutGamesInput
@@ -1515,6 +1943,17 @@ export type GameUncheckedCreateWithoutPresentPlayersInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   events?: Prisma.GameEventUncheckedCreateNestedManyWithoutGameInput
@@ -1552,6 +1991,17 @@ export type GameUpdateWithoutPresentPlayersInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutGamesNestedInput
@@ -1581,6 +2031,17 @@ export type GameUncheckedUpdateWithoutPresentPlayersInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   events?: Prisma.GameEventUncheckedUpdateManyWithoutGameNestedInput
@@ -1605,6 +2066,17 @@ export type GameCreateManyTournamentInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1624,6 +2096,17 @@ export type GameUpdateWithoutTournamentInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   division?: Prisma.DivisionUpdateOneRequiredWithoutGamesNestedInput
@@ -1652,6 +2135,17 @@ export type GameUncheckedUpdateWithoutTournamentInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedUpdateManyWithoutGameNestedInput
@@ -1677,6 +2171,17 @@ export type GameUncheckedUpdateManyWithoutTournamentInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1699,6 +2204,17 @@ export type GameCreateManyDivisionInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1718,6 +2234,17 @@ export type GameUpdateWithoutDivisionInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutGamesNestedInput
@@ -1746,6 +2273,17 @@ export type GameUncheckedUpdateWithoutDivisionInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedUpdateManyWithoutGameNestedInput
@@ -1771,6 +2309,17 @@ export type GameUncheckedUpdateManyWithoutDivisionInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1793,6 +2342,17 @@ export type GameCreateManyHomeTeamInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1815,6 +2375,17 @@ export type GameCreateManyAwayTeamInput = {
   score: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
+  formatCode?: string | null
+  stage?: string | null
+  groupCode?: string | null
+  countsForStandings?: boolean
+  fieldNumber?: number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1834,6 +2405,17 @@ export type GameUpdateWithoutHomeTeamInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutGamesNestedInput
@@ -1862,6 +2444,17 @@ export type GameUncheckedUpdateWithoutHomeTeamInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedUpdateManyWithoutGameNestedInput
@@ -1887,6 +2480,17 @@ export type GameUncheckedUpdateManyWithoutHomeTeamInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1906,6 +2510,17 @@ export type GameUpdateWithoutAwayTeamInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutGamesNestedInput
@@ -1934,6 +2549,17 @@ export type GameUncheckedUpdateWithoutAwayTeamInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presentPlayers?: Prisma.GamePresentPlayerUncheckedUpdateManyWithoutGameNestedInput
@@ -1959,6 +2585,17 @@ export type GameUncheckedUpdateManyWithoutAwayTeamInput = {
   score?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   statistics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formatCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countsForStandings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homeSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  awaySource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidesPlaces?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  exclusiveSlot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assignmentLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2031,6 +2668,17 @@ export type GameSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   score?: boolean
   statistics?: boolean
   notes?: boolean
+  formatCode?: boolean
+  stage?: boolean
+  groupCode?: boolean
+  countsForStandings?: boolean
+  fieldNumber?: boolean
+  homeSource?: boolean
+  awaySource?: boolean
+  label?: boolean
+  decidesPlaces?: boolean
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
@@ -2062,6 +2710,17 @@ export type GameSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   score?: boolean
   statistics?: boolean
   notes?: boolean
+  formatCode?: boolean
+  stage?: boolean
+  groupCode?: boolean
+  countsForStandings?: boolean
+  fieldNumber?: boolean
+  homeSource?: boolean
+  awaySource?: boolean
+  label?: boolean
+  decidesPlaces?: boolean
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
@@ -2089,6 +2748,17 @@ export type GameSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   score?: boolean
   statistics?: boolean
   notes?: boolean
+  formatCode?: boolean
+  stage?: boolean
+  groupCode?: boolean
+  countsForStandings?: boolean
+  fieldNumber?: boolean
+  homeSource?: boolean
+  awaySource?: boolean
+  label?: boolean
+  decidesPlaces?: boolean
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
@@ -2116,11 +2786,22 @@ export type GameSelectScalar = {
   score?: boolean
   statistics?: boolean
   notes?: boolean
+  formatCode?: boolean
+  stage?: boolean
+  groupCode?: boolean
+  countsForStandings?: boolean
+  fieldNumber?: boolean
+  homeSource?: boolean
+  awaySource?: boolean
+  label?: boolean
+  decidesPlaces?: boolean
+  exclusiveSlot?: boolean
+  assignmentLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tournamentId" | "divisionId" | "homeTeamId" | "awayTeamId" | "venue" | "scheduledDate" | "actualStartTime" | "actualEndTime" | "status" | "phase" | "playoffSlot" | "week" | "round" | "officials" | "score" | "statistics" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["game"]>
+export type GameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tournamentId" | "divisionId" | "homeTeamId" | "awayTeamId" | "venue" | "scheduledDate" | "actualStartTime" | "actualEndTime" | "status" | "phase" | "playoffSlot" | "week" | "round" | "officials" | "score" | "statistics" | "notes" | "formatCode" | "stage" | "groupCode" | "countsForStandings" | "fieldNumber" | "homeSource" | "awaySource" | "label" | "decidesPlaces" | "exclusiveSlot" | "assignmentLocked" | "createdAt" | "updatedAt", ExtArgs["result"]["game"]>
 export type GameInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
   division?: boolean | Prisma.DivisionDefaultArgs<ExtArgs>
@@ -2174,6 +2855,35 @@ export type $GamePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     score: runtime.JsonValue
     statistics: runtime.JsonValue
     notes: string | null
+    /**
+     * Fixture id inside a "groups_playoffs" tournament (G01, CF1, SO1, FINAL).
+     */
+    formatCode: string | null
+    /**
+     * group | guest | quarterfinal | semifinal_gold | semifinal_silver | place_7 | place_5 | place_3 | final
+     */
+    stage: string | null
+    groupCode: string | null
+    countsForStandings: boolean
+    /**
+     * 1-based field ("Cancha 1") from the tournament structure.
+     */
+    fieldNumber: number | null
+    /**
+     * Where each side comes from: {type:"group_position",group,position} | {type:"winner_of"|"loser_of",code}
+     */
+    homeSource: runtime.JsonValue | null
+    awaySource: runtime.JsonValue | null
+    label: string | null
+    /**
+     * Final places this game decides, winner first ([1, 2]).
+     */
+    decidesPlaces: runtime.JsonValue | null
+    exclusiveSlot: boolean
+    /**
+     * An admin forced the matchup; automatic resolution leaves it alone.
+     */
+    assignmentLocked: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["game"]>
@@ -2624,6 +3334,17 @@ export interface GameFieldRefs {
   readonly score: Prisma.FieldRef<"Game", 'Json'>
   readonly statistics: Prisma.FieldRef<"Game", 'Json'>
   readonly notes: Prisma.FieldRef<"Game", 'String'>
+  readonly formatCode: Prisma.FieldRef<"Game", 'String'>
+  readonly stage: Prisma.FieldRef<"Game", 'String'>
+  readonly groupCode: Prisma.FieldRef<"Game", 'String'>
+  readonly countsForStandings: Prisma.FieldRef<"Game", 'Boolean'>
+  readonly fieldNumber: Prisma.FieldRef<"Game", 'Int'>
+  readonly homeSource: Prisma.FieldRef<"Game", 'Json'>
+  readonly awaySource: Prisma.FieldRef<"Game", 'Json'>
+  readonly label: Prisma.FieldRef<"Game", 'String'>
+  readonly decidesPlaces: Prisma.FieldRef<"Game", 'Json'>
+  readonly exclusiveSlot: Prisma.FieldRef<"Game", 'Boolean'>
+  readonly assignmentLocked: Prisma.FieldRef<"Game", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Game", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Game", 'DateTime'>
 }

@@ -166,6 +166,7 @@ export const TournamentScalarFieldEnum = {
   status: 'status',
   format: 'format',
   playoffCriteria: 'playoffCriteria',
+  structure: 'structure',
   rules: 'rules',
   prizes: 'prizes',
   modality: 'modality',
@@ -268,6 +269,17 @@ export const GameScalarFieldEnum = {
   score: 'score',
   statistics: 'statistics',
   notes: 'notes',
+  formatCode: 'formatCode',
+  stage: 'stage',
+  groupCode: 'groupCode',
+  countsForStandings: 'countsForStandings',
+  fieldNumber: 'fieldNumber',
+  homeSource: 'homeSource',
+  awaySource: 'awaySource',
+  label: 'label',
+  decidesPlaces: 'decidesPlaces',
+  exclusiveSlot: 'exclusiveSlot',
+  assignmentLocked: 'assignmentLocked',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -497,7 +509,11 @@ export type TournamentDivisionScalarFieldEnum = (typeof TournamentDivisionScalar
 export const TournamentTeamScalarFieldEnum = {
   tournamentId: 'tournamentId',
   teamId: 'teamId',
-  ordinal: 'ordinal'
+  ordinal: 'ordinal',
+  groupCode: 'groupCode',
+  isGuest: 'isGuest',
+  fixedFinalPosition: 'fixedFinalPosition',
+  code: 'code'
 } as const
 
 export type TournamentTeamScalarFieldEnum = (typeof TournamentTeamScalarFieldEnum)[keyof typeof TournamentTeamScalarFieldEnum]
@@ -834,6 +850,7 @@ export const CommerceItemScalarFieldEnum = {
   priceMinor: 'priceMinor',
   currency: 'currency',
   credentialDiscountBps: 'credentialDiscountBps',
+  vatRateBps: 'vatRateBps',
   stockQuantity: 'stockQuantity',
   entitlementMonths: 'entitlementMonths',
   active: 'active',
@@ -855,12 +872,10 @@ export const CommerceOrderScalarFieldEnum = {
   subtotalMinor: 'subtotalMinor',
   discountMinor: 'discountMinor',
   totalMinor: 'totalMinor',
-  paymentMode: 'paymentMode',
-  maxInstallments: 'maxInstallments',
   paymentMethodId: 'paymentMethodId',
   paymentMethodType: 'paymentMethodType',
-  paymentInstallments: 'paymentInstallments',
-  paymentInstallmentAmountMinor: 'paymentInstallmentAmountMinor',
+  paymentDueAt: 'paymentDueAt',
+  invoiceNumber: 'invoiceNumber',
   idempotencyKey: 'idempotencyKey',
   payloadFingerprint: 'payloadFingerprint',
   providerOrderId: 'providerOrderId',
@@ -891,7 +906,8 @@ export const CommerceOrderItemScalarFieldEnum = {
   unitDiscountMinor: 'unitDiscountMinor',
   entitlementMonths: 'entitlementMonths',
   variantSku: 'variantSku',
-  variantLabel: 'variantLabel'
+  variantLabel: 'variantLabel',
+  vatRateBps: 'vatRateBps'
 } as const
 
 export type CommerceOrderItemScalarFieldEnum = (typeof CommerceOrderItemScalarFieldEnum)[keyof typeof CommerceOrderItemScalarFieldEnum]
@@ -952,6 +968,7 @@ export const CommerceRefundRequestScalarFieldEnum = {
   reason: 'reason',
   status: 'status',
   providerRefundId: 'providerRefundId',
+  providerMessage: 'providerMessage',
   reviewedById: 'reviewedById',
   reviewedAt: 'reviewedAt',
   createdAt: 'createdAt'

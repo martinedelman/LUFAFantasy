@@ -11,7 +11,7 @@ export type PlayerStatus = "active" | "inactive" | "injured" | "suspended" | "pr
 export type GameStatus = "scheduled" | "in_progress" | "completed" | "postponed" | "cancelled";
 export type GamePhase = "regular" | "playoff" | "final";
 export type TournamentStatus = "upcoming" | "active" | "completed" | "cancelled";
-export type TournamentFormat = "league" | "playoff" | "tournament";
+export type TournamentFormat = "league" | "playoff" | "tournament" | "groups_playoffs";
 export type PlayoffCriteria = "NFL" | "DIRECT_FINAL" | "SEMIFINAL";
 
 export interface EmergencyContact {

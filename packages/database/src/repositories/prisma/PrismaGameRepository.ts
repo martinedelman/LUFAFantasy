@@ -4,7 +4,7 @@ import { GameScore } from "@lufa/sports/entities/valueObjects/Score";
 import type { Modality } from "@lufa/sports/entities/Modality";
 import { getPrismaClient } from "@lufa/database/prisma";
 import type { IGameRepository } from "../contracts";
-import { modalityFilter, plainJson, referenceId, toGame } from "./mappers";
+import { gameFormatData, modalityFilter, plainJson, referenceId, toGame } from "./mappers";
 
 const gameInclude: any = {
   tournament: true,
@@ -238,6 +238,7 @@ export class PrismaGameRepository implements IGameRepository {
       score: plainJson(value.score),
       statistics: plainJson(value.statistics),
       notes: value.notes,
+      ...gameFormatData(value.format),
       ...(includeIdentity && value.createdAt ? { createdAt: value.createdAt } : {}),
       ...(includeIdentity && value.updatedAt ? { updatedAt: value.updatedAt } : {}),
     };

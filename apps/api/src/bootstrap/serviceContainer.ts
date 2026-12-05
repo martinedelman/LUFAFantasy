@@ -7,10 +7,11 @@ import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository } f
 import { FantasyCompetitionService, FantasyIdentityService } from "@lufa/fantasy-core";
 import { AuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
 import { PrismaPasskeyRepository } from "@lufa/database/repositories/passkeys";
+import { PrismaTournamentFormatRepository } from "@lufa/database/repositories/tournamentFormat";
 import { resolvePasskeyConfig } from "@/lib/passkeyConfig";
 import { CommerceService } from "@lufa/commerce";
 import { PrismaCommerceRepository } from "@lufa/database/repositories/commerce";
-import { BlobStorageService, EmailService, MercadoPagoOrdersProvider, PreApprovedPlayerNotificationService } from "@lufa/integrations";
+import { BlobStorageService, EmailService, HandyPaymentProvider, PreApprovedPlayerNotificationService, type HandyEnvironment } from "@lufa/integrations";
 import { AdminService, DashboardService, PlayerImportService, WeeklyDigestEmailService } from "@lufa/operations";
 import {
   AnalyticsReportService,
@@ -26,6 +27,7 @@ import {
   StatisticsService,
   TeamDefenseRankingService,
   TeamService,
+  TournamentBracketService,
   TournamentService,
 } from "@lufa/sports";
 
@@ -46,7 +48,13 @@ const standingService = new StandingService(
   tournamentRepository,
   teamRepository,
 );
-const gameService = new GameService(gameRepository, teamRepository, standingService);
+// El formato "grupos + playoffs" sólo existe en PostgreSQL.
+const tournamentBracketService = new TournamentBracketService(
+  gameRepository,
+  new PrismaTournamentFormatRepository(),
+  standingService,
+);
+const gameService = new GameService(gameRepository, teamRepository, standingService, tournamentBracketService);
 const playerService = new PlayerService(playerRepository, teamRepository);
 const teamService = new TeamService(teamRepository, divisionRepository);
 const divisionService = new DivisionService(divisionRepository, tournamentRepository);
@@ -77,20 +85,23 @@ const playerImportService = new PlayerImportService(
   notificationService,
   auxiliaryRepository,
 );
+const handyEnvironment = process.env.HANDY_ENVIRONMENT;
+const handyEnvironmentConfigured = handyEnvironment === "testing" || handyEnvironment === "production";
 const commerceService = new CommerceService(
   new PrismaCommerceRepository(),
-  new MercadoPagoOrdersProvider({
-    accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || "",
-    collectorId: process.env.MERCADOPAGO_COLLECTOR_ID || "",
-    applicationId: process.env.MERCADOPAGO_APPLICATION_ID || "",
+  new HandyPaymentProvider({
+    merchantSecret: process.env.HANDY_MERCHANT_SECRET || "",
+    environment: (handyEnvironmentConfigured ? handyEnvironment : "testing") as HandyEnvironment,
+    commerceName: process.env.HANDY_COMMERCE_NAME || "LUFA",
   }),
   {
-    liveMode: process.env.MERCADOPAGO_EXPECTED_LIVE_MODE === "true",
+    liveMode: handyEnvironment === "production",
     returnBaseUrl: (process.env.LUFA_PUBLIC_APP_URL || "http://localhost:3003").replace(/\/$/, ""),
+    callbackBaseUrl: (process.env.HANDY_CALLBACK_BASE_URL || "").replace(/\/$/, ""),
+    callbackSecret: process.env.HANDY_CALLBACK_SECRET || "",
     reservationMinutes: Number(process.env.COMMERCE_RESERVATION_MINUTES || 30),
-    maxInstallments: Number(process.env.COMMERCE_MAX_INSTALLMENTS || 12),
     enabled: process.env.COMMERCE_ENABLED === "true",
-    environmentConfigured: ["true", "false"].includes(process.env.MERCADOPAGO_EXPECTED_LIVE_MODE || ""),
+    environmentConfigured: handyEnvironmentConfigured && Boolean(process.env.HANDY_MERCHANT_SECRET),
   },
 );
 
@@ -125,6 +136,7 @@ export const serviceContainer = {
   standingService,
   statisticsService: new StatisticsService(gameRepository, playerRepository, teamRepository, auxiliaryRepository),
   teamService,
+  tournamentBracketService,
   tournamentService: new TournamentService(tournamentRepository, divisionRepository, teamRepository, standingService),
   weeklyDigestEmailService: new WeeklyDigestEmailService(emailService, dashboardService, userRepository),
 } as const;

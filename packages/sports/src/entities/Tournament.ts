@@ -2,7 +2,7 @@ import { AggregateRoot } from "./base/AggregateRoot";
 import { DEFAULT_MODALITY, type Modality } from "./Modality";
 
 export type TournamentStatus = "upcoming" | "active" | "completed" | "cancelled";
-export type TournamentFormat = "league" | "playoff" | "tournament";
+export type TournamentFormat = "league" | "playoff" | "tournament" | "groups_playoffs";
 export type PlayoffCriteria = "NFL" | "DIRECT_FINAL" | "SEMIFINAL";
 
 export interface TournamentRules {
@@ -145,7 +145,7 @@ export class Tournament extends AggregateRoot {
       errors.push("Estado del torneo inválido");
     }
 
-    if (!["league", "playoff", "tournament"].includes(this.format)) {
+    if (!["league", "playoff", "tournament", "groups_playoffs"].includes(this.format)) {
       errors.push("Formato del torneo inválido");
     }
 

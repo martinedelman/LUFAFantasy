@@ -1,6 +1,7 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
+import { adminOnly, liveMatchOnly } from "@/lib/routeAuth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { toGameResponseDto } from "@/app/DTOs";
 import type { UpdateGameScoreRequestDto } from "@/app/DTOs";
@@ -41,6 +42,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
  */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const denied = await liveMatchOnly(request);
+    if (denied) return denied;
     const { id } = await params;
     const body = (await request.json()) as UpdateGameScoreRequestDto;
 
@@ -96,6 +99,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
  */
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const denied = await adminOnly(request);
+    if (denied) return denied;
     const { id } = await params;
 
     await gameService.deleteGame(id);
