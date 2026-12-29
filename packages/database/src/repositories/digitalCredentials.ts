@@ -20,13 +20,25 @@ export async function nextCredentialMemberNumber(tx: CredentialTransaction, seas
   return `${prefix}${String(sequence + 1).padStart(5, "0")}`;
 }
 
+/**
+ * Conflictos que se resuelven reintentando la transacción serializable. Un fallo de
+ * serialización dentro de `$queryRaw` no llega como P2034 sino como P2010 con el
+ * código SQLSTATE original (40001/40P01) en el error del adapter.
+ */
+export function isRetryableCredentialConflict(error: unknown) {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
+  if (error.code === "P2002" || error.code === "P2034") return true;
+  if (error.code !== "P2010") return false;
+  const adapterError = error.meta?.driverAdapterError as { cause?: { originalCode?: unknown } } | undefined;
+  return ["40001", "40P01"].includes(String(adapterError?.cause?.originalCode ?? ""));
+}
+
 export async function credentialTransaction<T>(work: (tx: CredentialTransaction) => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await getPrismaClient().$transaction(work, { isolationLevel: "Serializable" });
     } catch (error) {
-      if (!(error instanceof Prisma.PrismaClientKnownRequestError) ||
-        !["P2002", "P2034"].includes(error.code) || attempt >= 3) throw error;
+      if (!isRetryableCredentialConflict(error) || attempt >= 3) throw error;
     }
   }
 }
