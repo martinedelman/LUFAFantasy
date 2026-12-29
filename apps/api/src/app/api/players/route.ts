@@ -6,6 +6,8 @@ import { PlayerPosition, PlayerStatus } from "@lufa/sports/entities/Player";
 import { toPlayerResponseDto } from "@/app/DTOs";
 import type { CreatePlayerRequestDto } from "@/app/DTOs";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
+import { adminOnly } from "@/lib/routeAuth";
+import { canViewPrivateData, getPlayerViewer, PLAYER_RESPONSE_HEADERS, toPlayerDtoFor } from "@/lib/playerAccess";
 
 const playerService = serviceContainer.playerService;
 const TEAM_RELATED_CACHE_PREFIXES = ["teams", "dashboard", "standings", "rankings"];
@@ -36,7 +38,8 @@ function normalizeSecondaryPosition(value: unknown): PlayerPosition | undefined 
 }
 
 /**
- * GET /api/players - Obtiene todos los jugadores con filtros y paginación
+ * GET /api/players - Obtiene todos los jugadores con filtros y paginación.
+ * Los datos personales sólo se incluyen para un administrador o el propio jugador.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -52,7 +55,17 @@ export async function GET(request: NextRequest) {
     const modality = parseModality(searchParams);
     if (!modality) return invalidModalityResponse();
 
+    const viewer = await getPlayerViewer(request);
+
     if (email) {
+      // Buscar por email revelaría a quién pertenece: sólo el propio usuario o un administrador.
+      if (!canViewPrivateData(viewer, email)) {
+        return NextResponse.json(
+          { success: false, message: viewer ? "No autorizado" : "No autenticado" },
+          { status: viewer ? 403 : 401 },
+        );
+      }
+
       const player = await playerService.getPlayerByEmail(email, modality);
 
       if (!player) {
@@ -67,8 +80,8 @@ export async function GET(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        data: toPlayerResponseDto(player),
-      });
+        data: toPlayerDtoFor(viewer, player),
+      }, { headers: PLAYER_RESPONSE_HEADERS });
     }
 
     // Construir filtros
@@ -95,7 +108,7 @@ export async function GET(request: NextRequest) {
     const totalPages = returnAll ? 1 : Math.ceil(total / limit);
 
     // Convertir a respuesta API
-    const responseData = paginatedPlayers.map((player) => toPlayerResponseDto(player));
+    const responseData = paginatedPlayers.map((player) => toPlayerDtoFor(viewer, player));
 
     return NextResponse.json({
       success: true,
@@ -107,7 +120,7 @@ export async function GET(request: NextRequest) {
         hasNext: returnAll ? false : endIndex < total,
         hasPrev: returnAll ? false : page > 1,
       },
-    });
+    }, { headers: PLAYER_RESPONSE_HEADERS });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error al obtener jugadores";
     return apiErrorResponse({ request, error, message, status: 500, route: "/api/players" });
@@ -115,10 +128,13 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * POST /api/players - Crea un nuevo jugador
+ * POST /api/players - Crea un nuevo jugador (sólo administradores)
  */
 export async function POST(request: NextRequest) {
   try {
+    const denied = await adminOnly(request);
+    if (denied) return denied;
+
     const body = (await request.json()) as CreatePlayerRequestDto;
     const modality = parseModality(request.nextUrl.searchParams);
     if (!modality) return invalidModalityResponse();
