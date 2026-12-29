@@ -12,16 +12,23 @@ export interface PlayerResponseDto {
   firstName: string;
   lastName: string;
   profilePicture?: string;
+  /** Private: only for admins and the player. */
   email?: string;
+  /** Private: only for admins and the player. */
   phone?: string;
-  dateOfBirth: string;
+  /** Private: only for admins and the player. Public reads get `age`. */
+  dateOfBirth?: string;
+  /** Null when the birthdate is unknown. */
+  age: number | null;
   team: string;
   jerseyNumber?: number | null;
   position: PlayerPosition;
   secondaryPosition?: PlayerPosition;
   height?: number;
+  /** Private: only for admins and the player. */
   weight?: number;
   experience?: string;
+  /** Private: only for admins and the player. */
   emergencyContact?: EmergencyContact;
   registrationDate: string;
   status: PlayerStatus;

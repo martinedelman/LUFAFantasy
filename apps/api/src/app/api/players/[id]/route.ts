@@ -3,19 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
 import { safeTrack } from "@/lib/serverAnalytics";
-import { toPlayerResponseDto } from "@/app/DTOs";
 import { PlayerPosition } from "@lufa/sports/entities/Player";
 import type { UpdatePlayerRequestDto } from "@/app/DTOs";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
+import { adminOnly } from "@/lib/routeAuth";
+import { getPlayerViewer, normalizeEmail, PLAYER_RESPONSE_HEADERS, toPlayerDtoFor } from "@/lib/playerAccess";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 
 const playerService = serviceContainer.playerService;
 const authService = serviceContainer.authService;
 const TEAM_RELATED_CACHE_PREFIXES = ["teams", "dashboard", "standings", "rankings"];
-
-function normalizeEmail(email?: string | null) {
-  return email?.trim().toLowerCase() || "";
-}
 
 function parseOptionalDate(value: unknown, fieldLabel: string): Date | undefined {
   if (value === undefined) {
@@ -53,7 +50,8 @@ function isJerseyOnlyUpdate(body: UpdatePlayerRequestDto) {
 }
 
 /**
- * GET /api/players/:id - Obtiene un jugador por ID
+ * GET /api/players/:id - Obtiene un jugador por ID.
+ * Los datos personales sólo se incluyen para un administrador o el propio jugador.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -76,11 +74,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({
       success: true,
       data: {
-        ...toPlayerResponseDto(player),
+        ...toPlayerDtoFor(await getPlayerViewer(request), player),
         profiles: await playerService.listModalityProfiles(id),
         homeModality: await playerService.getHomeModality(id),
       },
-    });
+    }, { headers: PLAYER_RESPONSE_HEADERS });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error al obtener jugador";
     return apiErrorResponse({ request, error, message, status: 500, route: "/api/players/[id]" });
@@ -192,7 +190,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({
       success: true,
       message: "Jugador actualizado exitosamente",
-      data: toPlayerResponseDto(updatedPlayer),
+      data: toPlayerDtoFor(user, updatedPlayer),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error al actualizar jugador";
@@ -207,10 +205,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 /**
- * DELETE /api/players/:id - Elimina un jugador
+ * DELETE /api/players/:id - Elimina un jugador (sólo administradores)
  */
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const denied = await adminOnly(request);
+    if (denied) return denied;
+
     const { id } = await params;
 
     await playerService.deletePlayer(id);

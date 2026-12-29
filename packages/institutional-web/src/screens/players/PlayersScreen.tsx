@@ -54,7 +54,6 @@ interface TeamsApiResponse {
 }
 
 const PAGE_SIZE = 12;
-const UNKNOWN_BIRTHDATE = "1900-01-01";
 const NO_JERSEY_NUMBER_LABEL = "Sin número";
 
 const initialPagination: PaginationDto = {
@@ -229,32 +228,10 @@ export default function PlayersPage() {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
-  const calculateAge = (dateOfBirth: string) => {
-    if (!dateOfBirth || dateOfBirth.startsWith(UNKNOWN_BIRTHDATE)) {
-      return null;
-    }
-
-    const birth = new Date(dateOfBirth);
-    if (Number.isNaN(birth.getTime())) {
-      return null;
-    }
-
-    const today = new Date();
-    let age = today.getFullYear() - birth.getFullYear();
-    const monthDiff = today.getMonth() - birth.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-      age--;
-    }
-    return age;
-  };
-
   const formatPlayerPositions = (player: PlayerListItem) =>
     [player.position, player.secondaryPosition].filter(Boolean).join(" / ");
 
-  const formatAge = (dateOfBirth: string) => {
-    const age = calculateAge(dateOfBirth);
-    return age === null ? "No disponible" : `${age} años`;
-  };
+  const formatAge = (age?: number | null) => (age == null ? "No disponible" : `${age} años`);
 
   const formatJerseyNumber = (jerseyNumber?: number | null) => {
     return jerseyNumber != null ? `#${jerseyNumber}` : NO_JERSEY_NUMBER_LABEL;
@@ -486,7 +463,7 @@ export default function PlayersPage() {
                             />
                           </svg>
                         ),
-                        text: formatAge(player.dateOfBirth),
+                        text: formatAge(player.age),
                       },
                     ]}
                     actions={

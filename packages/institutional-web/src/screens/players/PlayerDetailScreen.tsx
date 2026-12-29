@@ -174,25 +174,6 @@ export default function PlayerProfilePage() {
           .join(" / ")
       : "";
 
-  const calculateAge = (dateOfBirth: string) => {
-    if (!dateOfBirth || dateOfBirth.startsWith(UNKNOWN_BIRTHDATE)) {
-      return null;
-    }
-
-    const birth = new Date(dateOfBirth);
-    if (Number.isNaN(birth.getTime())) {
-      return null;
-    }
-
-    const today = new Date();
-    let age = today.getFullYear() - birth.getFullYear();
-    const monthDiff = today.getMonth() - birth.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-      age--;
-    }
-    return age;
-  };
-
   const formatDate = (dateString: string) => {
     if (!dateString || dateString.startsWith(UNKNOWN_BIRTHDATE)) {
       return "No disponible";
@@ -211,10 +192,7 @@ export default function PlayerProfilePage() {
     });
   };
 
-  const formatAge = (dateOfBirth: string) => {
-    const age = calculateAge(dateOfBirth);
-    return age === null ? "No disponible" : `${age} años`;
-  };
+  const formatAge = (age?: number | null) => (age == null ? "No disponible" : `${age} años`);
 
   const formatDecimal = (value: number) => value.toFixed(1);
 
@@ -339,12 +317,8 @@ export default function PlayerProfilePage() {
                     <div className="mt-3 space-y-3">
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600">Edad:</span>
-                        <span className="text-sm font-medium text-gray-900">{formatAge(player.dateOfBirth)}</span>
+                        <span className="text-sm font-medium text-gray-900">{formatAge(player.age)}</span>
                       </div>
-                      {/* <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Fecha de nacimiento:</span>
-                        <span className="text-sm font-medium text-gray-900">{formatDate(player.dateOfBirth)}</span>
-                      </div> */}
                       {player.height && (
                         <div className="flex justify-between">
                           <span className="text-sm text-gray-600">Altura:</span>
