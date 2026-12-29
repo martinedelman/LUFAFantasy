@@ -5,3 +5,10 @@ export type {
   PasskeyRecord,
   WebAuthnChallengePurpose,
 } from "./IPasskeyRepository";
+export type {
+  IMcpOAuthRepository,
+  McpConnectionRecord,
+  McpCredentialKind,
+  McpCredentialRecord,
+  NewMcpCredential,
+} from "./IMcpOAuthRepository";

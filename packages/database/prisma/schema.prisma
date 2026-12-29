@@ -22,6 +22,7 @@ model User {
   otpVerifications     OtpVerification[]
   passkeyCredentials   PasskeyCredential[]
   webAuthnChallenges   WebAuthnChallenge[]
+  mcpConnections       McpConnection[]
   requestedCorrections GameEventCorrection[] @relation("CorrectionRequester")
   reviewedCorrections  GameEventCorrection[] @relation("CorrectionReviewer")
   auditLogs            AdminAuditLog[]
@@ -387,6 +388,40 @@ model WebAuthnChallenge {
 
   @@index([expiresAt])
   @@map("webauthn_challenges")
+}
+
+/// Aplicación de IA (Claude, ChatGPT, VS Code) que un usuario autorizó por OAuth.
+model McpConnection {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  clientId   String   @map("client_id")
+  resource   String
+  scope      String
+  createdAt  DateTime @default(now()) @map("created_at")
+  lastUsedAt DateTime @default(now()) @map("last_used_at")
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentials McpCredential[]
+
+  @@index([userId])
+  @@map("mcp_connections")
+}
+
+/// Código o token de una conexión. Sólo se guarda su hash SHA-256.
+model McpCredential {
+  tokenHash     String    @id @map("token_hash")
+  connectionId  String    @map("connection_id")
+  kind          String
+  redirectUri   String?   @map("redirect_uri")
+  codeChallenge String?   @map("code_challenge")
+  expiresAt     DateTime  @map("expires_at")
+  usedAt        DateTime? @map("used_at")
+
+  connection McpConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([connectionId])
+  @@index([expiresAt])
+  @@map("mcp_credentials")
 }
 
 model GameEventCorrection {

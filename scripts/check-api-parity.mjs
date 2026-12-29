@@ -8,6 +8,14 @@ POST /api/auth/passkeys/authentication/options
 POST /api/auth/passkeys/authentication/verify
 POST /api/auth/passkeys/registration/options
 POST /api/auth/passkeys/registration/verify
+GET /api/oauth/authorization
+POST /api/oauth/authorization
+GET /api/oauth/connections
+DELETE /api/oauth/connections/:id
+GET /api/oauth/metadata
+GET /api/oauth/protected-resource
+POST /api/oauth/revoke
+POST /api/oauth/token
 DELETE /api/games/:id
 DELETE /api/games/:id/events/:eventId
 DELETE /api/players/:id

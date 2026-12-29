@@ -64,6 +64,8 @@ export const ModelName = {
   OtpVerification: 'OtpVerification',
   PasskeyCredential: 'PasskeyCredential',
   WebAuthnChallenge: 'WebAuthnChallenge',
+  McpConnection: 'McpConnection',
+  McpCredential: 'McpCredential',
   GameEventCorrection: 'GameEventCorrection',
   PlayerImportMigration: 'PlayerImportMigration',
   SiteSettings: 'SiteSettings',
@@ -372,6 +374,32 @@ export const WebAuthnChallengeScalarFieldEnum = {
 } as const
 
 export type WebAuthnChallengeScalarFieldEnum = (typeof WebAuthnChallengeScalarFieldEnum)[keyof typeof WebAuthnChallengeScalarFieldEnum]
+
+
+export const McpConnectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clientId: 'clientId',
+  resource: 'resource',
+  scope: 'scope',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type McpConnectionScalarFieldEnum = (typeof McpConnectionScalarFieldEnum)[keyof typeof McpConnectionScalarFieldEnum]
+
+
+export const McpCredentialScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  connectionId: 'connectionId',
+  kind: 'kind',
+  redirectUri: 'redirectUri',
+  codeChallenge: 'codeChallenge',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt'
+} as const
+
+export type McpCredentialScalarFieldEnum = (typeof McpCredentialScalarFieldEnum)[keyof typeof McpCredentialScalarFieldEnum]
 
 
 export const GameEventCorrectionScalarFieldEnum = {

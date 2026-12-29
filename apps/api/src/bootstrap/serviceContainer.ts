@@ -5,9 +5,11 @@ import { getAuxiliaryRepository } from "@lufa/database/repositories/auxiliary";
 import { getAnalyticsReportRepository, getReportingRepository } from "@lufa/database/repositories/reporting";
 import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository } from "@lufa/database/repositories/fantasy";
 import { FantasyCompetitionService, FantasyIdentityService } from "@lufa/fantasy-core";
-import { AuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
+import { AuthService, McpOAuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
+import { PrismaMcpOAuthRepository } from "@lufa/database/repositories/mcpOAuth";
 import { PrismaPasskeyRepository } from "@lufa/database/repositories/passkeys";
 import { PrismaTournamentFormatRepository } from "@lufa/database/repositories/tournamentFormat";
+import { resolveMcpOAuthConfig } from "@/lib/mcpOAuthConfig";
 import { resolvePasskeyConfig } from "@/lib/passkeyConfig";
 import { CommerceService } from "@lufa/commerce";
 import { PrismaCommerceRepository } from "@lufa/database/repositories/commerce";
@@ -77,6 +79,10 @@ const authService = new AuthService(userRepository, emailService, otpService);
 const passkeyService = new PasskeyService(userRepository, new PrismaPasskeyRepository(), () =>
   resolvePasskeyConfig(process.env, getDatabaseProvider() === "postgres"),
 );
+// Igual que las passkeys: las conexiones del MCP sólo existen en PostgreSQL.
+const mcpOAuthService = new McpOAuthService(userRepository, new PrismaMcpOAuthRepository(), () =>
+  resolveMcpOAuthConfig(process.env, getDatabaseProvider() === "postgres"),
+);
 const notificationService = new PreApprovedPlayerNotificationService(emailService);
 const dashboardService = new DashboardService(reportingRepository);
 const playerImportService = new PlayerImportService(
@@ -122,6 +128,7 @@ export const serviceContainer = {
   fantasyCompetitionService,
   gameService,
   judgeService: new JudgeService(auxiliaryRepository),
+  mcpOAuthService,
   notificationService,
   passkeyService,
   playerImportService,

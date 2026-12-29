@@ -101,7 +101,7 @@ function Status({ feedback, requestMessage }: { feedback: Feedback; requestMessa
   return requestMessage ? <p className={styles.progress} aria-live="polite">{requestMessage}</p> : null;
 }
 
-function AuthFrame({
+export function AuthFrame({
   eyebrow,
   title,
   description,
