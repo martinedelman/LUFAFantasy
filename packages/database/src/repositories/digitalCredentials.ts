@@ -20,17 +20,29 @@ export async function nextCredentialMemberNumber(tx: CredentialTransaction, seas
   return `${prefix}${String(sequence + 1).padStart(5, "0")}`;
 }
 
+type DriverAdapterErrorCause = { originalCode?: unknown; kind?: unknown };
+
+/** Causa SQL de un error del driver adapter, venga envuelto por Prisma o no. */
+function driverAdapterCause(error: unknown): DriverAdapterErrorCause | undefined {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    return (error.meta?.driverAdapterError as { cause?: DriverAdapterErrorCause } | undefined)?.cause;
+  }
+  if (error instanceof Error && error.name === "DriverAdapterError") {
+    return (error as Error & { cause?: DriverAdapterErrorCause }).cause;
+  }
+  return undefined;
+}
+
 /**
- * Conflictos que se resuelven reintentando la transacción serializable. Un fallo de
- * serialización dentro de `$queryRaw` no llega como P2034 sino como P2010 con el
- * código SQLSTATE original (40001/40P01) en el error del adapter.
+ * Conflictos que se resuelven reintentando la transacción serializable. Con el
+ * adapter de Postgres, un fallo de serialización (40001) o un deadlock (40P01) no
+ * llega como P2034: si ocurre en el COMMIT es un DriverAdapterError sin envolver,
+ * y si ocurre dentro de `$queryRaw` es un P2010 con el error del adapter en `meta`.
  */
 export function isRetryableCredentialConflict(error: unknown) {
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
-  if (error.code === "P2002" || error.code === "P2034") return true;
-  if (error.code !== "P2010") return false;
-  const adapterError = error.meta?.driverAdapterError as { cause?: { originalCode?: unknown } } | undefined;
-  return ["40001", "40P01"].includes(String(adapterError?.cause?.originalCode ?? ""));
+  if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2034"].includes(error.code)) return true;
+  const cause = driverAdapterCause(error);
+  return cause?.kind === "TransactionWriteConflict" || ["40001", "40P01"].includes(String(cause?.originalCode ?? ""));
 }
 
 export async function credentialTransaction<T>(work: (tx: CredentialTransaction) => Promise<T>): Promise<T> {

@@ -10,6 +10,11 @@ function rawQueryFailure(originalCode: string) {
   return prismaError("P2010", { driverAdapterError: { cause: { originalCode } } });
 }
 
+/** Así llega un conflicto detectado en el COMMIT: el error del adapter sin envolver. */
+function commitFailure(cause: Record<string, unknown>) {
+  return Object.assign(new Error("TransactionWriteConflict"), { name: "DriverAdapterError", cause });
+}
+
 describe("isRetryableCredentialConflict", () => {
   it("retries unique and write conflicts", () => {
     expect(isRetryableCredentialConflict(prismaError("P2002"))).toBe(true);
@@ -21,8 +26,14 @@ describe("isRetryableCredentialConflict", () => {
     expect(isRetryableCredentialConflict(rawQueryFailure("40P01"))).toBe(true);
   });
 
+  it("retries conflicts raised at commit as bare driver adapter errors", () => {
+    expect(isRetryableCredentialConflict(commitFailure({ originalCode: "40001", kind: "TransactionWriteConflict" }))).toBe(true);
+    expect(isRetryableCredentialConflict(commitFailure({ originalCode: "40P01", kind: "postgres" }))).toBe(true);
+  });
+
   it("does not retry other failures", () => {
     expect(isRetryableCredentialConflict(rawQueryFailure("42P01"))).toBe(false);
+    expect(isRetryableCredentialConflict(commitFailure({ originalCode: "42P01", kind: "TableDoesNotExist" }))).toBe(false);
     expect(isRetryableCredentialConflict(prismaError("P2010"))).toBe(false);
     expect(isRetryableCredentialConflict(prismaError("P2025"))).toBe(false);
     expect(isRetryableCredentialConflict(new Error("boom"))).toBe(false);
