@@ -93,6 +93,11 @@ export type McpConnection = Prisma.McpConnectionModel
  */
 export type McpCredential = Prisma.McpCredentialModel
 /**
+ * Model McpToolCall
+ * Registro de uso del MCP. No guarda qué se preguntó: puede incluir nombres de jugadores.
+ */
+export type McpToolCall = Prisma.McpToolCallModel
+/**
  * Model GameEventCorrection
  * 
  */

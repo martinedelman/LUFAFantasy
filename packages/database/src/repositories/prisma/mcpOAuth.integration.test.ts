@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { McpOAuthService } from "@lufa/identity-institutional";
 import { disconnectPrisma, getPrismaClient } from "@lufa/database/prisma";
+import { PrismaMcpAccessLog } from "@lufa/database/repositories/mcpAccessLog";
 import { PrismaMcpOAuthRepository } from "@lufa/database/repositories/mcpOAuth";
 import { PrismaUserRepository } from ".";
 
@@ -84,5 +85,20 @@ describe("OAuth del MCP en PostgreSQL", () => {
     expect(await service.listConnections(USER_ID)).toEqual([]);
     await authorize();
     expect(await prisma.mcpConnection.count({ where: { userId: USER_ID } })).toBe(1);
+  });
+
+  it("el registro cuenta las consultas simultáneas, no las rechazadas, y borra las viejas", async () => {
+    const log = new PrismaMcpAccessLog();
+    const at = new Date();
+    const range = { windowStart: new Date(at.getTime() - 60_000), keepAfter: new Date(at.getTime() - 90 * 86_400_000) };
+    const begin = (when = at) => log.begin({ userId: USER_ID, clientId: CLIENT_ID, tool: "listar_torneos", at: when }, range);
+    await begin(new Date(at.getTime() - 91 * 86_400_000));
+    await begin(new Date(at.getTime() - 120_000));
+
+    const calls = await Promise.all(Array.from({ length: 5 }, () => begin()));
+    expect(Math.max(...calls.map((call) => call.recentCalls))).toBe(5);
+    await log.finish(calls[0]!.id, "limited", 1);
+    expect((await begin()).recentCalls).toBe(5);
+    expect(await prisma.mcpToolCall.count({ where: { userId: USER_ID } })).toBe(7);
   });
 });

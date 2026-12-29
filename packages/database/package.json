@@ -23,6 +23,7 @@
     "./repositories/commerce": "./src/repositories/commerce/index.ts",
     "./repositories/digitalCredentials": "./src/repositories/digitalCredentials.ts",
     "./repositories/digitalCredentialEvaluation": "./src/repositories/digitalCredentialEvaluation.ts",
+    "./repositories/mcpAccessLog": "./src/repositories/mcpAccessLog.ts",
     "./repositories/mcpOAuth": "./src/repositories/mcpOAuth.ts",
     "./repositories/passkeys": "./src/repositories/passkeys.ts",
     "./repositories/tournamentFormat": "./src/repositories/tournamentFormat.ts"

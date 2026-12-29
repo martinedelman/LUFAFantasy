@@ -8,6 +8,8 @@ POST /api/auth/passkeys/authentication/options
 POST /api/auth/passkeys/authentication/verify
 POST /api/auth/passkeys/registration/options
 POST /api/auth/passkeys/registration/verify
+GET /api/mcp
+POST /api/mcp
 GET /api/oauth/authorization
 POST /api/oauth/authorization
 GET /api/oauth/connections

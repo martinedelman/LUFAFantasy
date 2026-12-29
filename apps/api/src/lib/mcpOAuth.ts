@@ -15,13 +15,17 @@ function toOAuthError(request: NextRequest, error: unknown, route: string) {
   return new McpOAuthError("server_error", "No pudimos completar la operación. Probá nuevamente.", 500);
 }
 
+export function oauthErrorResponse(request: NextRequest, route: string, caught: unknown) {
+  const error = toOAuthError(request, caught, route);
+  return NextResponse.json({ error: error.code, error_description: error.message }, { status: error.status, headers: NO_STORE });
+}
+
 /** Respuestas con el formato que define OAuth, para las aplicaciones. */
 export async function oauthResponse(request: NextRequest, route: string, run: () => object | Promise<object>) {
   try {
     return NextResponse.json(await run(), { headers: NO_STORE });
-  } catch (caught) {
-    const error = toOAuthError(request, caught, route);
-    return NextResponse.json({ error: error.code, error_description: error.message }, { status: error.status, headers: NO_STORE });
+  } catch (error) {
+    return oauthErrorResponse(request, route, error);
   }
 }
 

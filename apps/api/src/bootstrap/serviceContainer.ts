@@ -6,6 +6,7 @@ import { getAnalyticsReportRepository, getReportingRepository } from "@lufa/data
 import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository } from "@lufa/database/repositories/fantasy";
 import { FantasyCompetitionService, FantasyIdentityService } from "@lufa/fantasy-core";
 import { AuthService, McpOAuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
+import { PrismaMcpAccessLog } from "@lufa/database/repositories/mcpAccessLog";
 import { PrismaMcpOAuthRepository } from "@lufa/database/repositories/mcpOAuth";
 import { PrismaPasskeyRepository } from "@lufa/database/repositories/passkeys";
 import { PrismaTournamentFormatRepository } from "@lufa/database/repositories/tournamentFormat";
@@ -128,6 +129,7 @@ export const serviceContainer = {
   fantasyCompetitionService,
   gameService,
   judgeService: new JudgeService(auxiliaryRepository),
+  mcpAccessLog: new PrismaMcpAccessLog(),
   mcpOAuthService,
   notificationService,
   passkeyService,

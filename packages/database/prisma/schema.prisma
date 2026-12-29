@@ -23,6 +23,7 @@ model User {
   passkeyCredentials   PasskeyCredential[]
   webAuthnChallenges   WebAuthnChallenge[]
   mcpConnections       McpConnection[]
+  mcpToolCalls         McpToolCall[]
   requestedCorrections GameEventCorrection[] @relation("CorrectionRequester")
   reviewedCorrections  GameEventCorrection[] @relation("CorrectionReviewer")
   auditLogs            AdminAuditLog[]
@@ -422,6 +423,23 @@ model McpCredential {
   @@index([connectionId])
   @@index([expiresAt])
   @@map("mcp_credentials")
+}
+
+/// Registro de uso del MCP. No guarda qué se preguntó: puede incluir nombres de jugadores.
+model McpToolCall {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  clientId   String   @map("client_id")
+  tool       String
+  status     String   @default("started")
+  durationMs Int?     @map("duration_ms")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("mcp_tool_calls")
 }
 
 model GameEventCorrection {

@@ -66,6 +66,7 @@ export const ModelName = {
   WebAuthnChallenge: 'WebAuthnChallenge',
   McpConnection: 'McpConnection',
   McpCredential: 'McpCredential',
+  McpToolCall: 'McpToolCall',
   GameEventCorrection: 'GameEventCorrection',
   PlayerImportMigration: 'PlayerImportMigration',
   SiteSettings: 'SiteSettings',
@@ -400,6 +401,19 @@ export const McpCredentialScalarFieldEnum = {
 } as const
 
 export type McpCredentialScalarFieldEnum = (typeof McpCredentialScalarFieldEnum)[keyof typeof McpCredentialScalarFieldEnum]
+
+
+export const McpToolCallScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clientId: 'clientId',
+  tool: 'tool',
+  status: 'status',
+  durationMs: 'durationMs',
+  createdAt: 'createdAt'
+} as const
+
+export type McpToolCallScalarFieldEnum = (typeof McpToolCallScalarFieldEnum)[keyof typeof McpToolCallScalarFieldEnum]
 
 
 export const GameEventCorrectionScalarFieldEnum = {

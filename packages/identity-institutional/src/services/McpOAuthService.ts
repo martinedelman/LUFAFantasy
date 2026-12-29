@@ -54,8 +54,10 @@ export interface McpAccess {
   connectionId: string;
   userId: string;
   role: User["role"];
+  clientId: string;
   clientName: string;
   scope: string;
+  expiresAt: Date;
 }
 
 type AuthorizationRequest = {
@@ -260,8 +262,10 @@ export class McpOAuthService {
       connectionId: connection.id,
       userId: user.id,
       role: user.role,
+      clientId: client.id,
       clientName: client.name,
       scope: connection.scope,
+      expiresAt: credential.expiresAt,
     };
   }
 
