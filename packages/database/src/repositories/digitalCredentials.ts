@@ -1,16 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "../generated/prisma/client";
-import { getPrismaClient } from "../prisma";
+import { getPrismaClient, qualifiedTable } from "../prisma";
 import type { DigitalCredentialCandidateResponseDto } from "@lufa/contracts";
 import { evaluateCredential, roleLabelFor, sortRoles } from "./digitalCredentialEvaluation";
 
 export type CredentialTransaction = Prisma.TransactionClient;
 
 function table(name: "players" | "teams" | "judges" | "users" | "digital_credentials") {
-  const databaseUrl = process.env.DATABASE_URL;
-  const schema = databaseUrl ? new URL(databaseUrl).searchParams.get("schema") || "public" : "public";
-  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(schema)) throw new Error("Schema PostgreSQL inválido");
-  return Prisma.raw(`"${schema}"."${name}"`);
+  return qualifiedTable(name);
 }
 
 export async function nextCredentialMemberNumber(tx: CredentialTransaction, season: number) {
@@ -23,13 +20,37 @@ export async function nextCredentialMemberNumber(tx: CredentialTransaction, seas
   return `${prefix}${String(sequence + 1).padStart(5, "0")}`;
 }
 
+type DriverAdapterErrorCause = { originalCode?: unknown; kind?: unknown };
+
+/** Causa SQL de un error del driver adapter, venga envuelto por Prisma o no. */
+function driverAdapterCause(error: unknown): DriverAdapterErrorCause | undefined {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    return (error.meta?.driverAdapterError as { cause?: DriverAdapterErrorCause } | undefined)?.cause;
+  }
+  if (error instanceof Error && error.name === "DriverAdapterError") {
+    return (error as Error & { cause?: DriverAdapterErrorCause }).cause;
+  }
+  return undefined;
+}
+
+/**
+ * Conflictos que se resuelven reintentando la transacción serializable. Con el
+ * adapter de Postgres, un fallo de serialización (40001) o un deadlock (40P01) no
+ * llega como P2034: si ocurre en el COMMIT es un DriverAdapterError sin envolver,
+ * y si ocurre dentro de `$queryRaw` es un P2010 con el error del adapter en `meta`.
+ */
+export function isRetryableCredentialConflict(error: unknown) {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2034"].includes(error.code)) return true;
+  const cause = driverAdapterCause(error);
+  return cause?.kind === "TransactionWriteConflict" || ["40001", "40P01"].includes(String(cause?.originalCode ?? ""));
+}
+
 export async function credentialTransaction<T>(work: (tx: CredentialTransaction) => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await getPrismaClient().$transaction(work, { isolationLevel: "Serializable" });
     } catch (error) {
-      if (!(error instanceof Prisma.PrismaClientKnownRequestError) ||
-        !["P2002", "P2034"].includes(error.code) || attempt >= 3) throw error;
+      if (!isRetryableCredentialConflict(error) || attempt >= 3) throw error;
     }
   }
 }
@@ -275,4 +296,15 @@ export async function searchCredentialCandidates(query: string, type: "player" |
     ORDER BY folded.name, source, id
     LIMIT 20
   `);
+}
+
+/** Equipos activos (flag y tackle) para vincular entrenadores a una credencial. */
+export async function searchCredentialTeams(search: string) {
+  const teams = await getPrismaClient().team.findMany({
+    where: { status: "active", name: { contains: search, mode: "insensitive" } },
+    select: { id: true, name: true, division: { select: { name: true } } },
+    orderBy: { name: "asc" },
+    take: 20,
+  });
+  return teams.map((team) => ({ id: team.id, name: team.name, division: team.division.name }));
 }
