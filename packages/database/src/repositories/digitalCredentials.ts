@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "../generated/prisma/client";
-import { getPrismaClient, qualifiedTable } from "../prisma";
+import { getPrismaClient, isRetryableTransactionConflict, qualifiedTable } from "../prisma";
 import type { DigitalCredentialCandidateResponseDto } from "@lufa/contracts";
 import { evaluateCredential, roleLabelFor, sortRoles } from "./digitalCredentialEvaluation";
 
@@ -20,29 +20,10 @@ export async function nextCredentialMemberNumber(tx: CredentialTransaction, seas
   return `${prefix}${String(sequence + 1).padStart(5, "0")}`;
 }
 
-type DriverAdapterErrorCause = { originalCode?: unknown; kind?: unknown };
-
-/** Causa SQL de un error del driver adapter, venga envuelto por Prisma o no. */
-function driverAdapterCause(error: unknown): DriverAdapterErrorCause | undefined {
-  if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    return (error.meta?.driverAdapterError as { cause?: DriverAdapterErrorCause } | undefined)?.cause;
-  }
-  if (error instanceof Error && error.name === "DriverAdapterError") {
-    return (error as Error & { cause?: DriverAdapterErrorCause }).cause;
-  }
-  return undefined;
-}
-
-/**
- * Conflictos que se resuelven reintentando la transacción serializable. Con el
- * adapter de Postgres, un fallo de serialización (40001) o un deadlock (40P01) no
- * llega como P2034: si ocurre en el COMMIT es un DriverAdapterError sin envolver,
- * y si ocurre dentro de `$queryRaw` es un P2010 con el error del adapter en `meta`.
- */
+/** Además de los conflictos de transacción, reintenta P2002: dos emisiones simultáneas pueden calcular el mismo número LUFA. */
 export function isRetryableCredentialConflict(error: unknown) {
-  if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2034"].includes(error.code)) return true;
-  const cause = driverAdapterCause(error);
-  return cause?.kind === "TransactionWriteConflict" || ["40001", "40P01"].includes(String(cause?.originalCode ?? ""));
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return true;
+  return isRetryableTransactionConflict(error);
 }
 
 export async function credentialTransaction<T>(work: (tx: CredentialTransaction) => Promise<T>): Promise<T> {
