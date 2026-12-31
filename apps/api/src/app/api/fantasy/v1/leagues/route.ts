@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { fantasyUserFromRequest } from "@/lib/fantasyAuth";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
+import { withErrorLog } from "@/lib/errorLog";
 
 const knownMessages = ["El nombre de la liga", "El nombre del equipo", "La cantidad de participantes", "La cantidad de suplentes", "El reloj del draft"];
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para ver tus ligas" }, { status: 401 });
   try {
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para crear una liga" }, { status: 401 });
   try {
@@ -32,3 +33,6 @@ export async function POST(request: NextRequest) {
     return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/leagues", knownMessages });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

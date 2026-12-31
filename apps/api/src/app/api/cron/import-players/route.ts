@@ -1,10 +1,11 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
+import { withErrorLog } from "@/lib/errorLog";
 
 const playerImportService = serviceContainer.playerImportService;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
   if (!authHeader) {
     return NextResponse.json(
@@ -56,3 +57,5 @@ export async function GET(request: NextRequest) {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);

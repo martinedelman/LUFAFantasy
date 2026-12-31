@@ -200,6 +200,10 @@ export class WeeklyDigestEmailService {
       results.push(...batchResults);
     }
 
+    for (const result of results) {
+      if (result.status === "rejected") console.error("[WEEKLY_DIGEST] falló un envío", result.reason);
+    }
+
     return {
       recipients: users.length,
       sent: results.filter((result) => result.status === "fulfilled").length,

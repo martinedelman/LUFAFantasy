@@ -8,6 +8,7 @@ import { TeamStatus } from "@lufa/sports/entities/Team";
 import { getReportingRepository } from "@lufa/database/repositories/reporting";
 import { toDivisionResponseDto, toTeamResponseDto } from "@/app/DTOs";
 import type { CreateTeamRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const teamService = serviceContainer.teamService;
 const divisionService = serviceContainer.divisionService;
@@ -46,7 +47,7 @@ function sanitizeContactForService(contact: CreateTeamRequestDto["contact"]) {
 /**
  * GET /api/teams - Obtiene todos los equipos con filtros y paginación
  */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const modality = parseModality(searchParams);
@@ -132,7 +133,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function OPTIONS() {
+async function handleOPTIONS() {
   return new NextResponse(null, {
     status: 204,
     headers: PUBLIC_GET_CORS_HEADERS,
@@ -142,7 +143,7 @@ export async function OPTIONS() {
 /**
  * POST /api/teams - Crea un nuevo equipo (solo admin)
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -218,3 +219,7 @@ export async function POST(request: NextRequest) {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const OPTIONS = withErrorLog(handleOPTIONS);
+export const POST = withErrorLog(handlePOST);

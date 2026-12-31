@@ -26,6 +26,7 @@
     "./repositories/mcpAccessLog": "./src/repositories/mcpAccessLog.ts",
     "./repositories/mcpOAuth": "./src/repositories/mcpOAuth.ts",
     "./repositories/passkeys": "./src/repositories/passkeys.ts",
+    "./repositories/rateLimit": "./src/repositories/rateLimit.ts",
     "./repositories/tournamentFormat": "./src/repositories/tournamentFormat.ts"
   },
   "scripts": {
@@ -33,13 +34,13 @@
     "build": "tsc --noEmit",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests --exclude src/repositories/prisma/provider.integration.test.ts --exclude src/repositories/prisma/modality.integration.test.ts --exclude src/repositories/prisma/passkeys.integration.test.ts --exclude src/repositories/prisma/groupsPlayoffs.integration.test.ts --exclude src/repositories/prisma/mcpOAuth.integration.test.ts",
+    "test": "vitest run --passWithNoTests --exclude src/repositories/prisma/provider.integration.test.ts --exclude src/repositories/prisma/modality.integration.test.ts --exclude src/repositories/prisma/passkeys.integration.test.ts --exclude src/repositories/prisma/groupsPlayoffs.integration.test.ts --exclude src/repositories/prisma/mcpOAuth.integration.test.ts --exclude src/repositories/prisma/security.integration.test.ts",
     "prisma:generate": "prisma generate --config=../../prisma.config.ts",
     "prisma:validate": "prisma validate --config=../../prisma.config.ts",
     "prisma:status": "prisma migrate status --config=../../prisma.config.ts",
     "db:postgres:migrate": "prisma migrate deploy --config=../../prisma.config.ts",
     "db:postgres:test:prepare": "prisma migrate deploy --config=../../prisma.config.ts",
-    "test:postgres": "vitest run src/repositories/prisma/provider.integration.test.ts src/repositories/prisma/modality.integration.test.ts src/repositories/prisma/passkeys.integration.test.ts src/repositories/prisma/groupsPlayoffs.integration.test.ts src/repositories/prisma/mcpOAuth.integration.test.ts"
+    "test:postgres": "vitest run src/repositories/prisma/provider.integration.test.ts src/repositories/prisma/modality.integration.test.ts src/repositories/prisma/passkeys.integration.test.ts src/repositories/prisma/groupsPlayoffs.integration.test.ts src/repositories/prisma/mcpOAuth.integration.test.ts src/repositories/prisma/security.integration.test.ts"
   },
   "dependencies": {
     "@lufa/commerce": "*",
@@ -47,16 +48,16 @@
     "@lufa/fantasy-core": "*",
     "@lufa/identity-institutional": "*",
     "@lufa/sports": "*",
-    "@prisma/adapter-pg": "7.9.1",
-    "@prisma/client": "7.9.1",
-    "mongoose": "8.16.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "mongoose": "8.24.15",
     "pg": "8.22.0"
   },
   "devDependencies": {
     "@simplewebauthn/server": "13.3.3",
     "@types/pg": "8.20.0",
-    "prisma": "7.9.1",
+    "prisma": "7.10.1",
     "typescript": "5.9.2",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   }
 }

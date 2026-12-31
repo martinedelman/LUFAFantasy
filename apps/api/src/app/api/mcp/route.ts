@@ -6,6 +6,7 @@ import { createMcpEndpoint } from "@/mcp/endpoint";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { createMcpEditTools } from "@/mcp/editTools";
 import { createMcpTools } from "@/mcp/tools";
+import { withErrorLog } from "@/lib/errorLog";
 
 const endpoint = createMcpEndpoint({
   oauth: serviceContainer.mcpOAuthService,
@@ -18,7 +19,7 @@ const endpoint = createMcpEndpoint({
 
 async function handle(request: NextRequest) {
   // Freno por instancia contra pedidos sin sesión; el límite por persona está en el endpoint.
-  const rateLimit = checkRateLimit(request, { key: "mcp", limit: 300, windowMs: 60 * 1000 });
+  const rateLimit = await checkRateLimit(request, { key: "mcp", limit: 300, windowMs: 60 * 1000 });
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit.resetAt);
   try {
     const response = await endpoint(request);
@@ -29,11 +30,14 @@ async function handle(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   return handle(request);
 }
 
 /** No hay sesiones que retomar, pero sin token tiene que responder cómo iniciar sesión. */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   return handle(request);
 }
+
+export const POST = withErrorLog(handlePOST);
+export const GET = withErrorLog(handleGET);

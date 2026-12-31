@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { membershipPaymentMethods, type RecordMembershipPaymentRequestDto } from "@lufa/contracts";
 import { auditCredential, credentialTransaction, grantMembershipMonths } from "@lufa/database/repositories/digitalCredentials";
 import { actorOf, adminCredentialError, credentialForMember, CredentialError, forbidden, loadAdminDetail, parseDateOnly, readJson, requireAdmin } from "@/lib/adminDigitalCredential";
+import { withErrorLog } from "@/lib/errorLog";
 
 /** Registra un pago de membresía hecho fuera de la tienda (efectivo, transferencia, cobro del equipo). */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireAdmin(request);
     if (!user) return forbidden();
@@ -36,3 +37,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return adminCredentialError(request, error, "No pudimos registrar la membresía.");
   }
 }
+
+export const POST = withErrorLog(handlePOST);

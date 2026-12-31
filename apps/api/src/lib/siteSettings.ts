@@ -124,7 +124,8 @@ async function getSiteSettingsForPublicSurface(modality: Modality): Promise<Site
         sponsorsVisible: settings.featureVisibility?.sponsorsVisible !== false,
       },
     };
-  } catch {
+  } catch (error) {
+    console.warn("[SITE_SETTINGS] se usan los valores por defecto", error);
     return defaults;
   }
 }

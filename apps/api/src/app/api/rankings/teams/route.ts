@@ -4,12 +4,13 @@ import { apiErrorResponse } from "@/lib/apiError";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import { buildRequestCacheKey, createCacheHeaders, getCachedValue } from "@/lib/serverCache";
 import type { TeamDefenseRankingStage } from "@lufa/sports/services/TeamDefenseRankingService";
+import { withErrorLog } from "@/lib/errorLog";
 
 const ALLOWED_STAGES: TeamDefenseRankingStage[] = ["all", "regular", "playoff", "final", "postseason"];
 const RANKINGS_CACHE_TTL_SECONDS = 1800;
 const rankingService = serviceContainer.teamDefenseRankingService;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const stageValue = searchParams.get("stage") || searchParams.get("scope");
@@ -51,7 +52,6 @@ export async function GET(request: NextRequest) {
       message: "Error al obtener ranking de defensivas",
       status: 500,
       route: "/api/rankings/teams",
-      exposeError: true,
     });
   }
 }
@@ -59,3 +59,5 @@ export async function GET(request: NextRequest) {
 function parseOptionalNumber(value: string | null): number | null {
   return value !== null && value !== "" ? Number(value) : null;
 }
+
+export const GET = withErrorLog(handleGET);

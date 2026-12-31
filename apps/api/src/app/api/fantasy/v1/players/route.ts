@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { fantasyUserFromRequest } from "@/lib/fantasyAuth";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para ver jugadores" }, { status: 401 });
   try {
@@ -21,3 +22,5 @@ export async function GET(request: NextRequest) {
     return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/players" });
   }
 }
+
+export const GET = withErrorLog(handleGET);

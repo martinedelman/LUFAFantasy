@@ -7,6 +7,8 @@ import type {
 } from "@lufa/fantasy-core";
 import { getPrismaClient } from "@lufa/database/prisma";
 
+const PASSWORD_RESET_MAX_ATTEMPTS = 5;
+
 type OnboardingRecord = { version: number; status: string; currentStep: string; startedAt: Date | null; completedAt: Date | null };
 
 function toOnboardingState(onboarding: OnboardingRecord): FantasyOnboardingState {
@@ -51,13 +53,16 @@ export class PrismaFantasyIdentityRepository implements FantasyIdentityRepositor
   }
 
   async consumePasswordReset(data: { userId: string; codeHash: string; now: Date }): Promise<boolean> {
+    const open = { userId: data.userId, consumedAt: null, expiresAt: { gt: data.now } };
+    // El intento se descuenta antes de comparar: así ni los pedidos en paralelo
+    // pueden probar más de PASSWORD_RESET_MAX_ATTEMPTS códigos.
+    const claimed = await this.db.fantasyPasswordReset.updateMany({
+      where: { ...open, attempts: { lt: PASSWORD_RESET_MAX_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (claimed.count === 0) return false;
     const result = await this.db.fantasyPasswordReset.updateMany({
-      where: {
-        userId: data.userId,
-        codeHash: data.codeHash,
-        consumedAt: null,
-        expiresAt: { gt: data.now },
-      },
+      where: { ...open, codeHash: data.codeHash },
       data: { consumedAt: data.now },
     });
     return result.count === 1;

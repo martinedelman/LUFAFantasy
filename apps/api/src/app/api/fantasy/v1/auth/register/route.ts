@@ -4,9 +4,10 @@ import { setFantasySession } from "@/lib/fantasyAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
 import { safeTrack } from "@/lib/serverAnalytics";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
-  const rate = checkRateLimit(request, { key: "fantasy:register", limit: 5, windowMs: 60_000 });
+async function handlePOST(request: NextRequest) {
+  const rate = await checkRateLimit(request, { key: "fantasy:register", limit: 5, windowMs: 60_000 });
   if (!rate.allowed) return rateLimitResponse(rate.resetAt);
   try {
     const body = await request.json();
@@ -28,3 +29,5 @@ export async function POST(request: NextRequest) {
     });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

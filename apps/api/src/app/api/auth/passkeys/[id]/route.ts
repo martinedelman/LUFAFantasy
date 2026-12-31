@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { passkeyErrorResponse, sessionUserOrNull, unauthenticatedResponse } from "@/lib/passkeys";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await sessionUserOrNull(request);
   if (!user) return unauthenticatedResponse();
 
@@ -14,3 +15,5 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     return passkeyErrorResponse(request, error, "/api/auth/passkeys/:id");
   }
 }
+
+export const DELETE = withErrorLog(handleDELETE);

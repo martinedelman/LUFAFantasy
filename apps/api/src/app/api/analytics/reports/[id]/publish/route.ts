@@ -1,7 +1,8 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { analyticsActor } from "@/lib/analyticsAccess";
 import { NextRequest, NextResponse } from "next/server";
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+import { withErrorLog } from "@/lib/errorLog";
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const access = await analyticsActor(request); if (access.response) return access.response;
   if (!access.user!.isAdmin()) return NextResponse.json({ success: false, message: "No autorizado" }, { status: 403 });
   const body = await request.json() as { expectedVersion: number };
@@ -11,3 +12,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (report) await serviceContainer.adminService.recordAudit(access.user!, { action: "analytics.template.published", entityType: "analytics_report", entityId: report.id, entityLabel: report.name, summary: `Publicó plantilla de analítica ${report.name}`, before: current, after: report });
   return report ? NextResponse.json({ success: true, data: report }) : NextResponse.json({ success: false, message: "El reporte cambió" }, { status: 409 });
 }
+
+export const POST = withErrorLog(handlePOST);

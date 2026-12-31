@@ -294,3 +294,8 @@ export type CommerceRefundRequest = Prisma.CommerceRefundRequestModel
  * 
  */
 export type DigitalCredentialAudit = Prisma.DigitalCredentialAuditModel
+/**
+ * Model RateLimit
+ * Contadores de rate limiting compartidos entre instancias.
+ */
+export type RateLimit = Prisma.RateLimitModel

@@ -75,7 +75,7 @@ const UserSchema = new Schema<IUser>(
     timestamps: true,
     toJSON: {
       transform: function (doc, ret) {
-        delete ret.password;
+        delete (ret as Partial<typeof ret>).password;
         return ret;
       },
     },

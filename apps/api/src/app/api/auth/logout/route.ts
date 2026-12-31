@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { clearSessionCookie } from "@/lib/auth";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST() {
+async function handlePOST() {
   const response = NextResponse.json({
     success: true,
     message: "Sesión cerrada correctamente",
@@ -10,3 +11,5 @@ export async function POST() {
   clearSessionCookie(response);
   return response;
 }
+
+export const POST = withErrorLog(handlePOST);

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { apiErrorResponse } from "@/lib/apiError";
+import { withErrorLog } from "@/lib/errorLog";
 
 /**
  * GET /api/tournaments/:id/bracket - Fixture, tablas de grupos, llave y
  * posiciones finales de un torneo con formato "groups_playoffs".
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const data = await serviceContainer.tournamentBracketService.getView(id);
@@ -17,3 +18,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return apiErrorResponse({ request, error, message, status, route: "/api/tournaments/[id]/bracket" });
   }
 }
+
+export const GET = withErrorLog(handleGET);

@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { fantasyUserFromRequest } from "@/lib/fantasyAuth";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para guardar favoritos" }, { status: 401 });
   try {
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para guardar favoritos" }, { status: 401 });
   try {
@@ -29,3 +30,6 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
     return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/players/favorite" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);
+export const DELETE = withErrorLog(handleDELETE);

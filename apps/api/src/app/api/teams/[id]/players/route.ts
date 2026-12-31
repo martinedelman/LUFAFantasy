@@ -8,6 +8,7 @@ import type { PlayerPosition } from "@lufa/sports/entities/Player";
 import type { Team } from "@lufa/sports/entities/Team";
 import type { UserRole } from "@lufa/sports/entities/User";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 const playerService = serviceContainer.playerService;
@@ -57,7 +58,7 @@ function parseRequiredJerseyNumber(value: unknown) {
   return parsedValue;
 }
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const modality = parseModality(request.nextUrl.searchParams);
@@ -164,3 +165,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

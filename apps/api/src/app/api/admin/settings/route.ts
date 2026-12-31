@@ -4,11 +4,12 @@ import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import type { UpdateSiteSettingsRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const adminService = serviceContainer.adminService;
 const authService = serviceContainer.authService;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function PATCH(request: NextRequest) {
+async function handlePATCH(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -56,3 +57,6 @@ export async function PATCH(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status: 400, route: "/api/admin/settings" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const PATCH = withErrorLog(handlePATCH);

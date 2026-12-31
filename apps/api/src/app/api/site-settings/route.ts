@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import { getPublicSiteSettings } from "@/lib/siteSettings";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const modality = parseModality(request.nextUrl.searchParams);
     if (!modality) return invalidModalityResponse();
@@ -24,3 +25,5 @@ export async function GET(request: NextRequest) {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);

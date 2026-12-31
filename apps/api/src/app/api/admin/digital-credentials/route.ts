@@ -7,8 +7,9 @@ import {
 } from "@/lib/adminDigitalCredential";
 import { serializeCredentialById } from "@/lib/digitalCredential";
 import { apiErrorResponse } from "@/lib/apiError";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     if (!await requireAdmin(request)) return NextResponse.json({ success: false, message: "No autorizado" }, { status: 403 });
     const search = new URL(request.url).searchParams.get("search")?.trim() || "";
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
 }
 
 /** Emisión heredada con todos los datos explícitos. El panel usa issue-player / issue-official. */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const actor = await requireAdmin(request);
     if (!actor) return forbidden();
@@ -56,3 +57,6 @@ export async function POST(request: NextRequest) {
     return adminCredentialError(request, error, "No pudimos emitir la credencial.");
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

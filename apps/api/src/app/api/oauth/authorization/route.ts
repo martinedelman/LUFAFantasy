@@ -2,18 +2,19 @@ import { NextRequest } from "next/server";
 import { McpOAuthError } from "@lufa/identity-institutional";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { mcpSessionUser, portalResponse } from "@/lib/mcpOAuth";
+import { withErrorLog } from "@/lib/errorLog";
 
 const ROUTE = "/api/oauth/authorization";
 
 /** Qué mostrar en la pantalla de autorización. */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   return portalResponse(request, ROUTE, async () =>
     serviceContainer.mcpOAuthService.describeAuthorization(await mcpSessionUser(request), request.nextUrl.searchParams),
   );
 }
 
 /** Autoriza o rechaza. Devuelve la dirección de la aplicación a la que hay que volver. */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   return portalResponse(request, ROUTE, async () => {
     // La cookie de sesión se comparte con otros sitios de LUFA: sólo vale una decisión tomada en la pantalla.
     if (!serviceContainer.mcpOAuthService.isIssuerOrigin(request.headers.get("origin"))) {
@@ -33,3 +34,6 @@ export async function POST(request: NextRequest) {
     };
   });
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

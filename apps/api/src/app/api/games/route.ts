@@ -1,11 +1,12 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
-import { apiErrorResponse } from "@/lib/apiError";
+import { apiErrorResponse, userMessage } from "@/lib/apiError";
 import { adminOnly } from "@/lib/routeAuth";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import type { GamePhase, GameStatus } from "@lufa/sports/entities/Game";
 import { toGameResponseDto } from "@/app/DTOs";
 import type { CreateGameRequestDto, UpdateGameRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const gameService = serviceContainer.gameService;
 const judgeService = serviceContainer.judgeService;
@@ -78,7 +79,7 @@ async function resolveOfficials(assignments: CreateGameRequestDto["officials"]) 
 }
 
 // GET /api/games - Obtener todos los partidos
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const tournament = searchParams.get("tournament") || undefined;
@@ -122,13 +123,12 @@ export async function GET(request: NextRequest) {
       message: "Error al obtener partidos",
       status: 500,
       route: "/api/games",
-      exposeError: true,
     });
   }
 }
 
 // POST /api/games - Crear nuevo partido
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -169,13 +169,13 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Error al crear partido";
+    const message = userMessage(error, "Error al crear partido");
     return apiErrorResponse({ request, error, message, status: 400, route: "/api/games" });
   }
 }
 
 // PUT /api/games - Actualizar partido existente
-export async function PUT(request: NextRequest) {
+async function handlePUT(request: NextRequest) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -210,9 +210,13 @@ export async function PUT(request: NextRequest) {
       message: "Partido actualizado exitosamente",
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Error al actualizar partido";
+    const message = userMessage(error, "Error al actualizar partido");
     const status = message.includes("no encontrado") ? 404 : 400;
 
     return apiErrorResponse({ request, error, message, status, route: "/api/games" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);
+export const PUT = withErrorLog(handlePUT);
