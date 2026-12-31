@@ -73,6 +73,25 @@ Agregar solo las que correspondan a funcionalidades habilitadas:
 Vercel. No agregar ninguna de las dos en configuraciones nuevas:
 usar siempre `NEXT_PUBLIC_APP_URL`.
 
+### Correo saliente con Gmail y contraseña de aplicación
+
+Es la opción más simple: no necesita proyecto en Google Cloud ni OAuth. Activar
+la verificación en dos pasos en `lufaflag@gmail.com`, crear una
+[contraseña de aplicación](https://myaccount.google.com/apppasswords) y
+configurar en `lufa-api`:
+
+| Variable | Valor |
+| --- | --- |
+| `MAIL_PROVIDER` | `gmail` |
+| `MAIL_FROM` | `LUFA Flag <lufaflag@gmail.com>` |
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_USER` | `lufaflag@gmail.com` |
+| `SMTP_PASS` | La contraseña de aplicación, sin espacios, guardada como secreto |
+
+La clave da acceso completo al correo de la cuenta: usar una cuenta dedicada.
+Cambiar la contraseña de la cuenta la revoca. Los límites diarios y el bloqueo
+del resumen semanal descritos abajo también aplican.
+
 ### Correo saliente con Gmail y OAuth
 
 1. Habilitar Gmail API en un proyecto de Google Cloud. Configurar la pantalla
