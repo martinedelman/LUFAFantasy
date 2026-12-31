@@ -225,6 +225,8 @@ export type UserWhereInput = {
   otpVerifications?: Prisma.OtpVerificationListRelationFilter
   passkeyCredentials?: Prisma.PasskeyCredentialListRelationFilter
   webAuthnChallenges?: Prisma.WebAuthnChallengeListRelationFilter
+  mcpConnections?: Prisma.McpConnectionListRelationFilter
+  mcpToolCalls?: Prisma.McpToolCallListRelationFilter
   requestedCorrections?: Prisma.GameEventCorrectionListRelationFilter
   reviewedCorrections?: Prisma.GameEventCorrectionListRelationFilter
   auditLogs?: Prisma.AdminAuditLogListRelationFilter
@@ -250,6 +252,8 @@ export type UserOrderByWithRelationInput = {
   otpVerifications?: Prisma.OtpVerificationOrderByRelationAggregateInput
   passkeyCredentials?: Prisma.PasskeyCredentialOrderByRelationAggregateInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeOrderByRelationAggregateInput
+  mcpConnections?: Prisma.McpConnectionOrderByRelationAggregateInput
+  mcpToolCalls?: Prisma.McpToolCallOrderByRelationAggregateInput
   requestedCorrections?: Prisma.GameEventCorrectionOrderByRelationAggregateInput
   reviewedCorrections?: Prisma.GameEventCorrectionOrderByRelationAggregateInput
   auditLogs?: Prisma.AdminAuditLogOrderByRelationAggregateInput
@@ -278,6 +282,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   otpVerifications?: Prisma.OtpVerificationListRelationFilter
   passkeyCredentials?: Prisma.PasskeyCredentialListRelationFilter
   webAuthnChallenges?: Prisma.WebAuthnChallengeListRelationFilter
+  mcpConnections?: Prisma.McpConnectionListRelationFilter
+  mcpToolCalls?: Prisma.McpToolCallListRelationFilter
   requestedCorrections?: Prisma.GameEventCorrectionListRelationFilter
   reviewedCorrections?: Prisma.GameEventCorrectionListRelationFilter
   auditLogs?: Prisma.AdminAuditLogListRelationFilter
@@ -335,6 +341,8 @@ export type UserCreateInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -360,6 +368,8 @@ export type UserUncheckedCreateInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -385,6 +395,8 @@ export type UserUpdateInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -410,6 +422,8 @@ export type UserUncheckedUpdateInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -583,6 +597,34 @@ export type UserUpdateOneWithoutWebAuthnChallengesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWebAuthnChallengesInput, Prisma.UserUpdateWithoutWebAuthnChallengesInput>, Prisma.UserUncheckedUpdateWithoutWebAuthnChallengesInput>
 }
 
+export type UserCreateNestedOneWithoutMcpConnectionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMcpConnectionsInput, Prisma.UserUncheckedCreateWithoutMcpConnectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMcpConnectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMcpConnectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMcpConnectionsInput, Prisma.UserUncheckedCreateWithoutMcpConnectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMcpConnectionsInput
+  upsert?: Prisma.UserUpsertWithoutMcpConnectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMcpConnectionsInput, Prisma.UserUpdateWithoutMcpConnectionsInput>, Prisma.UserUncheckedUpdateWithoutMcpConnectionsInput>
+}
+
+export type UserCreateNestedOneWithoutMcpToolCallsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMcpToolCallsInput, Prisma.UserUncheckedCreateWithoutMcpToolCallsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMcpToolCallsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMcpToolCallsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMcpToolCallsInput, Prisma.UserUncheckedCreateWithoutMcpToolCallsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMcpToolCallsInput
+  upsert?: Prisma.UserUpsertWithoutMcpToolCallsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMcpToolCallsInput, Prisma.UserUpdateWithoutMcpToolCallsInput>, Prisma.UserUncheckedUpdateWithoutMcpToolCallsInput>
+}
+
 export type UserCreateNestedOneWithoutRequestedCorrectionsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRequestedCorrectionsInput, Prisma.UserUncheckedCreateWithoutRequestedCorrectionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequestedCorrectionsInput
@@ -715,6 +757,8 @@ export type UserCreateWithoutAnalyticsReportsInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -739,6 +783,8 @@ export type UserUncheckedCreateWithoutAnalyticsReportsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -779,6 +825,8 @@ export type UserUpdateWithoutAnalyticsReportsInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -803,6 +851,8 @@ export type UserUncheckedUpdateWithoutAnalyticsReportsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -826,6 +876,8 @@ export type UserCreateWithoutOtpVerificationsInput = {
   updatedAt?: Date | string
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -850,6 +902,8 @@ export type UserUncheckedCreateWithoutOtpVerificationsInput = {
   updatedAt?: Date | string
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -890,6 +944,8 @@ export type UserUpdateWithoutOtpVerificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -914,6 +970,8 @@ export type UserUncheckedUpdateWithoutOtpVerificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -938,6 +996,8 @@ export type UserCreateWithoutPasskeyCredentialsInput = {
   updatedAt?: Date | string
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -962,6 +1022,8 @@ export type UserUncheckedCreateWithoutPasskeyCredentialsInput = {
   updatedAt?: Date | string
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -1002,6 +1064,8 @@ export type UserUpdateWithoutPasskeyCredentialsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -1026,6 +1090,8 @@ export type UserUncheckedUpdateWithoutPasskeyCredentialsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -1050,6 +1116,8 @@ export type UserCreateWithoutWebAuthnChallengesInput = {
   updatedAt?: Date | string
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -1074,6 +1142,8 @@ export type UserUncheckedCreateWithoutWebAuthnChallengesInput = {
   updatedAt?: Date | string
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -1114,6 +1184,8 @@ export type UserUpdateWithoutWebAuthnChallengesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -1138,6 +1210,248 @@ export type UserUncheckedUpdateWithoutWebAuthnChallengesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
+  requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
+  reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  digitalCredentials?: Prisma.DigitalCredentialUncheckedUpdateManyWithoutUserNestedInput
+  lufaMember?: Prisma.MemberUncheckedUpdateOneWithoutUserNestedInput
+  analyticsReports?: Prisma.AnalyticsReportUncheckedUpdateManyWithoutOwnerNestedInput
+  sellerMemberships?: Prisma.CommerceSellerMemberUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutBuyerNestedInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutMcpConnectionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  role?: string
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLogin?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
+  passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
+  requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
+  reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  digitalCredentials?: Prisma.DigitalCredentialCreateNestedManyWithoutUserInput
+  lufaMember?: Prisma.MemberCreateNestedOneWithoutUserInput
+  analyticsReports?: Prisma.AnalyticsReportCreateNestedManyWithoutOwnerInput
+  sellerMemberships?: Prisma.CommerceSellerMemberCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutBuyerInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMcpConnectionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  role?: string
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLogin?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
+  passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
+  requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
+  reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  digitalCredentials?: Prisma.DigitalCredentialUncheckedCreateNestedManyWithoutUserInput
+  lufaMember?: Prisma.MemberUncheckedCreateNestedOneWithoutUserInput
+  analyticsReports?: Prisma.AnalyticsReportUncheckedCreateNestedManyWithoutOwnerInput
+  sellerMemberships?: Prisma.CommerceSellerMemberUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutBuyerInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMcpConnectionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMcpConnectionsInput, Prisma.UserUncheckedCreateWithoutMcpConnectionsInput>
+}
+
+export type UserUpsertWithoutMcpConnectionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMcpConnectionsInput, Prisma.UserUncheckedUpdateWithoutMcpConnectionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMcpConnectionsInput, Prisma.UserUncheckedCreateWithoutMcpConnectionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMcpConnectionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMcpConnectionsInput, Prisma.UserUncheckedUpdateWithoutMcpConnectionsInput>
+}
+
+export type UserUpdateWithoutMcpConnectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
+  passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
+  requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
+  reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  digitalCredentials?: Prisma.DigitalCredentialUpdateManyWithoutUserNestedInput
+  lufaMember?: Prisma.MemberUpdateOneWithoutUserNestedInput
+  analyticsReports?: Prisma.AnalyticsReportUpdateManyWithoutOwnerNestedInput
+  sellerMemberships?: Prisma.CommerceSellerMemberUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutBuyerNestedInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMcpConnectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
+  passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
+  requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
+  reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  digitalCredentials?: Prisma.DigitalCredentialUncheckedUpdateManyWithoutUserNestedInput
+  lufaMember?: Prisma.MemberUncheckedUpdateOneWithoutUserNestedInput
+  analyticsReports?: Prisma.AnalyticsReportUncheckedUpdateManyWithoutOwnerNestedInput
+  sellerMemberships?: Prisma.CommerceSellerMemberUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutBuyerNestedInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutMcpToolCallsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  role?: string
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLogin?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
+  passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
+  reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  digitalCredentials?: Prisma.DigitalCredentialCreateNestedManyWithoutUserInput
+  lufaMember?: Prisma.MemberCreateNestedOneWithoutUserInput
+  analyticsReports?: Prisma.AnalyticsReportCreateNestedManyWithoutOwnerInput
+  sellerMemberships?: Prisma.CommerceSellerMemberCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutBuyerInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMcpToolCallsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  role?: string
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLogin?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
+  passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
+  reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  digitalCredentials?: Prisma.DigitalCredentialUncheckedCreateNestedManyWithoutUserInput
+  lufaMember?: Prisma.MemberUncheckedCreateNestedOneWithoutUserInput
+  analyticsReports?: Prisma.AnalyticsReportUncheckedCreateNestedManyWithoutOwnerInput
+  sellerMemberships?: Prisma.CommerceSellerMemberUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutBuyerInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMcpToolCallsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMcpToolCallsInput, Prisma.UserUncheckedCreateWithoutMcpToolCallsInput>
+}
+
+export type UserUpsertWithoutMcpToolCallsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMcpToolCallsInput, Prisma.UserUncheckedUpdateWithoutMcpToolCallsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMcpToolCallsInput, Prisma.UserUncheckedCreateWithoutMcpToolCallsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMcpToolCallsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMcpToolCallsInput, Prisma.UserUncheckedUpdateWithoutMcpToolCallsInput>
+}
+
+export type UserUpdateWithoutMcpToolCallsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
+  passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
+  reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  digitalCredentials?: Prisma.DigitalCredentialUpdateManyWithoutUserNestedInput
+  lufaMember?: Prisma.MemberUpdateOneWithoutUserNestedInput
+  analyticsReports?: Prisma.AnalyticsReportUpdateManyWithoutOwnerNestedInput
+  sellerMemberships?: Prisma.CommerceSellerMemberUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutBuyerNestedInput
+  tournamentRegistrations?: Prisma.CommerceTournamentRegistrationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMcpToolCallsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
+  passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
+  webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -1163,6 +1477,8 @@ export type UserCreateWithoutRequestedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
   digitalCredentials?: Prisma.DigitalCredentialCreateNestedManyWithoutUserInput
@@ -1187,6 +1503,8 @@ export type UserUncheckedCreateWithoutRequestedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
   digitalCredentials?: Prisma.DigitalCredentialUncheckedCreateNestedManyWithoutUserInput
@@ -1216,6 +1534,8 @@ export type UserCreateWithoutReviewedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
   digitalCredentials?: Prisma.DigitalCredentialCreateNestedManyWithoutUserInput
@@ -1240,6 +1560,8 @@ export type UserUncheckedCreateWithoutReviewedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
   digitalCredentials?: Prisma.DigitalCredentialUncheckedCreateNestedManyWithoutUserInput
@@ -1280,6 +1602,8 @@ export type UserUpdateWithoutRequestedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
   digitalCredentials?: Prisma.DigitalCredentialUpdateManyWithoutUserNestedInput
@@ -1304,6 +1628,8 @@ export type UserUncheckedUpdateWithoutRequestedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
   digitalCredentials?: Prisma.DigitalCredentialUncheckedUpdateManyWithoutUserNestedInput
@@ -1339,6 +1665,8 @@ export type UserUpdateWithoutReviewedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
   digitalCredentials?: Prisma.DigitalCredentialUpdateManyWithoutUserNestedInput
@@ -1363,6 +1691,8 @@ export type UserUncheckedUpdateWithoutReviewedCorrectionsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
   digitalCredentials?: Prisma.DigitalCredentialUncheckedUpdateManyWithoutUserNestedInput
@@ -1387,6 +1717,8 @@ export type UserCreateWithoutAuditLogsInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   digitalCredentials?: Prisma.DigitalCredentialCreateNestedManyWithoutUserInput
@@ -1411,6 +1743,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   digitalCredentials?: Prisma.DigitalCredentialUncheckedCreateNestedManyWithoutUserInput
@@ -1451,6 +1785,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   digitalCredentials?: Prisma.DigitalCredentialUpdateManyWithoutUserNestedInput
@@ -1475,6 +1811,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   digitalCredentials?: Prisma.DigitalCredentialUncheckedUpdateManyWithoutUserNestedInput
@@ -1499,6 +1837,8 @@ export type UserCreateWithoutDigitalCredentialsInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -1523,6 +1863,8 @@ export type UserUncheckedCreateWithoutDigitalCredentialsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -1563,6 +1905,8 @@ export type UserUpdateWithoutDigitalCredentialsInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -1587,6 +1931,8 @@ export type UserUncheckedUpdateWithoutDigitalCredentialsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -1611,6 +1957,8 @@ export type UserCreateWithoutLufaMemberInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -1635,6 +1983,8 @@ export type UserUncheckedCreateWithoutLufaMemberInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -1675,6 +2025,8 @@ export type UserUpdateWithoutLufaMemberInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -1699,6 +2051,8 @@ export type UserUncheckedUpdateWithoutLufaMemberInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -1723,6 +2077,8 @@ export type UserCreateWithoutSellerMembershipsInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -1747,6 +2103,8 @@ export type UserUncheckedCreateWithoutSellerMembershipsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -1787,6 +2145,8 @@ export type UserUpdateWithoutSellerMembershipsInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -1811,6 +2171,8 @@ export type UserUncheckedUpdateWithoutSellerMembershipsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -1835,6 +2197,8 @@ export type UserCreateWithoutCommerceOrdersInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -1859,6 +2223,8 @@ export type UserUncheckedCreateWithoutCommerceOrdersInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -1899,6 +2265,8 @@ export type UserUpdateWithoutCommerceOrdersInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -1923,6 +2291,8 @@ export type UserUncheckedUpdateWithoutCommerceOrdersInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -1947,6 +2317,8 @@ export type UserCreateWithoutTournamentRegistrationsInput = {
   otpVerifications?: Prisma.OtpVerificationCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
@@ -1971,6 +2343,8 @@ export type UserUncheckedCreateWithoutTournamentRegistrationsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedCreateNestedManyWithoutUserInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedCreateNestedManyWithoutUserInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedCreateNestedManyWithoutUserInput
+  mcpConnections?: Prisma.McpConnectionUncheckedCreateNestedManyWithoutUserInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedCreateNestedManyWithoutUserInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutRequestedByInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedCreateNestedManyWithoutReviewedByInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -2011,6 +2385,8 @@ export type UserUpdateWithoutTournamentRegistrationsInput = {
   otpVerifications?: Prisma.OtpVerificationUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
@@ -2035,6 +2411,8 @@ export type UserUncheckedUpdateWithoutTournamentRegistrationsInput = {
   otpVerifications?: Prisma.OtpVerificationUncheckedUpdateManyWithoutUserNestedInput
   passkeyCredentials?: Prisma.PasskeyCredentialUncheckedUpdateManyWithoutUserNestedInput
   webAuthnChallenges?: Prisma.WebAuthnChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mcpConnections?: Prisma.McpConnectionUncheckedUpdateManyWithoutUserNestedInput
+  mcpToolCalls?: Prisma.McpToolCallUncheckedUpdateManyWithoutUserNestedInput
   requestedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutRequestedByNestedInput
   reviewedCorrections?: Prisma.GameEventCorrectionUncheckedUpdateManyWithoutReviewedByNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -2054,6 +2432,8 @@ export type UserCountOutputType = {
   otpVerifications: number
   passkeyCredentials: number
   webAuthnChallenges: number
+  mcpConnections: number
+  mcpToolCalls: number
   requestedCorrections: number
   reviewedCorrections: number
   auditLogs: number
@@ -2068,6 +2448,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   otpVerifications?: boolean | UserCountOutputTypeCountOtpVerificationsArgs
   passkeyCredentials?: boolean | UserCountOutputTypeCountPasskeyCredentialsArgs
   webAuthnChallenges?: boolean | UserCountOutputTypeCountWebAuthnChallengesArgs
+  mcpConnections?: boolean | UserCountOutputTypeCountMcpConnectionsArgs
+  mcpToolCalls?: boolean | UserCountOutputTypeCountMcpToolCallsArgs
   requestedCorrections?: boolean | UserCountOutputTypeCountRequestedCorrectionsArgs
   reviewedCorrections?: boolean | UserCountOutputTypeCountReviewedCorrectionsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
@@ -2107,6 +2489,20 @@ export type UserCountOutputTypeCountPasskeyCredentialsArgs<ExtArgs extends runti
  */
 export type UserCountOutputTypeCountWebAuthnChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WebAuthnChallengeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMcpConnectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.McpConnectionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMcpToolCallsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.McpToolCallWhereInput
 }
 
 /**
@@ -2180,6 +2576,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   otpVerifications?: boolean | Prisma.User$otpVerificationsArgs<ExtArgs>
   passkeyCredentials?: boolean | Prisma.User$passkeyCredentialsArgs<ExtArgs>
   webAuthnChallenges?: boolean | Prisma.User$webAuthnChallengesArgs<ExtArgs>
+  mcpConnections?: boolean | Prisma.User$mcpConnectionsArgs<ExtArgs>
+  mcpToolCalls?: boolean | Prisma.User$mcpToolCallsArgs<ExtArgs>
   requestedCorrections?: boolean | Prisma.User$requestedCorrectionsArgs<ExtArgs>
   reviewedCorrections?: boolean | Prisma.User$reviewedCorrectionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
@@ -2236,6 +2634,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   otpVerifications?: boolean | Prisma.User$otpVerificationsArgs<ExtArgs>
   passkeyCredentials?: boolean | Prisma.User$passkeyCredentialsArgs<ExtArgs>
   webAuthnChallenges?: boolean | Prisma.User$webAuthnChallengesArgs<ExtArgs>
+  mcpConnections?: boolean | Prisma.User$mcpConnectionsArgs<ExtArgs>
+  mcpToolCalls?: boolean | Prisma.User$mcpToolCallsArgs<ExtArgs>
   requestedCorrections?: boolean | Prisma.User$requestedCorrectionsArgs<ExtArgs>
   reviewedCorrections?: boolean | Prisma.User$reviewedCorrectionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
@@ -2256,6 +2656,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     otpVerifications: Prisma.$OtpVerificationPayload<ExtArgs>[]
     passkeyCredentials: Prisma.$PasskeyCredentialPayload<ExtArgs>[]
     webAuthnChallenges: Prisma.$WebAuthnChallengePayload<ExtArgs>[]
+    mcpConnections: Prisma.$McpConnectionPayload<ExtArgs>[]
+    mcpToolCalls: Prisma.$McpToolCallPayload<ExtArgs>[]
     requestedCorrections: Prisma.$GameEventCorrectionPayload<ExtArgs>[]
     reviewedCorrections: Prisma.$GameEventCorrectionPayload<ExtArgs>[]
     auditLogs: Prisma.$AdminAuditLogPayload<ExtArgs>[]
@@ -2674,6 +3076,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   otpVerifications<T extends Prisma.User$otpVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$otpVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OtpVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passkeyCredentials<T extends Prisma.User$passkeyCredentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passkeyCredentialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasskeyCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   webAuthnChallenges<T extends Prisma.User$webAuthnChallengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$webAuthnChallengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebAuthnChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mcpConnections<T extends Prisma.User$mcpConnectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mcpConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$McpConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mcpToolCalls<T extends Prisma.User$mcpToolCallsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mcpToolCallsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$McpToolCallPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requestedCorrections<T extends Prisma.User$requestedCorrectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requestedCorrectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GameEventCorrectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedCorrections<T extends Prisma.User$reviewedCorrectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedCorrectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GameEventCorrectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3184,6 +3588,54 @@ export type User$webAuthnChallengesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.WebAuthnChallengeScalarFieldEnum | Prisma.WebAuthnChallengeScalarFieldEnum[]
+}
+
+/**
+ * User.mcpConnections
+ */
+export type User$mcpConnectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the McpConnection
+   */
+  select?: Prisma.McpConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the McpConnection
+   */
+  omit?: Prisma.McpConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.McpConnectionInclude<ExtArgs> | null
+  where?: Prisma.McpConnectionWhereInput
+  orderBy?: Prisma.McpConnectionOrderByWithRelationInput | Prisma.McpConnectionOrderByWithRelationInput[]
+  cursor?: Prisma.McpConnectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.McpConnectionScalarFieldEnum | Prisma.McpConnectionScalarFieldEnum[]
+}
+
+/**
+ * User.mcpToolCalls
+ */
+export type User$mcpToolCallsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the McpToolCall
+   */
+  select?: Prisma.McpToolCallSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the McpToolCall
+   */
+  omit?: Prisma.McpToolCallOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.McpToolCallInclude<ExtArgs> | null
+  where?: Prisma.McpToolCallWhereInput
+  orderBy?: Prisma.McpToolCallOrderByWithRelationInput | Prisma.McpToolCallOrderByWithRelationInput[]
+  cursor?: Prisma.McpToolCallWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.McpToolCallScalarFieldEnum | Prisma.McpToolCallScalarFieldEnum[]
 }
 
 /**

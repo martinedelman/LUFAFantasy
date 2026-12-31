@@ -83,6 +83,21 @@ export type PasskeyCredential = Prisma.PasskeyCredentialModel
  */
 export type WebAuthnChallenge = Prisma.WebAuthnChallengeModel
 /**
+ * Model McpConnection
+ * Aplicación de IA (Claude, ChatGPT, VS Code) que un usuario autorizó por OAuth.
+ */
+export type McpConnection = Prisma.McpConnectionModel
+/**
+ * Model McpCredential
+ * Código o token de una conexión. Sólo se guarda su hash SHA-256.
+ */
+export type McpCredential = Prisma.McpCredentialModel
+/**
+ * Model McpToolCall
+ * Registro de uso del MCP. No guarda qué se preguntó: puede incluir nombres de jugadores.
+ */
+export type McpToolCall = Prisma.McpToolCallModel
+/**
  * Model GameEventCorrection
  * 
  */
