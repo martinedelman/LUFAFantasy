@@ -28,17 +28,39 @@ function repository(): FantasyIdentityRepository {
   };
 }
 
+function setup() {
+  const sent: string[] = [];
+  const service = new FantasyIdentityService(repository(), {
+    sendPasswordReset: async () => undefined,
+    sendRegistrationCode: async ({ code }) => { sent.push(code); },
+  });
+  return { service, sent };
+}
+
+const signup = { name: "Vale", email: "VALE@example.com", password: "jugadora10" };
+
 describe("FantasyIdentityService", () => {
-  it("registers and authenticates an independent fantasy user", async () => {
-    const service = new FantasyIdentityService(repository(), { sendPasswordReset: async () => undefined });
-    const result = await service.register({ name: "Vale", email: "VALE@example.com", password: "jugadora10" });
+  it("creates the account only after the emailed code is confirmed", async () => {
+    const { service, sent } = setup();
+    const { pendingToken } = await service.requestRegistration(signup);
+    const wrong = sent[0] === "100000" ? "100001" : "100000";
+    await expect(service.confirmRegistration({ pendingToken, code: wrong })).rejects.toThrow("Código inválido");
+
+    const result = await service.confirmRegistration({ pendingToken, code: sent[0]! });
     expect(result.user.email).toBe("vale@example.com");
     expect(await service.authenticate(result.token)).toMatchObject({ id: "user-1", name: "Vale" });
+    await expect(service.confirmRegistration({ pendingToken, code: sent[0]! })).rejects.toThrow("ya está registrado");
+  });
+
+  it("rejects a tampered pending registration", async () => {
+    const { service, sent } = setup();
+    const { pendingToken } = await service.requestRegistration(signup);
+    await expect(service.confirmRegistration({ pendingToken: `${pendingToken}x`, code: sent[0]! })).rejects.toThrow("Código inválido");
   });
 
   it("rejects weak passwords", async () => {
-    const service = new FantasyIdentityService(repository(), { sendPasswordReset: async () => undefined });
-    await expect(service.register({ name: "Vale", email: "vale@example.com", password: "corta" }))
-      .rejects.toThrow("8 caracteres");
+    const { service, sent } = setup();
+    await expect(service.requestRegistration({ ...signup, password: "corta" })).rejects.toThrow("8 caracteres");
+    expect(sent).toHaveLength(0);
   });
 });

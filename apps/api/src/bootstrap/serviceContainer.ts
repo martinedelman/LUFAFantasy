@@ -35,6 +35,10 @@ import {
   TournamentService,
 } from "@lufa/sports";
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" })[character]!);
+}
+
 const divisionRepository = RepositoryContainer.getDivisionRepository();
 const gameRepository = RepositoryContainer.getGameRepository();
 const playerRepository = RepositoryContainer.getPlayerRepository();
@@ -64,14 +68,22 @@ const teamService = new TeamService(teamRepository, divisionRepository);
 const divisionService = new DivisionService(divisionRepository, tournamentRepository);
 const emailService = new EmailService(countHit);
 const fantasyIdentityService = new FantasyIdentityService(new PrismaFantasyIdentityRepository(), {
+  async sendRegistrationCode({ to, name, code, expiresInMinutes }) {
+    await emailService.send({
+      to,
+      critical: true,
+      subject: "Tu código para crear tu cuenta en Fantasy Flag Uruguay",
+      text: `Hola ${name}. Tu código es ${code}. Vence en ${expiresInMinutes} minutos.`,
+      html: `<div style="font-family:Arial,sans-serif;color:#101713;line-height:1.5"><p>Hola ${escapeHtml(name)},</p><h1 style="font-size:24px">Confirmá tu email</h1><p>Usá este código para terminar de crear tu cuenta:</p><p style="font-size:30px;letter-spacing:8px;font-weight:800">${code}</p><p>Vence en ${expiresInMinutes} minutos. Si no fuiste vos, ignorá este correo.</p></div>`,
+    });
+  },
   async sendPasswordReset({ to, name, code, expiresInMinutes }) {
-    const safeName = name.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" })[character]!);
     await emailService.send({
       to,
       critical: true,
       subject: "Tu código para volver a Fantasy Flag Uruguay",
       text: `Hola ${name}. Tu código es ${code}. Vence en ${expiresInMinutes} minutos.`,
-      html: `<div style="font-family:Arial,sans-serif;color:#101713;line-height:1.5"><p>Hola ${safeName},</p><h1 style="font-size:24px">Volvé a tu equipo</h1><p>Usá este código para crear una nueva contraseña:</p><p style="font-size:30px;letter-spacing:8px;font-weight:800">${code}</p><p>Vence en ${expiresInMinutes} minutos.</p></div>`,
+      html: `<div style="font-family:Arial,sans-serif;color:#101713;line-height:1.5"><p>Hola ${escapeHtml(name)},</p><h1 style="font-size:24px">Volvé a tu equipo</h1><p>Usá este código para crear una nueva contraseña:</p><p style="font-size:30px;letter-spacing:8px;font-weight:800">${code}</p><p>Vence en ${expiresInMinutes} minutos.</p></div>`,
     });
   },
 });

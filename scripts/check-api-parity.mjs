@@ -110,6 +110,7 @@ POST /api/fantasy/v1/auth/logout
 POST /api/fantasy/v1/auth/password-reset/confirm
 POST /api/fantasy/v1/auth/password-reset/request
 POST /api/fantasy/v1/auth/register
+POST /api/fantasy/v1/auth/register/verify
 POST /api/flag-interest
 POST /api/games
 POST /api/games/:id/events
