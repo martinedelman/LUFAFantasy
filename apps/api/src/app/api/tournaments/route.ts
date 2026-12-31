@@ -7,6 +7,7 @@ import { getSessionTokenFromRequest } from "@/lib/auth";
 import { toDivisionResponseDto, toTournamentResponseDto } from "@/app/DTOs";
 import type { CreateTournamentRequestDto, TournamentResponseDto } from "@/app/DTOs";
 import type { Tournament } from "@lufa/sports/entities/Tournament";
+import { withErrorLog } from "@/lib/errorLog";
 
 const tournamentService = serviceContainer.tournamentService;
 const divisionService = serviceContainer.divisionService;
@@ -26,7 +27,7 @@ async function toPopulatedTournamentResponse(tournament: Tournament): Promise<To
 /**
  * GET /api/tournaments - Obtiene todos los torneos con filtros y paginación
  */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status") as TournamentStatus | null;
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
 /**
  * POST /api/tournaments - Crea un nuevo torneo (solo admin)
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -147,3 +148,6 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status, route: "/api/tournaments" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

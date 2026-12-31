@@ -6,13 +6,14 @@ import { invalidModalityResponse, parseModality, resolveModality } from "@/lib/m
 import { DivisionCategory } from "@lufa/sports/entities/Division";
 import { toDivisionResponseDto } from "@/app/DTOs";
 import type { CreateDivisionRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const divisionService = serviceContainer.divisionService;
 
 /**
  * GET /api/divisions - Obtiene todas las divisiones con filtros y paginación
  */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const tournament = searchParams.get("tournament");
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
 /**
  * POST /api/divisions - Crea una nueva división (sólo administradores)
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -104,3 +105,6 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status, route: "/api/divisions" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

@@ -352,7 +352,8 @@ describe("PostgreSQL provider contract", () => {
     });
     const otp = await auxiliary.findOpenOtpByToken("password_reset", "integration-token");
     expect(otp?.userId).toBe(ids.user);
-    await auxiliary.incrementOtpAttempts(otp!.id);
+    const claims = await Promise.all(Array.from({ length: 8 }, () => auxiliary.claimOtpAttempt(otp!.id)));
+    expect(claims.filter(Boolean)).toHaveLength(5);
     await auxiliary.consumeOtp(otp!.id, now);
     expect(await auxiliary.findOpenOtpByToken("password_reset", "integration-token")).toBeNull();
 

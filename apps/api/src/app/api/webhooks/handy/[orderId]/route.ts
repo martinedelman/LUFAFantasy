@@ -1,12 +1,13 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { commerceErrorResponse } from "@/lib/commerce";
 import { NextRequest, NextResponse } from "next/server";
+import { withErrorLog } from "@/lib/errorLog";
 
 /**
  * Callback del Botón de Pago Handy. Handy no firma sus notificaciones: la URL lleva un token
  * HMAC por orden que sólo LUFA puede generar, y el cuerpo se cruza contra la compra local.
  */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ orderId: string }> }) {
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ orderId: string }> }) {
   try {
     const body = await request.json().catch(() => null);
     await serviceContainer.commerceService.processProviderNotification({
@@ -24,3 +25,5 @@ function withoutToken(request: NextRequest) {
   if (url.searchParams.has("token")) url.searchParams.set("token", "redacted");
   return new NextRequest(url, { method: request.method, headers: request.headers });
 }
+
+export const POST = withErrorLog(handlePOST);

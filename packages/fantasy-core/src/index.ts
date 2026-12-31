@@ -1,6 +1,6 @@
 import * as bcrypt from "bcryptjs";
 import { createHash, randomInt } from "node:crypto";
-import { jwtVerify, SignJWT } from "jose";
+import { EncryptJWT, jwtDecrypt, jwtVerify, SignJWT } from "jose";
 
 export * from "./leagues";
 export * from "./players";
@@ -69,6 +69,7 @@ export interface FantasyIdentityRepository {
 }
 
 export interface FantasyEmailPort {
+  sendRegistrationCode(data: { to: string; name: string; code: string; expiresInMinutes: number }): Promise<void>;
   sendPasswordReset(data: { to: string; name: string; code: string; expiresInMinutes: number }): Promise<void>;
 }
 
@@ -110,13 +111,28 @@ function sessionSecret() {
   return new TextEncoder().encode(secret);
 }
 
+/** Clave para cifrar el alta pendiente: viaja al navegador y no debe poder leerse ni alterarse. */
+function registrationKey() {
+  return createHash("sha256").update("fantasy-registration:").update(sessionSecret()).digest();
+}
+
+function registrationCodeHash(email: string, code: string) {
+  return resetHash(`registration:${email}`, code);
+}
+
+const REGISTRATION_MINUTES = 15;
+
 export class FantasyIdentityService {
   constructor(
     private readonly repository: FantasyIdentityRepository,
     private readonly email: FantasyEmailPort,
   ) {}
 
-  async register(data: { name: string; email: string; password: string }) {
+  /**
+   * Primer paso del alta: manda un código al email. No se crea la cuenta hasta confirmarlo,
+   * así que no hay nada que guardar: los datos vuelven cifrados en `pendingToken`.
+   */
+  async requestRegistration(data: { name: string; email: string; password: string }) {
     const name = data.name.trim();
     const email = normalizedEmail(data.email);
     if (name.length < 2) throw new Error("Ingresá tu nombre");
@@ -124,11 +140,31 @@ export class FantasyIdentityService {
     validatePassword(data.password);
     if (await this.repository.findUserByEmail(email)) throw new Error("El email ya está registrado");
 
-    const user = await this.repository.createUser({
+    const code = String(randomInt(100000, 1000000));
+    const pendingToken = await new EncryptJWT({
       name,
       email,
       passwordHash: await bcrypt.hash(data.password, 12),
-    });
+      codeHash: registrationCodeHash(email, code),
+    })
+      .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
+      .setExpirationTime(`${REGISTRATION_MINUTES}m`)
+      .encrypt(registrationKey());
+    await this.email.sendRegistrationCode({ to: email, name, code, expiresInMinutes: REGISTRATION_MINUTES });
+    return { pendingToken };
+  }
+
+  async confirmRegistration(data: { pendingToken: string; code: string }) {
+    const pending = await jwtDecrypt<{ name: string; email: string; passwordHash: string; codeHash: string }>(
+      data.pendingToken,
+      registrationKey(),
+    ).then(({ payload }) => payload, () => null);
+    if (!pending || pending.codeHash !== registrationCodeHash(pending.email, data.code.trim())) {
+      throw new Error("Código inválido o vencido");
+    }
+    if (await this.repository.findUserByEmail(pending.email)) throw new Error("El email ya está registrado");
+
+    const user = await this.repository.createUser({ name: pending.name, email: pending.email, passwordHash: pending.passwordHash });
     await this.repository.createAudit({ actorId: user.id, action: "fantasy.user.registered" });
     return { user: publicUser(user), token: await this.createSession(user) };
   }

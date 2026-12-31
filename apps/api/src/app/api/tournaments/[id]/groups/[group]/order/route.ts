@@ -3,12 +3,13 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { apiErrorResponse } from "@/lib/apiError";
 import { adminOnly } from "@/lib/routeAuth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
+import { withErrorLog } from "@/lib/errorLog";
 
 /**
  * PUT /api/tournaments/:id/groups/:group/order - Guarda el orden de un grupo
  * definido por sorteo (solo admin). Body: { teamIds: string[] } (vacío borra el sorteo).
  */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string; group: string }> }) {
+async function handlePUT(request: NextRequest, { params }: { params: Promise<{ id: string; group: string }> }) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -24,3 +25,5 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     return apiErrorResponse({ request, error, message, status, route: "/api/tournaments/[id]/groups/[group]/order" });
   }
 }
+
+export const PUT = withErrorLog(handlePUT);

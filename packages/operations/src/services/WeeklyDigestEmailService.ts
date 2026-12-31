@@ -2,6 +2,11 @@ import type { NextGameResponseDto, TopPlayerResponseDto } from "@lufa/contracts"
 import { DashboardService } from "./DashboardService";
 
 const DIGEST_TIME_ZONE = "America/Montevideo";
+function usesGmail() {
+  const provider = process.env.MAIL_PROVIDER?.toLowerCase();
+  return provider === "gmail-api" || provider === "gmail" || process.env.SMTP_HOST?.toLowerCase() === "smtp.gmail.com";
+}
+
 const SEND_BATCH_SIZE = 10;
 
 export interface DigestRecipientPort {
@@ -172,6 +177,9 @@ export class WeeklyDigestEmailService {
   ) {}
 
   async sendWeeklyDigest() {
+    // Envío masivo sin suscripción ni baja: desde una cuenta de Gmail puede terminar en suspensión.
+    if (usesGmail()) return { disabled: true as const, reason: "El resumen semanal está desactivado con Gmail" };
+
     const [users, dashboardStats] = await Promise.all([
       this.getRecipients(),
       this.dashboardService.getStats({
@@ -198,6 +206,10 @@ export class WeeklyDigestEmailService {
       );
 
       results.push(...batchResults);
+    }
+
+    for (const result of results) {
+      if (result.status === "rejected") console.error("[WEEKLY_DIGEST] falló un envío", result.reason);
     }
 
     return {

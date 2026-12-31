@@ -11,7 +11,7 @@ import {
 } from "@lufa/database/repositories/digitalCredentials";
 import { sortRoles } from "@lufa/database/repositories/digitalCredentialEvaluation";
 import type { User } from "@lufa/sports/entities/User";
-import { apiErrorResponse } from "@/lib/apiError";
+import { apiErrorResponse, logApiError } from "@/lib/apiError";
 import { currentUserFromRequest } from "@/lib/currentUser";
 import { serializeCredentialById, serializeCredentialsById } from "@/lib/digitalCredential";
 
@@ -38,6 +38,7 @@ export function actorOf(user: User): CredentialActor {
 
 export async function adminCredentialError(request: NextRequest, error: unknown, message: string) {
   if (error instanceof CredentialError || error instanceof CredentialDomainError) {
+    logApiError({ request, error, message: error.message, status: error.status, route: request.nextUrl.pathname });
     const credentials = error instanceof CredentialError ? await serializeCredentialsById(error.credentialIds) : [];
     return NextResponse.json({ success: false, message: error.message, data: { credentials } }, { status: error.status });
   }

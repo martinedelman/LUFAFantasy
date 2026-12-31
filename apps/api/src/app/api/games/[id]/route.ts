@@ -5,13 +5,14 @@ import { adminOnly, liveMatchOnly } from "@/lib/routeAuth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { toGameResponseDto } from "@/app/DTOs";
 import type { UpdateGameScoreRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const gameService = serviceContainer.gameService;
 
 /**
  * GET /api/games/:id - Obtiene un partido por ID
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
 
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * PUT /api/games/:id - Actualiza el score de un partido
  */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const denied = await liveMatchOnly(request);
     if (denied) return denied;
@@ -97,7 +98,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * DELETE /api/games/:id - Elimina un partido
  */
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -116,3 +117,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     return apiErrorResponse({ request, error, message, status, route: "/api/games/[id]" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const PUT = withErrorLog(handlePUT);
+export const DELETE = withErrorLog(handleDELETE);

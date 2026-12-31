@@ -20,8 +20,18 @@ export type FantasyPasswordResetModel = runtime.Types.Result.DefaultSelection<Pr
 
 export type AggregateFantasyPasswordReset = {
   _count: FantasyPasswordResetCountAggregateOutputType | null
+  _avg: FantasyPasswordResetAvgAggregateOutputType | null
+  _sum: FantasyPasswordResetSumAggregateOutputType | null
   _min: FantasyPasswordResetMinAggregateOutputType | null
   _max: FantasyPasswordResetMaxAggregateOutputType | null
+}
+
+export type FantasyPasswordResetAvgAggregateOutputType = {
+  attempts: number | null
+}
+
+export type FantasyPasswordResetSumAggregateOutputType = {
+  attempts: number | null
 }
 
 export type FantasyPasswordResetMinAggregateOutputType = {
@@ -30,6 +40,7 @@ export type FantasyPasswordResetMinAggregateOutputType = {
   codeHash: string | null
   expiresAt: Date | null
   consumedAt: Date | null
+  attempts: number | null
   createdAt: Date | null
 }
 
@@ -39,6 +50,7 @@ export type FantasyPasswordResetMaxAggregateOutputType = {
   codeHash: string | null
   expiresAt: Date | null
   consumedAt: Date | null
+  attempts: number | null
   createdAt: Date | null
 }
 
@@ -48,10 +60,19 @@ export type FantasyPasswordResetCountAggregateOutputType = {
   codeHash: number
   expiresAt: number
   consumedAt: number
+  attempts: number
   createdAt: number
   _all: number
 }
 
+
+export type FantasyPasswordResetAvgAggregateInputType = {
+  attempts?: true
+}
+
+export type FantasyPasswordResetSumAggregateInputType = {
+  attempts?: true
+}
 
 export type FantasyPasswordResetMinAggregateInputType = {
   id?: true
@@ -59,6 +80,7 @@ export type FantasyPasswordResetMinAggregateInputType = {
   codeHash?: true
   expiresAt?: true
   consumedAt?: true
+  attempts?: true
   createdAt?: true
 }
 
@@ -68,6 +90,7 @@ export type FantasyPasswordResetMaxAggregateInputType = {
   codeHash?: true
   expiresAt?: true
   consumedAt?: true
+  attempts?: true
   createdAt?: true
 }
 
@@ -77,6 +100,7 @@ export type FantasyPasswordResetCountAggregateInputType = {
   codeHash?: true
   expiresAt?: true
   consumedAt?: true
+  attempts?: true
   createdAt?: true
   _all?: true
 }
@@ -119,6 +143,18 @@ export type FantasyPasswordResetAggregateArgs<ExtArgs extends runtime.Types.Exte
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: FantasyPasswordResetAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: FantasyPasswordResetSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: FantasyPasswordResetMinAggregateInputType
@@ -149,6 +185,8 @@ export type FantasyPasswordResetGroupByArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   _count?: FantasyPasswordResetCountAggregateInputType | true
+  _avg?: FantasyPasswordResetAvgAggregateInputType
+  _sum?: FantasyPasswordResetSumAggregateInputType
   _min?: FantasyPasswordResetMinAggregateInputType
   _max?: FantasyPasswordResetMaxAggregateInputType
 }
@@ -159,8 +197,11 @@ export type FantasyPasswordResetGroupByOutputType = {
   codeHash: string
   expiresAt: Date
   consumedAt: Date | null
+  attempts: number
   createdAt: Date
   _count: FantasyPasswordResetCountAggregateOutputType | null
+  _avg: FantasyPasswordResetAvgAggregateOutputType | null
+  _sum: FantasyPasswordResetSumAggregateOutputType | null
   _min: FantasyPasswordResetMinAggregateOutputType | null
   _max: FantasyPasswordResetMaxAggregateOutputType | null
 }
@@ -189,6 +230,7 @@ export type FantasyPasswordResetWhereInput = {
   codeHash?: Prisma.StringFilter<"FantasyPasswordReset"> | string
   expiresAt?: Prisma.DateTimeFilter<"FantasyPasswordReset"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"FantasyPasswordReset"> | Date | string | null
+  attempts?: Prisma.IntFilter<"FantasyPasswordReset"> | number
   createdAt?: Prisma.DateTimeFilter<"FantasyPasswordReset"> | Date | string
   user?: Prisma.XOR<Prisma.FantasyUserScalarRelationFilter, Prisma.FantasyUserWhereInput>
 }
@@ -199,6 +241,7 @@ export type FantasyPasswordResetOrderByWithRelationInput = {
   codeHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.FantasyUserOrderByWithRelationInput
 }
@@ -212,6 +255,7 @@ export type FantasyPasswordResetWhereUniqueInput = Prisma.AtLeast<{
   codeHash?: Prisma.StringFilter<"FantasyPasswordReset"> | string
   expiresAt?: Prisma.DateTimeFilter<"FantasyPasswordReset"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"FantasyPasswordReset"> | Date | string | null
+  attempts?: Prisma.IntFilter<"FantasyPasswordReset"> | number
   createdAt?: Prisma.DateTimeFilter<"FantasyPasswordReset"> | Date | string
   user?: Prisma.XOR<Prisma.FantasyUserScalarRelationFilter, Prisma.FantasyUserWhereInput>
 }, "id">
@@ -222,10 +266,13 @@ export type FantasyPasswordResetOrderByWithAggregationInput = {
   codeHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.FantasyPasswordResetCountOrderByAggregateInput
+  _avg?: Prisma.FantasyPasswordResetAvgOrderByAggregateInput
   _max?: Prisma.FantasyPasswordResetMaxOrderByAggregateInput
   _min?: Prisma.FantasyPasswordResetMinOrderByAggregateInput
+  _sum?: Prisma.FantasyPasswordResetSumOrderByAggregateInput
 }
 
 export type FantasyPasswordResetScalarWhereWithAggregatesInput = {
@@ -237,6 +284,7 @@ export type FantasyPasswordResetScalarWhereWithAggregatesInput = {
   codeHash?: Prisma.StringWithAggregatesFilter<"FantasyPasswordReset"> | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"FantasyPasswordReset"> | Date | string
   consumedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FantasyPasswordReset"> | Date | string | null
+  attempts?: Prisma.IntWithAggregatesFilter<"FantasyPasswordReset"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FantasyPasswordReset"> | Date | string
 }
 
@@ -245,6 +293,7 @@ export type FantasyPasswordResetCreateInput = {
   codeHash: string
   expiresAt: Date | string
   consumedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
   user: Prisma.FantasyUserCreateNestedOneWithoutPasswordResetsInput
 }
@@ -255,6 +304,7 @@ export type FantasyPasswordResetUncheckedCreateInput = {
   codeHash: string
   expiresAt: Date | string
   consumedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -263,6 +313,7 @@ export type FantasyPasswordResetUpdateInput = {
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.FantasyUserUpdateOneRequiredWithoutPasswordResetsNestedInput
 }
@@ -273,6 +324,7 @@ export type FantasyPasswordResetUncheckedUpdateInput = {
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -282,6 +334,7 @@ export type FantasyPasswordResetCreateManyInput = {
   codeHash: string
   expiresAt: Date | string
   consumedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -290,6 +343,7 @@ export type FantasyPasswordResetUpdateManyMutationInput = {
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -299,6 +353,7 @@ export type FantasyPasswordResetUncheckedUpdateManyInput = {
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -318,7 +373,12 @@ export type FantasyPasswordResetCountOrderByAggregateInput = {
   codeHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type FantasyPasswordResetAvgOrderByAggregateInput = {
+  attempts?: Prisma.SortOrder
 }
 
 export type FantasyPasswordResetMaxOrderByAggregateInput = {
@@ -327,6 +387,7 @@ export type FantasyPasswordResetMaxOrderByAggregateInput = {
   codeHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -336,7 +397,12 @@ export type FantasyPasswordResetMinOrderByAggregateInput = {
   codeHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type FantasyPasswordResetSumOrderByAggregateInput = {
+  attempts?: Prisma.SortOrder
 }
 
 export type FantasyPasswordResetCreateNestedManyWithoutUserInput = {
@@ -386,6 +452,7 @@ export type FantasyPasswordResetCreateWithoutUserInput = {
   codeHash: string
   expiresAt: Date | string
   consumedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -394,6 +461,7 @@ export type FantasyPasswordResetUncheckedCreateWithoutUserInput = {
   codeHash: string
   expiresAt: Date | string
   consumedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -432,6 +500,7 @@ export type FantasyPasswordResetScalarWhereInput = {
   codeHash?: Prisma.StringFilter<"FantasyPasswordReset"> | string
   expiresAt?: Prisma.DateTimeFilter<"FantasyPasswordReset"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"FantasyPasswordReset"> | Date | string | null
+  attempts?: Prisma.IntFilter<"FantasyPasswordReset"> | number
   createdAt?: Prisma.DateTimeFilter<"FantasyPasswordReset"> | Date | string
 }
 
@@ -440,6 +509,7 @@ export type FantasyPasswordResetCreateManyUserInput = {
   codeHash: string
   expiresAt: Date | string
   consumedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -448,6 +518,7 @@ export type FantasyPasswordResetUpdateWithoutUserInput = {
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -456,6 +527,7 @@ export type FantasyPasswordResetUncheckedUpdateWithoutUserInput = {
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -464,6 +536,7 @@ export type FantasyPasswordResetUncheckedUpdateManyWithoutUserInput = {
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -475,6 +548,7 @@ export type FantasyPasswordResetSelect<ExtArgs extends runtime.Types.Extensions.
   codeHash?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.FantasyUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fantasyPasswordReset"]>
@@ -485,6 +559,7 @@ export type FantasyPasswordResetSelectCreateManyAndReturn<ExtArgs extends runtim
   codeHash?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.FantasyUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fantasyPasswordReset"]>
@@ -495,6 +570,7 @@ export type FantasyPasswordResetSelectUpdateManyAndReturn<ExtArgs extends runtim
   codeHash?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.FantasyUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fantasyPasswordReset"]>
@@ -505,10 +581,11 @@ export type FantasyPasswordResetSelectScalar = {
   codeHash?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
 }
 
-export type FantasyPasswordResetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "codeHash" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["fantasyPasswordReset"]>
+export type FantasyPasswordResetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "codeHash" | "expiresAt" | "consumedAt" | "attempts" | "createdAt", ExtArgs["result"]["fantasyPasswordReset"]>
 export type FantasyPasswordResetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.FantasyUserDefaultArgs<ExtArgs>
 }
@@ -530,6 +607,7 @@ export type $FantasyPasswordResetPayload<ExtArgs extends runtime.Types.Extension
     codeHash: string
     expiresAt: Date
     consumedAt: Date | null
+    attempts: number
     createdAt: Date
   }, ExtArgs["result"]["fantasyPasswordReset"]>
   composites: {}
@@ -960,6 +1038,7 @@ export interface FantasyPasswordResetFieldRefs {
   readonly codeHash: Prisma.FieldRef<"FantasyPasswordReset", 'String'>
   readonly expiresAt: Prisma.FieldRef<"FantasyPasswordReset", 'DateTime'>
   readonly consumedAt: Prisma.FieldRef<"FantasyPasswordReset", 'DateTime'>
+  readonly attempts: Prisma.FieldRef<"FantasyPasswordReset", 'Int'>
   readonly createdAt: Prisma.FieldRef<"FantasyPasswordReset", 'DateTime'>
 }
     

@@ -4,12 +4,13 @@ import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
 import { toJudgeResponseDto } from "@/app/DTOs";
 import type { CreateJudgeRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 const judgeService = serviceContainer.judgeService;
 const adminService = serviceContainer.adminService;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -92,3 +93,6 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status, route: "/api/judges" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

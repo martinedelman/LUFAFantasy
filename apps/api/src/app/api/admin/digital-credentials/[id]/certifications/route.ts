@@ -3,9 +3,10 @@ import type { CertificationInputDto } from "@lufa/contracts";
 import { credentialTransaction } from "@lufa/database/repositories/digitalCredentials";
 import { credentialRoles } from "@lufa/database/repositories/digitalCredentialEvaluation";
 import { adminCredentialError, credentialForMember, CredentialError, forbidden, grantCertifications, loadAdminDetail, parseCertifications, readJson, requireAdmin } from "@/lib/adminDigitalCredential";
+import { withErrorLog } from "@/lib/errorLog";
 
 /** Otorga o renueva la certificación (nivel + vencimiento) de entrenador o juez. */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireAdmin(request);
     if (!user) return forbidden();
@@ -23,3 +24,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return adminCredentialError(request, error, "No pudimos otorgar la certificación.");
   }
 }
+
+export const POST = withErrorLog(handlePOST);

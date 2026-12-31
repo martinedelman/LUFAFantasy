@@ -9,6 +9,7 @@ import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { adminOnly } from "@/lib/routeAuth";
 import { getPlayerViewer, normalizeEmail, PLAYER_RESPONSE_HEADERS, toPlayerDtoFor } from "@/lib/playerAccess";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
+import { withErrorLog } from "@/lib/errorLog";
 
 const playerService = serviceContainer.playerService;
 const authService = serviceContainer.authService;
@@ -53,7 +54,7 @@ function isJerseyOnlyUpdate(body: UpdatePlayerRequestDto) {
  * GET /api/players/:id - Obtiene un jugador por ID.
  * Los datos personales sólo se incluyen para un administrador o el propio jugador.
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const modality = parseModality(request.nextUrl.searchParams);
@@ -88,7 +89,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * PUT /api/players/:id - Actualiza un jugador
  */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const modality = parseModality(request.nextUrl.searchParams);
@@ -207,7 +208,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * DELETE /api/players/:id - Elimina un jugador (sólo administradores)
  */
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -229,3 +230,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     return apiErrorResponse({ request, error, message, status, route: "/api/players/[id]" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const PUT = withErrorLog(handlePUT);
+export const DELETE = withErrorLog(handleDELETE);

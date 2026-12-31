@@ -2,11 +2,12 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
+import { withErrorLog } from "@/lib/errorLog";
 
 const adminService = serviceContainer.adminService;
 const authService = serviceContainer.authService;
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -26,3 +27,5 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status: 500, route: "/api/admin/player-import/dry-run" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

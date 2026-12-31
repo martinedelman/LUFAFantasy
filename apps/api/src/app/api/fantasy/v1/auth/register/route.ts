@@ -1,24 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
-import { setFantasySession } from "@/lib/fantasyAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
-import { safeTrack } from "@/lib/serverAnalytics";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
-  const rate = checkRateLimit(request, { key: "fantasy:register", limit: 5, windowMs: 60_000 });
+async function handlePOST(request: NextRequest) {
+  const rate = await checkRateLimit(request, { key: "fantasy:register", limit: 5, windowMs: 60_000 });
   if (!rate.allowed) return rateLimitResponse(rate.resetAt);
+  const day = 24 * 60 * 60 * 1000;
+  const perIp = await checkRateLimit(request, { key: "fantasy:register:day", limit: 10, windowMs: day });
+  if (!perIp.allowed) return rateLimitResponse(perIp.resetAt);
+  const total = await checkRateLimit(request, { key: "register:all", limit: 60, windowMs: day }, "all");
+  if (!total.allowed) return rateLimitResponse(total.resetAt);
   try {
     const body = await request.json();
-    const result = await serviceContainer.fantasyIdentityService.register({
+    const pending = await serviceContainer.fantasyIdentityService.requestRegistration({
       name: String(body.name || ""),
       email: String(body.email || ""),
       password: String(body.password || ""),
     });
-    const response = NextResponse.json({ success: true, data: result.user }, { status: 201 });
-    setFantasySession(response, result.token);
-    await safeTrack("Fantasy registration completed");
-    return response;
+    return NextResponse.json({ success: true, data: pending });
   } catch (error) {
     return fantasyApiErrorResponse({
       request,
@@ -28,3 +29,5 @@ export async function POST(request: NextRequest) {
     });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

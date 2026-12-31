@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { fantasyUserFromRequest } from "@/lib/fantasyAuth";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+async function handleGET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para ver esta liga" }, { status: 401 });
   try {
@@ -15,3 +16,5 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/leagues/detail" });
   }
 }
+
+export const GET = withErrorLog(handleGET);

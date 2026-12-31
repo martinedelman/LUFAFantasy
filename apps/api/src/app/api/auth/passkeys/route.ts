@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { passkeyErrorResponse, sessionUserOrNull, unauthenticatedResponse } from "@/lib/passkeys";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const user = await sessionUserOrNull(request);
   if (!user) return unauthenticatedResponse();
 
@@ -13,3 +14,5 @@ export async function GET(request: NextRequest) {
     return passkeyErrorResponse(request, error, "/api/auth/passkeys");
   }
 }
+
+export const GET = withErrorLog(handleGET);

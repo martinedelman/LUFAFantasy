@@ -8,6 +8,7 @@ import type { CreatePlayerRequestDto } from "@/app/DTOs";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { adminOnly } from "@/lib/routeAuth";
 import { canViewPrivateData, getPlayerViewer, PLAYER_RESPONSE_HEADERS, toPlayerDtoFor } from "@/lib/playerAccess";
+import { withErrorLog } from "@/lib/errorLog";
 
 const playerService = serviceContainer.playerService;
 const TEAM_RELATED_CACHE_PREFIXES = ["teams", "dashboard", "standings", "rankings"];
@@ -41,7 +42,7 @@ function normalizeSecondaryPosition(value: unknown): PlayerPosition | undefined 
  * GET /api/players - Obtiene todos los jugadores con filtros y paginación.
  * Los datos personales sólo se incluyen para un administrador o el propio jugador.
  */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const email = searchParams.get("email");
@@ -130,7 +131,7 @@ export async function GET(request: NextRequest) {
 /**
  * POST /api/players - Crea un nuevo jugador (sólo administradores)
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -187,3 +188,6 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status, route: "/api/players" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

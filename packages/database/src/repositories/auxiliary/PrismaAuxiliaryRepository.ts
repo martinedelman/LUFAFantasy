@@ -134,8 +134,13 @@ export class PrismaAuxiliaryRepository implements IAuxiliaryRepository {
     );
   }
 
-  async incrementOtpAttempts(id: string): Promise<void> {
-    await this.db.otpVerification.update({ where: { id }, data: { attempts: { increment: 1 } } });
+  /** Reserva un intento de forma atómica: pedidos en paralelo no pueden pasar de maxAttempts. */
+  async claimOtpAttempt(id: string): Promise<boolean> {
+    const { count } = await this.db.otpVerification.updateMany({
+      where: { id, consumedAt: null, attempts: { lt: this.db.otpVerification.fields.maxAttempts } },
+      data: { attempts: { increment: 1 } },
+    });
+    return count === 1;
   }
 
   async consumeOtp(id: string, consumedAt: Date): Promise<void> {

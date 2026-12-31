@@ -105,7 +105,8 @@ export const ModelName = {
   CommerceWebhookEvent: 'CommerceWebhookEvent',
   CommerceTournamentRegistration: 'CommerceTournamentRegistration',
   CommerceRefundRequest: 'CommerceRefundRequest',
-  DigitalCredentialAudit: 'DigitalCredentialAudit'
+  DigitalCredentialAudit: 'DigitalCredentialAudit',
+  RateLimit: 'RateLimit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -620,6 +621,7 @@ export const FantasyPasswordResetScalarFieldEnum = {
   codeHash: 'codeHash',
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
+  attempts: 'attempts',
   createdAt: 'createdAt'
 } as const
 
@@ -1027,6 +1029,15 @@ export const DigitalCredentialAuditScalarFieldEnum = {
 } as const
 
 export type DigitalCredentialAuditScalarFieldEnum = (typeof DigitalCredentialAuditScalarFieldEnum)[keyof typeof DigitalCredentialAuditScalarFieldEnum]
+
+
+export const RateLimitScalarFieldEnum = {
+  key: 'key',
+  count: 'count',
+  resetAt: 'resetAt'
+} as const
+
+export type RateLimitScalarFieldEnum = (typeof RateLimitScalarFieldEnum)[keyof typeof RateLimitScalarFieldEnum]
 
 
 export const SortOrder = {

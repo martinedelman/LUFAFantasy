@@ -4,6 +4,7 @@ import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
 import { safeTrack } from "@/lib/serverAnalytics";
 import type { BlobAssetType } from "@lufa/integrations/services/BlobStorageService";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 const blobStorageService = serviceContainer.blobStorageService;
@@ -19,7 +20,7 @@ function normalizeEmail(email?: string | null) {
  * POST /api/media/upload
  * Sube imágenes de logos y profile pictures al proveedor de storage configurado.
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -147,3 +148,5 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status, route: "/api/media/upload" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

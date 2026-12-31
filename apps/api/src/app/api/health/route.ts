@@ -5,6 +5,7 @@ import packageJson from "../../../../package.json";
 import type { PublicHealthComponentDto, PublicHealthResponseDto } from "@/app/DTOs";
 import { getAppEnvironment, hasConfiguredAppEnvironment } from "@lufa/database/appEnvironment";
 import { getDatabaseProvider } from "@lufa/database";
+import { withErrorLog } from "@/lib/errorLog";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,7 +13,6 @@ export const runtime = "nodejs";
 const SERVICE_NAME = "lufa-api";
 const EXPECTED_CRONS = [
   { path: "/api/cron/import-players", schedule: "0 6 * * *" },
-  { path: "/api/cron/weekly-digest", schedule: "0 8 * * 1" },
 ];
 
 function noStoreHeaders() {
@@ -57,7 +57,8 @@ async function getDatabaseComponent(): Promise<PublicHealthComponentDto> {
       status: "ok",
       detail: `Database is reachable (${provider})`,
     };
-  } catch {
+  } catch (error) {
+    console.error("[HEALTH] la base no responde", error);
     return {
       id: "database",
       status: "degraded",
@@ -92,7 +93,7 @@ async function getScheduledJobsComponent(): Promise<PublicHealthComponentDto> {
   };
 }
 
-export async function GET() {
+async function handleGET() {
   const components: PublicHealthComponentDto[] = [
     {
       id: "app",
@@ -125,3 +126,5 @@ export async function GET() {
     },
   );
 }
+
+export const GET = withErrorLog(handleGET);

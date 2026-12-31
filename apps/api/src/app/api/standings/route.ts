@@ -2,13 +2,14 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
 import { toStandingResponseDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const standingService = serviceContainer.standingService;
 
 /**
  * GET /api/standings - Obtiene la tabla de posiciones por torneo y división
  */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const division = searchParams.get("division");
@@ -49,3 +50,5 @@ export async function GET(request: NextRequest) {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminCredentialError, listCredentialCandidates } from "@/lib/adminDigitalCredential";
 import { currentUserFromRequest } from "@/lib/currentUser";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     if (!(await currentUserFromRequest(request))?.isAdmin()) {
       return NextResponse.json({ success: false, message: "No autorizado." }, { status: 403 });
@@ -18,3 +19,5 @@ export async function GET(request: NextRequest) {
     return adminCredentialError(request, error, "No pudimos buscar personas para el ID digital.");
   }
 }
+
+export const GET = withErrorLog(handleGET);
