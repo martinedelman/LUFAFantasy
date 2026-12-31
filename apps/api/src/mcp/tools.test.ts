@@ -290,6 +290,38 @@ describe("partidos y torneos", () => {
     expect(result.avisos).toHaveLength(1);
   });
 
+  it("avisa que un partido sin cerrar ya suma en la tabla y en las estadísticas", async () => {
+    data.games = [game("abierto", { status: "in_progress", events: [] })];
+    const results = [
+      await run("ver_partido", { partido_id: "abierto" }),
+      await run("tabla_posiciones", { torneo: "torneo-1" }),
+      await run("consultar_estadisticas", { metrica: "jugadas", agrupar_por: "jugador" }),
+    ];
+    for (const { avisos } of results) {
+      expect(avisos[0]).toBe(
+        "Halcones - Pumas (2026-05-31) figura en juego desde esa fecha: probablemente nadie lo cerró. Su resultado no es confiable y ya está sumado.",
+      );
+    }
+    // No tiene un resultado final: el otro aviso no corresponde.
+    expect(results[0].avisos).toHaveLength(1);
+  });
+
+  it("no da por abandonado un partido que se está jugando", async () => {
+    data.games = [game("vivo", { status: "in_progress", scheduledDate: new Date("2026-06-10T14:00:00Z") })];
+    expect((await run("tabla_posiciones", { torneo: "torneo-1" })).avisos).toEqual([
+      "Halcones - Pumas (2026-06-10) está en juego: su resultado es provisorio y ya está sumado.",
+    ]);
+  });
+
+  it("aclara que una tabla sin partidos jugados no indica posiciones", async () => {
+    expect((await run("tabla_posiciones", { torneo: "torneo-1" })).avisos).toEqual([]);
+    data.games = [game("futuro", { status: "scheduled", events: [] })];
+    for (const format of ["league", "groups_playoffs"]) {
+      data.tournaments = [tournament({ format })];
+      expect((await run("tabla_posiciones", { torneo: "torneo-1" })).avisos[0]).toContain("no indica posiciones");
+    }
+  });
+
   it("separa grupos e invitados", async () => {
     data.tournaments = [tournament({ format: "groups_playoffs" })];
     const table = await run("tabla_posiciones", { torneo: "torneo-1" });

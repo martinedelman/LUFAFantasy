@@ -103,6 +103,7 @@ export const output = {
     modalidad,
     tablas: z.array(z.strictObject({ nombre: z.string(), completa: z.boolean(), filas: z.array(fila) })),
     invitados: z.array(filaInvitado),
+    avisos: z.array(z.string()),
   }),
   verEquipo: z.strictObject({
     equipo: z.strictObject({ id: z.string(), nombre: z.string(), nombreCorto: z.string().nullable(), modalidad, division }),

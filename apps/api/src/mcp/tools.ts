@@ -17,6 +17,7 @@ import { MODALITIES, type Modality } from "@lufa/sports/entities/Modality";
 import type { Player } from "@lufa/sports/entities/Player";
 import type { Team } from "@lufa/sports/entities/Team";
 import {
+  avisosEnJuego,
   fullName,
   idOf,
   isOverdue,
@@ -282,10 +283,12 @@ export function createMcpTools(services: McpServices, now: () => Date = () => ne
           puntosPorPeriodo: isPlayed(game) ? toPuntosPorPeriodo(game) : [],
           jugadasRegistradas: jugadas.length > 0,
           jugadas,
-          avisos:
-            isPlayed(game) && !jugadas.length
+          avisos: [
+            ...avisosEnJuego([game], now()),
+            ...(game.status === "completed" && !jugadas.length
               ? ["Este partido tiene resultado, pero no se registraron sus jugadas ni quién anotó."]
-              : [],
+              : []),
+          ],
         };
       },
     }),
@@ -294,14 +297,20 @@ export function createMcpTools(services: McpServices, now: () => Date = () => ne
       name: "tabla_posiciones",
       title: "Tabla de posiciones",
       description:
-        "Posiciones de la fase regular, con los desempates oficiales. Devuelve una tabla por división, o por grupo si el torneo tiene grupos. Para el campeón usá ver_torneo.",
+        "Posiciones de la fase regular, con los desempates oficiales. Devuelve una tabla por división, o por grupo si el torneo tiene grupos. Para el campeón usá ver_torneo. Leé avisos: puede sumar partidos sin cerrar.",
       inputSchema: z.strictObject({ torneo: id("torneo"), modalidad: modalidadInput }),
       outputSchema: output.tablaPosiciones,
       async execute(input) {
         const tournament = await findTournament(input.torneo, input.modalidad);
         const base = { torneo: { id: idOf(tournament), nombre: tournament.name }, modalidad: tournament.modality };
+        const games = await services.gameService.listGames({ tournament: idOf(tournament), phase: "regular" });
+        // Los grupos sólo suman partidos finalizados; las demás tablas, también los que están en juego.
+        const grouped = tournament.format === GROUPS_PLAYOFFS_FORMAT;
+        const sinJugar = games.some((game) => (grouped ? game.status === "completed" : isPlayed(game)))
+          ? []
+          : ["Todavía no hay partidos jugados: el orden de la tabla no indica posiciones."];
 
-        if (tournament.format === GROUPS_PLAYOFFS_FORMAT) {
+        if (grouped) {
           const view = await services.tournamentBracketService.getView(idOf(tournament));
           const names = new Map(view.teams.map((team) => [team.teamId, team.name]));
           type Row = { teamId: string; played: number; wins: number; ties: number; losses: number; pointsFor: number; pointsAgainst: number };
@@ -323,13 +332,13 @@ export function createMcpTools(services: McpServices, now: () => Date = () => ne
               filas: group.rows.map((row) => ({ posicion: row.position, ...toRow(row) })),
             })),
             invitados: view.guests.map(toRow),
+            avisos: sinJugar,
           };
         }
 
-        const [{ teams }, divisions, games] = await Promise.all([
+        const [{ teams }, divisions] = await Promise.all([
           loadTeams(tournament.modality),
           services.divisionService.listDivisions({ modality: tournament.modality }),
-          services.gameService.listGames({ tournament: idOf(tournament), phase: "regular" }),
         ]);
         const names = new Map(teams.map((team) => [idOf(team), team.name]));
         const tablas = await Promise.all(
@@ -355,7 +364,7 @@ export function createMcpTools(services: McpServices, now: () => Date = () => ne
               };
             }),
         );
-        return { ...base, tablas, invitados: [] };
+        return { ...base, tablas, invitados: [], avisos: [...sinJugar, ...avisosEnJuego(games, now())] };
       },
     }),
 
@@ -363,7 +372,7 @@ export function createMcpTools(services: McpServices, now: () => Date = () => ne
       name: "ver_equipo",
       title: "Ver equipo",
       description:
-        "Plantel, balance por torneo (incluye eliminatorias) y partidos recientes y próximos de un equipo.",
+        "Plantel, balance por torneo (sólo partidos finalizados, incluye eliminatorias) y partidos recientes y próximos de un equipo.",
       inputSchema: z.strictObject({ equipo: id("equipo"), modalidad: modalidadInput }),
       outputSchema: output.verEquipo,
       async execute(input) {
@@ -532,7 +541,7 @@ export function createMcpTools(services: McpServices, now: () => Date = () => ne
             return !details?.qb && details?.playType !== "run";
           }).length,
         };
-        const avisos: string[] = [];
+        const avisos = avisosEnJuego(played, now());
         if (!played.length) avisos.push("Todavía no hay partidos jugados con estos filtros.");
         else if (!cobertura.partidosConJugadas) {
           avisos.push("Los partidos tienen resultado, pero no se registraron sus jugadas. No equivale a cero.");
