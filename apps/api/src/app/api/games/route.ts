@@ -1,6 +1,7 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
+import { adminOnly } from "@/lib/routeAuth";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import type { GamePhase, GameStatus } from "@lufa/sports/entities/Game";
 import { toGameResponseDto } from "@/app/DTOs";
@@ -129,6 +130,8 @@ export async function GET(request: NextRequest) {
 // POST /api/games - Crear nuevo partido
 export async function POST(request: NextRequest) {
   try {
+    const denied = await adminOnly(request);
+    if (denied) return denied;
     const body = (await request.json()) as CreateGameRequestDto;
 
     // Validaciones básicas
@@ -174,6 +177,8 @@ export async function POST(request: NextRequest) {
 // PUT /api/games - Actualizar partido existente
 export async function PUT(request: NextRequest) {
   try {
+    const denied = await adminOnly(request);
+    if (denied) return denied;
     const body = (await request.json()) as UpdateGameRequestDto;
     const gameId = body.id;
 

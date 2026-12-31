@@ -3,14 +3,18 @@ import { getAppEnvironment } from "@lufa/database/appEnvironment";
 import { getDatabaseProvider } from "@lufa/database/databaseProvider";
 import { getAuxiliaryRepository } from "@lufa/database/repositories/auxiliary";
 import { getAnalyticsReportRepository, getReportingRepository } from "@lufa/database/repositories/reporting";
-import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository } from "@lufa/database/repositories/fantasy";
-import { FantasyCompetitionService, FantasyIdentityService } from "@lufa/fantasy-core";
-import { AuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
+import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository, PrismaFantasyPlayerRepository } from "@lufa/database/repositories/fantasy";
+import { FantasyCompetitionService, FantasyIdentityService, FantasyPlayerService } from "@lufa/fantasy-core";
+import { AuthService, McpOAuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
+import { PrismaMcpAccessLog } from "@lufa/database/repositories/mcpAccessLog";
+import { PrismaMcpOAuthRepository } from "@lufa/database/repositories/mcpOAuth";
 import { PrismaPasskeyRepository } from "@lufa/database/repositories/passkeys";
+import { PrismaTournamentFormatRepository } from "@lufa/database/repositories/tournamentFormat";
+import { resolveMcpOAuthConfig } from "@/lib/mcpOAuthConfig";
 import { resolvePasskeyConfig } from "@/lib/passkeyConfig";
 import { CommerceService } from "@lufa/commerce";
 import { PrismaCommerceRepository } from "@lufa/database/repositories/commerce";
-import { BlobStorageService, EmailService, MercadoPagoOrdersProvider, PreApprovedPlayerNotificationService } from "@lufa/integrations";
+import { BlobStorageService, EmailService, HandyPaymentProvider, PreApprovedPlayerNotificationService, type HandyEnvironment } from "@lufa/integrations";
 import { AdminService, DashboardService, PlayerImportService, WeeklyDigestEmailService } from "@lufa/operations";
 import {
   AnalyticsReportService,
@@ -26,6 +30,7 @@ import {
   StatisticsService,
   TeamDefenseRankingService,
   TeamService,
+  TournamentBracketService,
   TournamentService,
 } from "@lufa/sports";
 
@@ -46,7 +51,13 @@ const standingService = new StandingService(
   tournamentRepository,
   teamRepository,
 );
-const gameService = new GameService(gameRepository, teamRepository, standingService);
+// El formato "grupos + playoffs" sólo existe en PostgreSQL.
+const tournamentBracketService = new TournamentBracketService(
+  gameRepository,
+  new PrismaTournamentFormatRepository(),
+  standingService,
+);
+const gameService = new GameService(gameRepository, teamRepository, standingService, tournamentBracketService);
 const playerService = new PlayerService(playerRepository, teamRepository);
 const teamService = new TeamService(teamRepository, divisionRepository);
 const divisionService = new DivisionService(divisionRepository, tournamentRepository);
@@ -63,11 +74,16 @@ const fantasyIdentityService = new FantasyIdentityService(new PrismaFantasyIdent
   },
 });
 const fantasyCompetitionService = new FantasyCompetitionService(new PrismaFantasyCompetitionRepository());
+const fantasyPlayerService = new FantasyPlayerService(new PrismaFantasyPlayerRepository());
 const otpService = new OtpService(userRepository, auxiliaryRepository);
 const authService = new AuthService(userRepository, emailService, otpService);
 // Las passkeys sólo se guardan en PostgreSQL; con MongoDB quedan deshabilitadas.
 const passkeyService = new PasskeyService(userRepository, new PrismaPasskeyRepository(), () =>
   resolvePasskeyConfig(process.env, getDatabaseProvider() === "postgres"),
+);
+// Igual que las passkeys: las conexiones del MCP sólo existen en PostgreSQL.
+const mcpOAuthService = new McpOAuthService(userRepository, new PrismaMcpOAuthRepository(), () =>
+  resolveMcpOAuthConfig(process.env, getDatabaseProvider() === "postgres"),
 );
 const notificationService = new PreApprovedPlayerNotificationService(emailService);
 const dashboardService = new DashboardService(reportingRepository);
@@ -77,26 +93,31 @@ const playerImportService = new PlayerImportService(
   notificationService,
   auxiliaryRepository,
 );
+const handyEnvironment = process.env.HANDY_ENVIRONMENT;
+const handyEnvironmentConfigured = handyEnvironment === "testing" || handyEnvironment === "production";
 const commerceService = new CommerceService(
   new PrismaCommerceRepository(),
-  new MercadoPagoOrdersProvider({
-    accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || "",
-    collectorId: process.env.MERCADOPAGO_COLLECTOR_ID || "",
-    applicationId: process.env.MERCADOPAGO_APPLICATION_ID || "",
+  new HandyPaymentProvider({
+    merchantSecret: process.env.HANDY_MERCHANT_SECRET || "",
+    environment: (handyEnvironmentConfigured ? handyEnvironment : "testing") as HandyEnvironment,
+    commerceName: process.env.HANDY_COMMERCE_NAME || "LUFA",
   }),
   {
-    liveMode: process.env.MERCADOPAGO_EXPECTED_LIVE_MODE === "true",
+    liveMode: handyEnvironment === "production",
     returnBaseUrl: (process.env.LUFA_PUBLIC_APP_URL || "http://localhost:3003").replace(/\/$/, ""),
+    callbackBaseUrl: (process.env.HANDY_CALLBACK_BASE_URL || "").replace(/\/$/, ""),
+    callbackSecret: process.env.HANDY_CALLBACK_SECRET || "",
     reservationMinutes: Number(process.env.COMMERCE_RESERVATION_MINUTES || 30),
-    maxInstallments: Number(process.env.COMMERCE_MAX_INSTALLMENTS || 12),
     enabled: process.env.COMMERCE_ENABLED === "true",
-    environmentConfigured: ["true", "false"].includes(process.env.MERCADOPAGO_EXPECTED_LIVE_MODE || ""),
+    environmentConfigured: handyEnvironmentConfigured && Boolean(process.env.HANDY_MERCHANT_SECRET),
   },
 );
 
 /** Único composition root del transporte HTTP. */
 export const serviceContainer = {
   adminService: new AdminService(playerImportService, auxiliaryRepository, getDatabaseProvider),
+  /** Registro de cambios hechos fuera del panel. */
+  auditLog: auxiliaryRepository as Pick<typeof auxiliaryRepository, "createAuditLog">,
   analyticsService: new AnalyticsService(reportingRepository),
   analyticsReportService: new AnalyticsReportService(getAnalyticsReportRepository()),
   adminAnalyticsService: new AdminAnalyticsService(tournamentRepository, divisionRepository, reportingRepository),
@@ -109,8 +130,11 @@ export const serviceContainer = {
   emailService,
   fantasyIdentityService,
   fantasyCompetitionService,
+  fantasyPlayerService,
   gameService,
   judgeService: new JudgeService(auxiliaryRepository),
+  mcpAccessLog: new PrismaMcpAccessLog(),
+  mcpOAuthService,
   notificationService,
   passkeyService,
   playerImportService,
@@ -125,6 +149,7 @@ export const serviceContainer = {
   standingService,
   statisticsService: new StatisticsService(gameRepository, playerRepository, teamRepository, auxiliaryRepository),
   teamService,
+  tournamentBracketService,
   tournamentService: new TournamentService(tournamentRepository, divisionRepository, teamRepository, standingService),
   weeklyDigestEmailService: new WeeklyDigestEmailService(emailService, dashboardService, userRepository),
 } as const;

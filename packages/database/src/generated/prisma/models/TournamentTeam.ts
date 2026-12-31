@@ -28,56 +28,84 @@ export type AggregateTournamentTeam = {
 
 export type TournamentTeamAvgAggregateOutputType = {
   ordinal: number | null
+  fixedFinalPosition: number | null
 }
 
 export type TournamentTeamSumAggregateOutputType = {
   ordinal: number | null
+  fixedFinalPosition: number | null
 }
 
 export type TournamentTeamMinAggregateOutputType = {
   tournamentId: string | null
   teamId: string | null
   ordinal: number | null
+  groupCode: string | null
+  isGuest: boolean | null
+  fixedFinalPosition: number | null
+  code: string | null
 }
 
 export type TournamentTeamMaxAggregateOutputType = {
   tournamentId: string | null
   teamId: string | null
   ordinal: number | null
+  groupCode: string | null
+  isGuest: boolean | null
+  fixedFinalPosition: number | null
+  code: string | null
 }
 
 export type TournamentTeamCountAggregateOutputType = {
   tournamentId: number
   teamId: number
   ordinal: number
+  groupCode: number
+  isGuest: number
+  fixedFinalPosition: number
+  code: number
   _all: number
 }
 
 
 export type TournamentTeamAvgAggregateInputType = {
   ordinal?: true
+  fixedFinalPosition?: true
 }
 
 export type TournamentTeamSumAggregateInputType = {
   ordinal?: true
+  fixedFinalPosition?: true
 }
 
 export type TournamentTeamMinAggregateInputType = {
   tournamentId?: true
   teamId?: true
   ordinal?: true
+  groupCode?: true
+  isGuest?: true
+  fixedFinalPosition?: true
+  code?: true
 }
 
 export type TournamentTeamMaxAggregateInputType = {
   tournamentId?: true
   teamId?: true
   ordinal?: true
+  groupCode?: true
+  isGuest?: true
+  fixedFinalPosition?: true
+  code?: true
 }
 
 export type TournamentTeamCountAggregateInputType = {
   tournamentId?: true
   teamId?: true
   ordinal?: true
+  groupCode?: true
+  isGuest?: true
+  fixedFinalPosition?: true
+  code?: true
   _all?: true
 }
 
@@ -171,6 +199,10 @@ export type TournamentTeamGroupByOutputType = {
   tournamentId: string
   teamId: string
   ordinal: number
+  groupCode: string | null
+  isGuest: boolean
+  fixedFinalPosition: number | null
+  code: string | null
   _count: TournamentTeamCountAggregateOutputType | null
   _avg: TournamentTeamAvgAggregateOutputType | null
   _sum: TournamentTeamSumAggregateOutputType | null
@@ -200,6 +232,10 @@ export type TournamentTeamWhereInput = {
   tournamentId?: Prisma.StringFilter<"TournamentTeam"> | string
   teamId?: Prisma.StringFilter<"TournamentTeam"> | string
   ordinal?: Prisma.IntFilter<"TournamentTeam"> | number
+  groupCode?: Prisma.StringNullableFilter<"TournamentTeam"> | string | null
+  isGuest?: Prisma.BoolFilter<"TournamentTeam"> | boolean
+  fixedFinalPosition?: Prisma.IntNullableFilter<"TournamentTeam"> | number | null
+  code?: Prisma.StringNullableFilter<"TournamentTeam"> | string | null
   tournament?: Prisma.XOR<Prisma.TournamentScalarRelationFilter, Prisma.TournamentWhereInput>
   team?: Prisma.XOR<Prisma.TeamScalarRelationFilter, Prisma.TeamWhereInput>
 }
@@ -208,6 +244,10 @@ export type TournamentTeamOrderByWithRelationInput = {
   tournamentId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  isGuest?: Prisma.SortOrder
+  fixedFinalPosition?: Prisma.SortOrderInput | Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   tournament?: Prisma.TournamentOrderByWithRelationInput
   team?: Prisma.TeamOrderByWithRelationInput
 }
@@ -220,6 +260,10 @@ export type TournamentTeamWhereUniqueInput = Prisma.AtLeast<{
   tournamentId?: Prisma.StringFilter<"TournamentTeam"> | string
   teamId?: Prisma.StringFilter<"TournamentTeam"> | string
   ordinal?: Prisma.IntFilter<"TournamentTeam"> | number
+  groupCode?: Prisma.StringNullableFilter<"TournamentTeam"> | string | null
+  isGuest?: Prisma.BoolFilter<"TournamentTeam"> | boolean
+  fixedFinalPosition?: Prisma.IntNullableFilter<"TournamentTeam"> | number | null
+  code?: Prisma.StringNullableFilter<"TournamentTeam"> | string | null
   tournament?: Prisma.XOR<Prisma.TournamentScalarRelationFilter, Prisma.TournamentWhereInput>
   team?: Prisma.XOR<Prisma.TeamScalarRelationFilter, Prisma.TeamWhereInput>
 }, "tournamentId_teamId">
@@ -228,6 +272,10 @@ export type TournamentTeamOrderByWithAggregationInput = {
   tournamentId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  isGuest?: Prisma.SortOrder
+  fixedFinalPosition?: Prisma.SortOrderInput | Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TournamentTeamCountOrderByAggregateInput
   _avg?: Prisma.TournamentTeamAvgOrderByAggregateInput
   _max?: Prisma.TournamentTeamMaxOrderByAggregateInput
@@ -242,10 +290,18 @@ export type TournamentTeamScalarWhereWithAggregatesInput = {
   tournamentId?: Prisma.StringWithAggregatesFilter<"TournamentTeam"> | string
   teamId?: Prisma.StringWithAggregatesFilter<"TournamentTeam"> | string
   ordinal?: Prisma.IntWithAggregatesFilter<"TournamentTeam"> | number
+  groupCode?: Prisma.StringNullableWithAggregatesFilter<"TournamentTeam"> | string | null
+  isGuest?: Prisma.BoolWithAggregatesFilter<"TournamentTeam"> | boolean
+  fixedFinalPosition?: Prisma.IntNullableWithAggregatesFilter<"TournamentTeam"> | number | null
+  code?: Prisma.StringNullableWithAggregatesFilter<"TournamentTeam"> | string | null
 }
 
 export type TournamentTeamCreateInput = {
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
   tournament: Prisma.TournamentCreateNestedOneWithoutTeamsInput
   team: Prisma.TeamCreateNestedOneWithoutTournamentsInput
 }
@@ -254,10 +310,18 @@ export type TournamentTeamUncheckedCreateInput = {
   tournamentId: string
   teamId: string
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
 }
 
 export type TournamentTeamUpdateInput = {
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutTeamsNestedInput
   team?: Prisma.TeamUpdateOneRequiredWithoutTournamentsNestedInput
 }
@@ -266,22 +330,38 @@ export type TournamentTeamUncheckedUpdateInput = {
   tournamentId?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TournamentTeamCreateManyInput = {
   tournamentId: string
   teamId: string
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
 }
 
 export type TournamentTeamUpdateManyMutationInput = {
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TournamentTeamUncheckedUpdateManyInput = {
   tournamentId?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TournamentTeamListRelationFilter = {
@@ -303,26 +383,40 @@ export type TournamentTeamCountOrderByAggregateInput = {
   tournamentId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrder
+  isGuest?: Prisma.SortOrder
+  fixedFinalPosition?: Prisma.SortOrder
+  code?: Prisma.SortOrder
 }
 
 export type TournamentTeamAvgOrderByAggregateInput = {
   ordinal?: Prisma.SortOrder
+  fixedFinalPosition?: Prisma.SortOrder
 }
 
 export type TournamentTeamMaxOrderByAggregateInput = {
   tournamentId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrder
+  isGuest?: Prisma.SortOrder
+  fixedFinalPosition?: Prisma.SortOrder
+  code?: Prisma.SortOrder
 }
 
 export type TournamentTeamMinOrderByAggregateInput = {
   tournamentId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
+  groupCode?: Prisma.SortOrder
+  isGuest?: Prisma.SortOrder
+  fixedFinalPosition?: Prisma.SortOrder
+  code?: Prisma.SortOrder
 }
 
 export type TournamentTeamSumOrderByAggregateInput = {
   ordinal?: Prisma.SortOrder
+  fixedFinalPosition?: Prisma.SortOrder
 }
 
 export type TournamentTeamCreateNestedManyWithoutTournamentInput = {
@@ -411,12 +505,20 @@ export type TournamentTeamUncheckedUpdateManyWithoutTeamNestedInput = {
 
 export type TournamentTeamCreateWithoutTournamentInput = {
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
   team: Prisma.TeamCreateNestedOneWithoutTournamentsInput
 }
 
 export type TournamentTeamUncheckedCreateWithoutTournamentInput = {
   teamId: string
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
 }
 
 export type TournamentTeamCreateOrConnectWithoutTournamentInput = {
@@ -452,16 +554,28 @@ export type TournamentTeamScalarWhereInput = {
   tournamentId?: Prisma.StringFilter<"TournamentTeam"> | string
   teamId?: Prisma.StringFilter<"TournamentTeam"> | string
   ordinal?: Prisma.IntFilter<"TournamentTeam"> | number
+  groupCode?: Prisma.StringNullableFilter<"TournamentTeam"> | string | null
+  isGuest?: Prisma.BoolFilter<"TournamentTeam"> | boolean
+  fixedFinalPosition?: Prisma.IntNullableFilter<"TournamentTeam"> | number | null
+  code?: Prisma.StringNullableFilter<"TournamentTeam"> | string | null
 }
 
 export type TournamentTeamCreateWithoutTeamInput = {
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
   tournament: Prisma.TournamentCreateNestedOneWithoutTeamsInput
 }
 
 export type TournamentTeamUncheckedCreateWithoutTeamInput = {
   tournamentId: string
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
 }
 
 export type TournamentTeamCreateOrConnectWithoutTeamInput = {
@@ -493,41 +607,73 @@ export type TournamentTeamUpdateManyWithWhereWithoutTeamInput = {
 export type TournamentTeamCreateManyTournamentInput = {
   teamId: string
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
 }
 
 export type TournamentTeamUpdateWithoutTournamentInput = {
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   team?: Prisma.TeamUpdateOneRequiredWithoutTournamentsNestedInput
 }
 
 export type TournamentTeamUncheckedUpdateWithoutTournamentInput = {
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TournamentTeamUncheckedUpdateManyWithoutTournamentInput = {
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TournamentTeamCreateManyTeamInput = {
   tournamentId: string
   ordinal?: number
+  groupCode?: string | null
+  isGuest?: boolean
+  fixedFinalPosition?: number | null
+  code?: string | null
 }
 
 export type TournamentTeamUpdateWithoutTeamInput = {
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tournament?: Prisma.TournamentUpdateOneRequiredWithoutTeamsNestedInput
 }
 
 export type TournamentTeamUncheckedUpdateWithoutTeamInput = {
   tournamentId?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TournamentTeamUncheckedUpdateManyWithoutTeamInput = {
   tournamentId?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  groupCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fixedFinalPosition?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -536,6 +682,10 @@ export type TournamentTeamSelect<ExtArgs extends runtime.Types.Extensions.Intern
   tournamentId?: boolean
   teamId?: boolean
   ordinal?: boolean
+  groupCode?: boolean
+  isGuest?: boolean
+  fixedFinalPosition?: boolean
+  code?: boolean
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tournamentTeam"]>
@@ -544,6 +694,10 @@ export type TournamentTeamSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   tournamentId?: boolean
   teamId?: boolean
   ordinal?: boolean
+  groupCode?: boolean
+  isGuest?: boolean
+  fixedFinalPosition?: boolean
+  code?: boolean
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tournamentTeam"]>
@@ -552,6 +706,10 @@ export type TournamentTeamSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   tournamentId?: boolean
   teamId?: boolean
   ordinal?: boolean
+  groupCode?: boolean
+  isGuest?: boolean
+  fixedFinalPosition?: boolean
+  code?: boolean
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tournamentTeam"]>
@@ -560,9 +718,13 @@ export type TournamentTeamSelectScalar = {
   tournamentId?: boolean
   teamId?: boolean
   ordinal?: boolean
+  groupCode?: boolean
+  isGuest?: boolean
+  fixedFinalPosition?: boolean
+  code?: boolean
 }
 
-export type TournamentTeamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"tournamentId" | "teamId" | "ordinal", ExtArgs["result"]["tournamentTeam"]>
+export type TournamentTeamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"tournamentId" | "teamId" | "ordinal" | "groupCode" | "isGuest" | "fixedFinalPosition" | "code", ExtArgs["result"]["tournamentTeam"]>
 export type TournamentTeamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tournament?: boolean | Prisma.TournamentDefaultArgs<ExtArgs>
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
@@ -586,6 +748,22 @@ export type $TournamentTeamPayload<ExtArgs extends runtime.Types.Extensions.Inte
     tournamentId: string
     teamId: string
     ordinal: number
+    /**
+     * Group of a "groups_playoffs" tournament ("A", "B"); null for a guest.
+     */
+    groupCode: string | null
+    /**
+     * Guest team: plays official games that never count for a group table.
+     */
+    isGuest: boolean
+    /**
+     * Final place known in advance (a guest that skips the playoffs).
+     */
+    fixedFinalPosition: number | null
+    /**
+     * Code used by the fixture ("A1", "B3", "X").
+     */
+    code: string | null
   }, ExtArgs["result"]["tournamentTeam"]>
   composites: {}
 }
@@ -1014,6 +1192,10 @@ export interface TournamentTeamFieldRefs {
   readonly tournamentId: Prisma.FieldRef<"TournamentTeam", 'String'>
   readonly teamId: Prisma.FieldRef<"TournamentTeam", 'String'>
   readonly ordinal: Prisma.FieldRef<"TournamentTeam", 'Int'>
+  readonly groupCode: Prisma.FieldRef<"TournamentTeam", 'String'>
+  readonly isGuest: Prisma.FieldRef<"TournamentTeam", 'Boolean'>
+  readonly fixedFinalPosition: Prisma.FieldRef<"TournamentTeam", 'Int'>
+  readonly code: Prisma.FieldRef<"TournamentTeam", 'String'>
 }
     
 

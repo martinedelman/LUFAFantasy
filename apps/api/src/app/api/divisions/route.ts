@@ -1,6 +1,7 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
+import { adminOnly } from "@/lib/routeAuth";
 import { invalidModalityResponse, parseModality, resolveModality } from "@/lib/modality";
 import { DivisionCategory } from "@lufa/sports/entities/Division";
 import { toDivisionResponseDto } from "@/app/DTOs";
@@ -56,10 +57,13 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * POST /api/divisions - Crea una nueva división
+ * POST /api/divisions - Crea una nueva división (sólo administradores)
  */
 export async function POST(request: NextRequest) {
   try {
+    const denied = await adminOnly(request);
+    if (denied) return denied;
+
     const body = (await request.json()) as CreateDivisionRequestDto;
     const modality = resolveModality(body.modality, request.nextUrl.searchParams);
     if (!modality) return invalidModalityResponse();

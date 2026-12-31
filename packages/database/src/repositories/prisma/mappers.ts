@@ -2,6 +2,8 @@
 import { Division } from "@lufa/sports/entities/Division";
 import { DEFAULT_MODALITY, isModality, type Modality } from "@lufa/sports/entities/Modality";
 import { Game, type GameEvent, type GameOfficial, type GameStatistics, type GameStatus } from "@lufa/sports/entities/Game";
+import type { FormatStage, GameFormatInfo, TeamSource } from "@lufa/sports/entities/GroupsPlayoffsFormat";
+import { Prisma } from "@lufa/database/generated/prisma/client";
 import { Player, type EmergencyContact, type PlayerPosition, type PlayerStatus } from "@lufa/sports/entities/Player";
 import { Standing } from "@lufa/sports/entities/Standing";
 import { Team, type Coach, type TeamStatus } from "@lufa/sports/entities/Team";
@@ -240,6 +242,7 @@ export function toGame(record: AnyRecord | null): Game | null {
     record.id,
     record.createdAt,
     record.updatedAt,
+    toGameFormat(record),
   );
 
   const events = (record.events || []).map((event: AnyRecord) => ({
@@ -275,6 +278,42 @@ export function toGame(record: AnyRecord | null): Game | null {
   });
 
   return game;
+}
+
+/** Format data of a "groups_playoffs" game, or undefined for any other game. */
+export function toGameFormat(record: AnyRecord): GameFormatInfo | undefined {
+  if (!record.formatCode || !record.stage) return undefined;
+  return {
+    code: record.formatCode,
+    stage: record.stage as FormatStage,
+    groupCode: record.groupCode ?? null,
+    countsForStandings: record.countsForStandings !== false,
+    fieldNumber: record.fieldNumber ?? null,
+    homeSource: jsonValue<TeamSource | null>(record.homeSource, null),
+    awaySource: jsonValue<TeamSource | null>(record.awaySource, null),
+    label: record.label ?? null,
+    decidesPlaces: jsonValue<[number, number] | null>(record.decidesPlaces, null),
+    exclusiveSlot: Boolean(record.exclusiveSlot),
+    assignmentLocked: Boolean(record.assignmentLocked),
+  };
+}
+
+/** Columns for `toGameFormat`; empty when the game carries no format data (never wipes it). */
+export function gameFormatData(format: GameFormatInfo | undefined): AnyRecord {
+  if (!format) return {};
+  return {
+    formatCode: format.code,
+    stage: format.stage,
+    groupCode: format.groupCode ?? null,
+    countsForStandings: format.countsForStandings !== false,
+    fieldNumber: format.fieldNumber ?? null,
+    homeSource: format.homeSource ? plainJson(format.homeSource) : Prisma.DbNull,
+    awaySource: format.awaySource ? plainJson(format.awaySource) : Prisma.DbNull,
+    label: format.label ?? null,
+    decidesPlaces: format.decidesPlaces ? plainJson(format.decidesPlaces) : Prisma.DbNull,
+    exclusiveSlot: Boolean(format.exclusiveSlot),
+    assignmentLocked: Boolean(format.assignmentLocked),
+  };
 }
 
 export function toStanding(record: AnyRecord | null): Standing | null {

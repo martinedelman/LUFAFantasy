@@ -80,6 +80,7 @@ export type TournamentCountAggregateOutputType = {
   status: number
   format: number
   playoffCriteria: number
+  structure: number
   rules: number
   prizes: number
   modality: number
@@ -143,6 +144,7 @@ export type TournamentCountAggregateInputType = {
   status?: true
   format?: true
   playoffCriteria?: true
+  structure?: true
   rules?: true
   prizes?: true
   modality?: true
@@ -249,6 +251,7 @@ export type TournamentGroupByOutputType = {
   status: string
   format: string
   playoffCriteria: string | null
+  structure: runtime.JsonValue | null
   rules: runtime.JsonValue | null
   prizes: runtime.JsonValue | null
   modality: string
@@ -291,6 +294,7 @@ export type TournamentWhereInput = {
   status?: Prisma.StringFilter<"Tournament"> | string
   format?: Prisma.StringFilter<"Tournament"> | string
   playoffCriteria?: Prisma.StringNullableFilter<"Tournament"> | string | null
+  structure?: Prisma.JsonNullableFilter<"Tournament">
   rules?: Prisma.JsonNullableFilter<"Tournament">
   prizes?: Prisma.JsonNullableFilter<"Tournament">
   modality?: Prisma.StringFilter<"Tournament"> | string
@@ -320,6 +324,7 @@ export type TournamentOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   format?: Prisma.SortOrder
   playoffCriteria?: Prisma.SortOrderInput | Prisma.SortOrder
+  structure?: Prisma.SortOrderInput | Prisma.SortOrder
   rules?: Prisma.SortOrderInput | Prisma.SortOrder
   prizes?: Prisma.SortOrderInput | Prisma.SortOrder
   modality?: Prisma.SortOrder
@@ -353,6 +358,7 @@ export type TournamentWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Tournament"> | string
   format?: Prisma.StringFilter<"Tournament"> | string
   playoffCriteria?: Prisma.StringNullableFilter<"Tournament"> | string | null
+  structure?: Prisma.JsonNullableFilter<"Tournament">
   rules?: Prisma.JsonNullableFilter<"Tournament">
   prizes?: Prisma.JsonNullableFilter<"Tournament">
   modality?: Prisma.StringFilter<"Tournament"> | string
@@ -382,6 +388,7 @@ export type TournamentOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   format?: Prisma.SortOrder
   playoffCriteria?: Prisma.SortOrderInput | Prisma.SortOrder
+  structure?: Prisma.SortOrderInput | Prisma.SortOrder
   rules?: Prisma.SortOrderInput | Prisma.SortOrder
   prizes?: Prisma.SortOrderInput | Prisma.SortOrder
   modality?: Prisma.SortOrder
@@ -409,6 +416,7 @@ export type TournamentScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Tournament"> | string
   format?: Prisma.StringWithAggregatesFilter<"Tournament"> | string
   playoffCriteria?: Prisma.StringNullableWithAggregatesFilter<"Tournament"> | string | null
+  structure?: Prisma.JsonNullableWithAggregatesFilter<"Tournament">
   rules?: Prisma.JsonNullableWithAggregatesFilter<"Tournament">
   prizes?: Prisma.JsonNullableWithAggregatesFilter<"Tournament">
   modality?: Prisma.StringWithAggregatesFilter<"Tournament"> | string
@@ -428,6 +436,7 @@ export type TournamentCreateInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -457,6 +466,7 @@ export type TournamentUncheckedCreateInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -486,6 +496,7 @@ export type TournamentUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -515,6 +526,7 @@ export type TournamentUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -544,6 +556,7 @@ export type TournamentCreateManyInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -563,6 +576,7 @@ export type TournamentUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -582,6 +596,7 @@ export type TournamentUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -607,6 +622,7 @@ export type TournamentCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   format?: Prisma.SortOrder
   playoffCriteria?: Prisma.SortOrder
+  structure?: Prisma.SortOrder
   rules?: Prisma.SortOrder
   prizes?: Prisma.SortOrder
   modality?: Prisma.SortOrder
@@ -828,6 +844,7 @@ export type TournamentCreateWithoutLegacyDivisionsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -856,6 +873,7 @@ export type TournamentUncheckedCreateWithoutLegacyDivisionsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -900,6 +918,7 @@ export type TournamentUpdateWithoutLegacyDivisionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -928,6 +947,7 @@ export type TournamentUncheckedUpdateWithoutLegacyDivisionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -956,6 +976,7 @@ export type TournamentCreateWithoutLegacyTeamsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -984,6 +1005,7 @@ export type TournamentUncheckedCreateWithoutLegacyTeamsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1028,6 +1050,7 @@ export type TournamentUpdateWithoutLegacyTeamsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1056,6 +1079,7 @@ export type TournamentUncheckedUpdateWithoutLegacyTeamsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1084,6 +1108,7 @@ export type TournamentCreateWithoutGamesInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1112,6 +1137,7 @@ export type TournamentUncheckedCreateWithoutGamesInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1156,6 +1182,7 @@ export type TournamentUpdateWithoutGamesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1184,6 +1211,7 @@ export type TournamentUncheckedUpdateWithoutGamesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1212,6 +1240,7 @@ export type TournamentCreateWithoutStandingsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1240,6 +1269,7 @@ export type TournamentUncheckedCreateWithoutStandingsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1284,6 +1314,7 @@ export type TournamentUpdateWithoutStandingsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1312,6 +1343,7 @@ export type TournamentUncheckedUpdateWithoutStandingsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1340,6 +1372,7 @@ export type TournamentCreateWithoutPlayerStatsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1368,6 +1401,7 @@ export type TournamentUncheckedCreateWithoutPlayerStatsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1412,6 +1446,7 @@ export type TournamentUpdateWithoutPlayerStatsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1440,6 +1475,7 @@ export type TournamentUncheckedUpdateWithoutPlayerStatsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1468,6 +1504,7 @@ export type TournamentCreateWithoutTeamStatsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1496,6 +1533,7 @@ export type TournamentUncheckedCreateWithoutTeamStatsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1540,6 +1578,7 @@ export type TournamentUpdateWithoutTeamStatsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1568,6 +1607,7 @@ export type TournamentUncheckedUpdateWithoutTeamStatsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1596,6 +1636,7 @@ export type TournamentCreateWithoutDivisionsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1624,6 +1665,7 @@ export type TournamentUncheckedCreateWithoutDivisionsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1668,6 +1710,7 @@ export type TournamentUpdateWithoutDivisionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1696,6 +1739,7 @@ export type TournamentUncheckedUpdateWithoutDivisionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1724,6 +1768,7 @@ export type TournamentCreateWithoutTeamsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1752,6 +1797,7 @@ export type TournamentUncheckedCreateWithoutTeamsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1796,6 +1842,7 @@ export type TournamentUpdateWithoutTeamsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1824,6 +1871,7 @@ export type TournamentUncheckedUpdateWithoutTeamsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1852,6 +1900,7 @@ export type TournamentCreateWithoutCommerceItemsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1880,6 +1929,7 @@ export type TournamentUncheckedCreateWithoutCommerceItemsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -1924,6 +1974,7 @@ export type TournamentUpdateWithoutCommerceItemsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1952,6 +2003,7 @@ export type TournamentUncheckedUpdateWithoutCommerceItemsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1980,6 +2032,7 @@ export type TournamentCreateWithoutCommerceRegistrationsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -2008,6 +2061,7 @@ export type TournamentUncheckedCreateWithoutCommerceRegistrationsInput = {
   status?: string
   format?: string
   playoffCriteria?: string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: string
@@ -2052,6 +2106,7 @@ export type TournamentUpdateWithoutCommerceRegistrationsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2080,6 +2135,7 @@ export type TournamentUncheckedUpdateWithoutCommerceRegistrationsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   format?: Prisma.StringFieldUpdateOperationsInput | string
   playoffCriteria?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  structure?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prizes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   modality?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2220,6 +2276,7 @@ export type TournamentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   status?: boolean
   format?: boolean
   playoffCriteria?: boolean
+  structure?: boolean
   rules?: boolean
   prizes?: boolean
   modality?: boolean
@@ -2250,6 +2307,7 @@ export type TournamentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   status?: boolean
   format?: boolean
   playoffCriteria?: boolean
+  structure?: boolean
   rules?: boolean
   prizes?: boolean
   modality?: boolean
@@ -2269,6 +2327,7 @@ export type TournamentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   status?: boolean
   format?: boolean
   playoffCriteria?: boolean
+  structure?: boolean
   rules?: boolean
   prizes?: boolean
   modality?: boolean
@@ -2288,6 +2347,7 @@ export type TournamentSelectScalar = {
   status?: boolean
   format?: boolean
   playoffCriteria?: boolean
+  structure?: boolean
   rules?: boolean
   prizes?: boolean
   modality?: boolean
@@ -2295,7 +2355,7 @@ export type TournamentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TournamentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "season" | "year" | "startDate" | "endDate" | "registrationDeadline" | "status" | "format" | "playoffCriteria" | "rules" | "prizes" | "modality" | "createdAt" | "updatedAt", ExtArgs["result"]["tournament"]>
+export type TournamentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "season" | "year" | "startDate" | "endDate" | "registrationDeadline" | "status" | "format" | "playoffCriteria" | "structure" | "rules" | "prizes" | "modality" | "createdAt" | "updatedAt", ExtArgs["result"]["tournament"]>
 export type TournamentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   legacyDivisions?: boolean | Prisma.Tournament$legacyDivisionsArgs<ExtArgs>
   legacyTeams?: boolean | Prisma.Tournament$legacyTeamsArgs<ExtArgs>
@@ -2338,6 +2398,11 @@ export type $TournamentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     status: string
     format: string
     playoffCriteria: string | null
+    /**
+     * Config of a "groups_playoffs" tournament: fields, timezone, groups,
+     * schedule breaks, tiebreakers and the manual order of a group draw.
+     */
+    structure: runtime.JsonValue | null
     rules: runtime.JsonValue | null
     prizes: runtime.JsonValue | null
     /**
@@ -2790,6 +2855,7 @@ export interface TournamentFieldRefs {
   readonly status: Prisma.FieldRef<"Tournament", 'String'>
   readonly format: Prisma.FieldRef<"Tournament", 'String'>
   readonly playoffCriteria: Prisma.FieldRef<"Tournament", 'String'>
+  readonly structure: Prisma.FieldRef<"Tournament", 'Json'>
   readonly rules: Prisma.FieldRef<"Tournament", 'Json'>
   readonly prizes: Prisma.FieldRef<"Tournament", 'Json'>
   readonly modality: Prisma.FieldRef<"Tournament", 'String'>

@@ -112,5 +112,6 @@ El orden de promoción es API → Institutional → Fantasy. La rama de producci
 
 - [ADR 0001: monorepo e identidad Fantasy](docs/adr/0001-monorepo-and-fantasy-identity.md)
 - [Arquitectura del monorepo](docs/monorepo-architecture.md)
+- [MCP de LUFA](docs/mcp.md)
 - [Línea base y rollback de testing](docs/testing-migration-baseline.md)
 - [Arquitectura histórica del backend](docs/backend-architecture.md)

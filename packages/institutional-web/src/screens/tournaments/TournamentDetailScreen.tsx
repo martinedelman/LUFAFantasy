@@ -8,6 +8,7 @@ import ErrorMessage from "../../components/ErrorMessage";
 import Tag from "../../components/Tag";
 import Avatar from "../../components/Avatar";
 import { StandingsSkeleton, StandingsTable, type Standing } from "../../components/StandingsTable";
+import GroupsPlayoffsTournamentView from "./GroupsPlayoffsTournamentView";
 
 type PlayoffCriteria = "NFL" | "DIRECT_FINAL" | "SEMIFINAL";
 
@@ -21,7 +22,7 @@ interface Tournament {
   endDate: string;
   registrationDeadline: string;
   status: "upcoming" | "active" | "completed" | "cancelled";
-  format: "league" | "playoff" | "tournament";
+  format: "league" | "playoff" | "tournament" | "groups_playoffs";
   playoffCriteria?: PlayoffCriteria;
   rules: {
     gameDuration: number;
@@ -360,7 +361,7 @@ export default function TournamentDetailPage() {
                     {tournament.season} {tournament.year}
                   </span>
                   {getStatusTag(tournament.status)}
-                  {tournament.playoffCriteria && (
+                  {tournament.playoffCriteria && tournament.format !== "groups_playoffs" && (
                     <Link
                       href={`/tournaments/${tournament._id}/playoffs`}
                       className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
@@ -411,6 +412,11 @@ export default function TournamentDetailPage() {
         </div>
       </div>
 
+      {tournament.format === "groups_playoffs" ? (
+        <div className="mx-auto max-w-[1680px] py-6 px-3 sm:px-6 lg:px-8">
+          <GroupsPlayoffsTournamentView tournamentId={tournament._id} isAdmin={user?.role === "admin"} />
+        </div>
+      ) : (
       <div className="max-w-6xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
@@ -711,6 +717,7 @@ export default function TournamentDetailPage() {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

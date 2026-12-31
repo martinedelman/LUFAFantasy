@@ -1,0 +1,67 @@
+{
+  "tournament": {
+    "name": "Torneo Flag Diciembre 2026",
+    "timezone": "America/Montevideo",
+    "match_duration_minutes": 60,
+    "fields": ["Cancha 1", "Cancha 2"]
+  },
+  "groups": [
+    { "code": "A", "name": "Grupo A" },
+    { "code": "B", "name": "Grupo B" }
+  ],
+  "teams": [
+    { "id": "A1", "name": "El Capitán", "group": "A" },
+    { "id": "A2", "name": "Sinsajo", "group": "A" },
+    { "id": "A3", "name": "Leviatanes", "group": "A" },
+    { "id": "A4", "name": "Espectros Flag Football", "group": "A" },
+    { "id": "B1", "name": "Orcos", "group": "B" },
+    { "id": "B2", "name": "KND", "group": "B" },
+    { "id": "B3", "name": "Necromancers", "group": "B" },
+    { "id": "B4", "name": "Wolves", "group": "B" },
+    { "id": "X", "name": "Charruas", "group": null, "guest": true, "final_position": 9 }
+  ],
+  "breaks": [
+    { "date": "2026-12-05", "start": "17:00", "end": "19:00", "label": "Exhibición de tackle" },
+    { "date": "2026-12-13", "start": "14:00", "end": "15:00", "label": "Almuerzo" }
+  ],
+  "matches": [
+    { "id": "G01", "date": "2026-12-05", "time": "13:00", "field": 1, "stage": "group", "group": "A", "home": "A3", "away": "A4", "counts_for_standings": true },
+    { "id": "G02", "date": "2026-12-05", "time": "13:00", "field": 2, "stage": "guest", "group": null, "home": "X", "away": "A2", "counts_for_standings": false },
+    { "id": "G03", "date": "2026-12-05", "time": "14:00", "field": 1, "stage": "group", "group": "B", "home": "B1", "away": "B3", "counts_for_standings": true },
+    { "id": "G04", "date": "2026-12-05", "time": "14:00", "field": 2, "stage": "group", "group": "B", "home": "B2", "away": "B4", "counts_for_standings": true },
+    { "id": "G05", "date": "2026-12-05", "time": "15:00", "field": 1, "stage": "group", "group": "A", "home": "A1", "away": "A3", "counts_for_standings": true },
+    { "id": "G06", "date": "2026-12-05", "time": "15:00", "field": 2, "stage": "group", "group": "A", "home": "A2", "away": "A4", "counts_for_standings": true },
+    { "id": "G07", "date": "2026-12-05", "time": "16:00", "field": 1, "stage": "group", "group": "B", "home": "B2", "away": "B3", "counts_for_standings": true },
+    { "id": "G08", "date": "2026-12-05", "time": "16:00", "field": 2, "stage": "guest", "group": null, "home": "X", "away": "B4", "counts_for_standings": false },
+    { "id": "G09", "date": "2026-12-05", "time": "19:00", "field": 1, "stage": "group", "group": "A", "home": "A2", "away": "A3", "counts_for_standings": true },
+    { "id": "G10", "date": "2026-12-05", "time": "19:00", "field": 2, "stage": "guest", "group": null, "home": "X", "away": "B2", "counts_for_standings": false },
+
+    { "id": "G11", "date": "2026-12-06", "time": "10:00", "field": 1, "stage": "group", "group": "A", "home": "A1", "away": "A4", "counts_for_standings": true },
+    { "id": "G12", "date": "2026-12-06", "time": "10:00", "field": 2, "stage": "guest", "group": null, "home": "X", "away": "B3", "counts_for_standings": false },
+    { "id": "G13", "date": "2026-12-06", "time": "11:00", "field": 1, "stage": "group", "group": "B", "home": "B1", "away": "B2", "counts_for_standings": true },
+    { "id": "G14", "date": "2026-12-06", "time": "12:00", "field": 1, "stage": "group", "group": "B", "home": "B3", "away": "B4", "counts_for_standings": true },
+    { "id": "G15", "date": "2026-12-06", "time": "12:00", "field": 2, "stage": "guest", "group": null, "home": "X", "away": "A4", "counts_for_standings": false },
+    { "id": "G16", "date": "2026-12-06", "time": "13:00", "field": 1, "stage": "group", "group": "A", "home": "A1", "away": "A2", "counts_for_standings": true },
+    { "id": "G17", "date": "2026-12-06", "time": "14:00", "field": 1, "stage": "group", "group": "B", "home": "B1", "away": "B4", "counts_for_standings": true },
+    { "id": "G18", "date": "2026-12-06", "time": "14:00", "field": 2, "stage": "guest", "group": null, "home": "X", "away": "A3", "counts_for_standings": false },
+
+    { "id": "CF1", "date": "2026-12-13", "time": "10:00", "field": 1, "stage": "quarterfinal", "home": { "group_position": ["A", 1] }, "away": { "group_position": ["B", 4] }, "label": "Cuarto C1" },
+    { "id": "CF2", "date": "2026-12-13", "time": "10:00", "field": 2, "stage": "quarterfinal", "home": { "group_position": ["B", 2] }, "away": { "group_position": ["A", 3] }, "label": "Cuarto C2" },
+    { "id": "CF3", "date": "2026-12-13", "time": "11:00", "field": 1, "stage": "quarterfinal", "home": { "group_position": ["B", 1] }, "away": { "group_position": ["A", 4] }, "label": "Cuarto C3" },
+    { "id": "CF4", "date": "2026-12-13", "time": "11:00", "field": 2, "stage": "quarterfinal", "home": { "group_position": ["A", 2] }, "away": { "group_position": ["B", 3] }, "label": "Cuarto C4" },
+    { "id": "SO1", "date": "2026-12-13", "time": "12:00", "field": 1, "stage": "semifinal_gold", "home": { "winner_of": "CF1" }, "away": { "winner_of": "CF2" }, "label": "Semi Oro 1" },
+    { "id": "SP1", "date": "2026-12-13", "time": "12:00", "field": 2, "stage": "semifinal_silver", "home": { "loser_of": "CF1" }, "away": { "loser_of": "CF2" }, "label": "Semi Plata 1" },
+    { "id": "SO2", "date": "2026-12-13", "time": "13:00", "field": 1, "stage": "semifinal_gold", "home": { "winner_of": "CF3" }, "away": { "winner_of": "CF4" }, "label": "Semi Oro 2" },
+    { "id": "SP2", "date": "2026-12-13", "time": "13:00", "field": 2, "stage": "semifinal_silver", "home": { "loser_of": "CF3" }, "away": { "loser_of": "CF4" }, "label": "Semi Plata 2" },
+    { "id": "P7", "date": "2026-12-13", "time": "15:00", "field": 1, "stage": "place_7", "home": { "loser_of": "SP1" }, "away": { "loser_of": "SP2" }, "label": "7° puesto", "decides": [7, 8] },
+    { "id": "P5", "date": "2026-12-13", "time": "15:00", "field": 2, "stage": "place_5", "home": { "winner_of": "SP1" }, "away": { "winner_of": "SP2" }, "label": "5° puesto", "decides": [5, 6] },
+    { "id": "P3", "date": "2026-12-13", "time": "16:00", "field": 1, "stage": "place_3", "home": { "loser_of": "SO1" }, "away": { "loser_of": "SO2" }, "label": "3° puesto", "decides": [3, 4], "exclusive_slot": true },
+    { "id": "FINAL", "date": "2026-12-13", "time": "17:00", "field": 1, "stage": "final", "home": { "winner_of": "SO1" }, "away": { "winner_of": "SO2" }, "label": "Final", "decides": [1, 2], "exclusive_slot": true }
+  ],
+  "standings_rules": {
+    "only_matches_with": { "counts_for_standings": true },
+    "tiebreakers": ["wins", "head_to_head_if_two_tied", "point_differential", "fewest_points_against", "manual_draw"],
+    "allow_group_ties": true,
+    "point_diff_cap_per_game": null
+  }
+}

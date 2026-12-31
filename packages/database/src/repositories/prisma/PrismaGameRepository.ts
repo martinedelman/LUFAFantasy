@@ -2,9 +2,10 @@
 import { Game, type GameEvent, type GameStatus } from "@lufa/sports/entities/Game";
 import { GameScore } from "@lufa/sports/entities/valueObjects/Score";
 import type { Modality } from "@lufa/sports/entities/Modality";
-import { getPrismaClient } from "@lufa/database/prisma";
+import type { UnplayedGameData } from "@lufa/sports/ports";
+import { getPrismaClient, qualifiedTable } from "@lufa/database/prisma";
 import type { IGameRepository } from "../contracts";
-import { modalityFilter, plainJson, referenceId, toGame } from "./mappers";
+import { gameFormatData, modalityFilter, plainJson, referenceId, toGame } from "./mappers";
 
 const gameInclude: any = {
   tournament: true,
@@ -109,7 +110,7 @@ export class PrismaGameRepository implements IGameRepository {
 
   async addEvent(id: string, event: GameEvent, score?: GameScore): Promise<Game> {
     await this.db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT "id" FROM "games" WHERE "id" = ${id} FOR UPDATE`;
+      await tx.$queryRaw`SELECT "id" FROM ${qualifiedTable("games")} WHERE "id" = ${id} FOR UPDATE`;
       const game = await tx.game.findUnique({ where: { id } });
       if (!game) throw new Error("Partido no encontrado");
       const latest = await tx.gameEvent.aggregate({ where: { gameId: id }, _max: { sequence: true } });
@@ -135,7 +136,7 @@ export class PrismaGameRepository implements IGameRepository {
 
   async updateEvent(id: string, eventId: string, event: GameEvent, score?: GameScore): Promise<Game> {
     await this.db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT "id" FROM "games" WHERE "id" = ${id} FOR UPDATE`;
+      await tx.$queryRaw`SELECT "id" FROM ${qualifiedTable("games")} WHERE "id" = ${id} FOR UPDATE`;
       const game = await tx.game.findUnique({ where: { id } });
       if (!game) throw new Error("Partido no encontrado");
       const existing = await tx.gameEvent.findFirst({ where: { id: eventId, gameId: id } });
@@ -161,7 +162,7 @@ export class PrismaGameRepository implements IGameRepository {
 
   async removeEvent(id: string, eventId: string, score?: GameScore): Promise<Game> {
     await this.db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT "id" FROM "games" WHERE "id" = ${id} FOR UPDATE`;
+      await tx.$queryRaw`SELECT "id" FROM ${qualifiedTable("games")} WHERE "id" = ${id} FOR UPDATE`;
       const game = await tx.game.findUnique({ where: { id } });
       if (!game) throw new Error("Partido no encontrado");
       const result = await tx.gameEvent.deleteMany({ where: { id: eventId, gameId: id } });
@@ -206,6 +207,28 @@ export class PrismaGameRepository implements IGameRepository {
     return (await this.findById(id))!;
   }
 
+  async updateUnplayed(id: string, { homeTeam, awayTeam, venue, ...data }: UnplayedGameData): Promise<Game | null> {
+    const updated = await this.db.$transaction(async (tx) => {
+      // Mismo bloqueo que las jugadas: el Live Match no puede empezar entre la revisión y el cambio.
+      await tx.$queryRaw`SELECT "id" FROM ${qualifiedTable("games")} WHERE "id" = ${id} FOR UPDATE`;
+      const unplayed = await tx.game.count({
+        where: { id, status: { in: ["scheduled", "postponed", "cancelled"] }, actualStartTime: null, events: { none: {} } },
+      });
+      if (!unplayed) return null;
+      return tx.game.update({
+        where: { id },
+        data: {
+          ...data,
+          ...(homeTeam !== undefined ? { homeTeamId: homeTeam } : {}),
+          ...(awayTeam !== undefined ? { awayTeamId: awayTeam } : {}),
+          ...(venue ? { venue: plainJson(venue) } : {}),
+        },
+        include: gameInclude,
+      });
+    });
+    return toGame(updated);
+  }
+
   async findScheduledForDate(date: Date): Promise<Game[]> {
     const start = new Date(date);
     start.setHours(0, 0, 0, 0);
@@ -238,6 +261,7 @@ export class PrismaGameRepository implements IGameRepository {
       score: plainJson(value.score),
       statistics: plainJson(value.statistics),
       notes: value.notes,
+      ...gameFormatData(value.format),
       ...(includeIdentity && value.createdAt ? { createdAt: value.createdAt } : {}),
       ...(includeIdentity && value.updatedAt ? { updatedAt: value.updatedAt } : {}),
     };

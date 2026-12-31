@@ -66,6 +66,7 @@ Agregar solo las que correspondan a funcionalidades habilitadas:
 | Carga de imágenes | `BLOB_READ_WRITE_TOKEN` | Sí. |
 | Endpoints cron | `CRON_SECRET` | Sí. Debe coincidir con el header `Authorization: Bearer …` de quien invoque el cron. |
 | Importación desde Google Sheets | `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_SHEETS_TAB_NAME`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` | `GOOGLE_PRIVATE_KEY`; las cuatro se requieren juntas. |
+| Login de asistentes (MCP) | `MCP_RESOURCE_URL`, `LUFA_PUBLIC_APP_URL` (proyecto API) | No. URL exacta del servidor MCP y URL del portal donde se inicia sesión (la misma que `NEXT_PUBLIC_LUFA_URL`). Si falta alguna o no es `https`, el login queda deshabilitado. |
 | Vercel Flags | `FLAGS`, `FLAGS_SECRET` | `FLAGS_SECRET`; preferir el aprovisionamiento automático de Vercel. |
 
 `APP_URL` es un fallback de compatibilidad y `VERCEL_URL` es inyectada por

@@ -410,6 +410,9 @@ export const ModelName = {
   OtpVerification: 'OtpVerification',
   PasskeyCredential: 'PasskeyCredential',
   WebAuthnChallenge: 'WebAuthnChallenge',
+  McpConnection: 'McpConnection',
+  McpCredential: 'McpCredential',
+  McpToolCall: 'McpToolCall',
   GameEventCorrection: 'GameEventCorrection',
   PlayerImportMigration: 'PlayerImportMigration',
   SiteSettings: 'SiteSettings',
@@ -464,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "analyticsReport" | "tournament" | "division" | "team" | "player" | "judge" | "game" | "gameEvent" | "standing" | "otpVerification" | "passkeyCredential" | "webAuthnChallenge" | "gameEventCorrection" | "playerImportMigration" | "siteSettings" | "flagInterest" | "adminAuditLog" | "playerStatistics" | "teamStatistics" | "tournamentDivision" | "tournamentTeam" | "divisionTeam" | "playerModalityProfile" | "teamPlayer" | "gamePresentPlayer" | "fantasyUser" | "fantasyPasswordReset" | "fantasyFeatureAssignment" | "fantasyAuditLog" | "fantasyOnboarding" | "fantasyLeague" | "fantasyLeagueMember" | "fantasyTeam" | "fantasyDraft" | "fantasyDraftPick" | "fantasyPlayerFavorite" | "digitalCredential" | "member" | "membershipPeriod" | "memberCertification" | "coachAssignment" | "commerceSeller" | "commerceSellerMember" | "commerceItem" | "commerceOrder" | "commerceOrderItem" | "commerceItemVariant" | "commerceWebhookEvent" | "commerceTournamentRegistration" | "commerceRefundRequest" | "digitalCredentialAudit"
+    modelProps: "user" | "analyticsReport" | "tournament" | "division" | "team" | "player" | "judge" | "game" | "gameEvent" | "standing" | "otpVerification" | "passkeyCredential" | "webAuthnChallenge" | "mcpConnection" | "mcpCredential" | "mcpToolCall" | "gameEventCorrection" | "playerImportMigration" | "siteSettings" | "flagInterest" | "adminAuditLog" | "playerStatistics" | "teamStatistics" | "tournamentDivision" | "tournamentTeam" | "divisionTeam" | "playerModalityProfile" | "teamPlayer" | "gamePresentPlayer" | "fantasyUser" | "fantasyPasswordReset" | "fantasyFeatureAssignment" | "fantasyAuditLog" | "fantasyOnboarding" | "fantasyLeague" | "fantasyLeagueMember" | "fantasyTeam" | "fantasyDraft" | "fantasyDraftPick" | "fantasyPlayerFavorite" | "digitalCredential" | "member" | "membershipPeriod" | "memberCertification" | "coachAssignment" | "commerceSeller" | "commerceSellerMember" | "commerceItem" | "commerceOrder" | "commerceOrderItem" | "commerceItemVariant" | "commerceWebhookEvent" | "commerceTournamentRegistration" | "commerceRefundRequest" | "digitalCredentialAudit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1427,6 +1430,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WebAuthnChallengeCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WebAuthnChallengeCountAggregateOutputType> | number
+        }
+      }
+    }
+    McpConnection: {
+      payload: Prisma.$McpConnectionPayload<ExtArgs>
+      fields: Prisma.McpConnectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.McpConnectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.McpConnectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>
+        }
+        findFirst: {
+          args: Prisma.McpConnectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.McpConnectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>
+        }
+        findMany: {
+          args: Prisma.McpConnectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>[]
+        }
+        create: {
+          args: Prisma.McpConnectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>
+        }
+        createMany: {
+          args: Prisma.McpConnectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.McpConnectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>[]
+        }
+        delete: {
+          args: Prisma.McpConnectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>
+        }
+        update: {
+          args: Prisma.McpConnectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.McpConnectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.McpConnectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.McpConnectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.McpConnectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpConnectionPayload>
+        }
+        aggregate: {
+          args: Prisma.McpConnectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMcpConnection>
+        }
+        groupBy: {
+          args: Prisma.McpConnectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpConnectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.McpConnectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpConnectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    McpCredential: {
+      payload: Prisma.$McpCredentialPayload<ExtArgs>
+      fields: Prisma.McpCredentialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.McpCredentialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.McpCredentialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>
+        }
+        findFirst: {
+          args: Prisma.McpCredentialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.McpCredentialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>
+        }
+        findMany: {
+          args: Prisma.McpCredentialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>[]
+        }
+        create: {
+          args: Prisma.McpCredentialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>
+        }
+        createMany: {
+          args: Prisma.McpCredentialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.McpCredentialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>[]
+        }
+        delete: {
+          args: Prisma.McpCredentialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>
+        }
+        update: {
+          args: Prisma.McpCredentialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>
+        }
+        deleteMany: {
+          args: Prisma.McpCredentialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.McpCredentialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.McpCredentialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>[]
+        }
+        upsert: {
+          args: Prisma.McpCredentialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpCredentialPayload>
+        }
+        aggregate: {
+          args: Prisma.McpCredentialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMcpCredential>
+        }
+        groupBy: {
+          args: Prisma.McpCredentialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpCredentialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.McpCredentialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpCredentialCountAggregateOutputType> | number
+        }
+      }
+    }
+    McpToolCall: {
+      payload: Prisma.$McpToolCallPayload<ExtArgs>
+      fields: Prisma.McpToolCallFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.McpToolCallFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.McpToolCallFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>
+        }
+        findFirst: {
+          args: Prisma.McpToolCallFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.McpToolCallFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>
+        }
+        findMany: {
+          args: Prisma.McpToolCallFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>[]
+        }
+        create: {
+          args: Prisma.McpToolCallCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>
+        }
+        createMany: {
+          args: Prisma.McpToolCallCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.McpToolCallCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>[]
+        }
+        delete: {
+          args: Prisma.McpToolCallDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>
+        }
+        update: {
+          args: Prisma.McpToolCallUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>
+        }
+        deleteMany: {
+          args: Prisma.McpToolCallDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.McpToolCallUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.McpToolCallUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>[]
+        }
+        upsert: {
+          args: Prisma.McpToolCallUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpToolCallPayload>
+        }
+        aggregate: {
+          args: Prisma.McpToolCallAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMcpToolCall>
+        }
+        groupBy: {
+          args: Prisma.McpToolCallGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpToolCallGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.McpToolCallCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpToolCallCountAggregateOutputType> | number
         }
       }
     }
@@ -4400,6 +4625,7 @@ export const TournamentScalarFieldEnum = {
   status: 'status',
   format: 'format',
   playoffCriteria: 'playoffCriteria',
+  structure: 'structure',
   rules: 'rules',
   prizes: 'prizes',
   modality: 'modality',
@@ -4502,6 +4728,17 @@ export const GameScalarFieldEnum = {
   score: 'score',
   statistics: 'statistics',
   notes: 'notes',
+  formatCode: 'formatCode',
+  stage: 'stage',
+  groupCode: 'groupCode',
+  countsForStandings: 'countsForStandings',
+  fieldNumber: 'fieldNumber',
+  homeSource: 'homeSource',
+  awaySource: 'awaySource',
+  label: 'label',
+  decidesPlaces: 'decidesPlaces',
+  exclusiveSlot: 'exclusiveSlot',
+  assignmentLocked: 'assignmentLocked',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4594,6 +4831,45 @@ export const WebAuthnChallengeScalarFieldEnum = {
 } as const
 
 export type WebAuthnChallengeScalarFieldEnum = (typeof WebAuthnChallengeScalarFieldEnum)[keyof typeof WebAuthnChallengeScalarFieldEnum]
+
+
+export const McpConnectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clientId: 'clientId',
+  resource: 'resource',
+  scope: 'scope',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type McpConnectionScalarFieldEnum = (typeof McpConnectionScalarFieldEnum)[keyof typeof McpConnectionScalarFieldEnum]
+
+
+export const McpCredentialScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  connectionId: 'connectionId',
+  kind: 'kind',
+  redirectUri: 'redirectUri',
+  codeChallenge: 'codeChallenge',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt'
+} as const
+
+export type McpCredentialScalarFieldEnum = (typeof McpCredentialScalarFieldEnum)[keyof typeof McpCredentialScalarFieldEnum]
+
+
+export const McpToolCallScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clientId: 'clientId',
+  tool: 'tool',
+  status: 'status',
+  durationMs: 'durationMs',
+  createdAt: 'createdAt'
+} as const
+
+export type McpToolCallScalarFieldEnum = (typeof McpToolCallScalarFieldEnum)[keyof typeof McpToolCallScalarFieldEnum]
 
 
 export const GameEventCorrectionScalarFieldEnum = {
@@ -4731,7 +5007,11 @@ export type TournamentDivisionScalarFieldEnum = (typeof TournamentDivisionScalar
 export const TournamentTeamScalarFieldEnum = {
   tournamentId: 'tournamentId',
   teamId: 'teamId',
-  ordinal: 'ordinal'
+  ordinal: 'ordinal',
+  groupCode: 'groupCode',
+  isGuest: 'isGuest',
+  fixedFinalPosition: 'fixedFinalPosition',
+  code: 'code'
 } as const
 
 export type TournamentTeamScalarFieldEnum = (typeof TournamentTeamScalarFieldEnum)[keyof typeof TournamentTeamScalarFieldEnum]
@@ -5068,6 +5348,7 @@ export const CommerceItemScalarFieldEnum = {
   priceMinor: 'priceMinor',
   currency: 'currency',
   credentialDiscountBps: 'credentialDiscountBps',
+  vatRateBps: 'vatRateBps',
   stockQuantity: 'stockQuantity',
   entitlementMonths: 'entitlementMonths',
   active: 'active',
@@ -5089,12 +5370,10 @@ export const CommerceOrderScalarFieldEnum = {
   subtotalMinor: 'subtotalMinor',
   discountMinor: 'discountMinor',
   totalMinor: 'totalMinor',
-  paymentMode: 'paymentMode',
-  maxInstallments: 'maxInstallments',
   paymentMethodId: 'paymentMethodId',
   paymentMethodType: 'paymentMethodType',
-  paymentInstallments: 'paymentInstallments',
-  paymentInstallmentAmountMinor: 'paymentInstallmentAmountMinor',
+  paymentDueAt: 'paymentDueAt',
+  invoiceNumber: 'invoiceNumber',
   idempotencyKey: 'idempotencyKey',
   payloadFingerprint: 'payloadFingerprint',
   providerOrderId: 'providerOrderId',
@@ -5125,7 +5404,8 @@ export const CommerceOrderItemScalarFieldEnum = {
   unitDiscountMinor: 'unitDiscountMinor',
   entitlementMonths: 'entitlementMonths',
   variantSku: 'variantSku',
-  variantLabel: 'variantLabel'
+  variantLabel: 'variantLabel',
+  vatRateBps: 'vatRateBps'
 } as const
 
 export type CommerceOrderItemScalarFieldEnum = (typeof CommerceOrderItemScalarFieldEnum)[keyof typeof CommerceOrderItemScalarFieldEnum]
@@ -5186,6 +5466,7 @@ export const CommerceRefundRequestScalarFieldEnum = {
   reason: 'reason',
   status: 'status',
   providerRefundId: 'providerRefundId',
+  providerMessage: 'providerMessage',
   reviewedById: 'reviewedById',
   reviewedAt: 'reviewedAt',
   createdAt: 'createdAt'
@@ -5526,6 +5807,9 @@ export type GlobalOmitConfig = {
   otpVerification?: Prisma.OtpVerificationOmit
   passkeyCredential?: Prisma.PasskeyCredentialOmit
   webAuthnChallenge?: Prisma.WebAuthnChallengeOmit
+  mcpConnection?: Prisma.McpConnectionOmit
+  mcpCredential?: Prisma.McpCredentialOmit
+  mcpToolCall?: Prisma.McpToolCallOmit
   gameEventCorrection?: Prisma.GameEventCorrectionOmit
   playerImportMigration?: Prisma.PlayerImportMigrationOmit
   siteSettings?: Prisma.SiteSettingsOmit

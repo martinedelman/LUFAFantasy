@@ -28,7 +28,7 @@ interface Tournament {
   startDate: string;
   endDate: string;
   status: "upcoming" | "active" | "completed" | "cancelled";
-  format: "league" | "playoff" | "tournament";
+  format: "league" | "playoff" | "tournament" | "groups_playoffs";
   divisions?: { _id: string; name: string }[];
 }
 
@@ -213,6 +213,7 @@ export default function TournamentsPage() {
       league: "Liga",
       playoff: "Playoff",
       tournament: "Torneo",
+      groups_playoffs: "Grupos + playoffs",
     };
 
     return formatMap[format] || format;

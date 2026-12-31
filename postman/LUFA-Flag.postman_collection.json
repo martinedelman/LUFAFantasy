@@ -82,7 +82,7 @@
       "item": [
         { "name": "Públicos", "item": [
           { "name": "GET Listar divisiones", "request": { "method": "GET", "url": "{{base_url}}/api/divisions?tournament={{tournament_id}}&page=1&limit=20" } },
-          { "name": "POST Crear división (sin guardia de sesión)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mixto\",\n  \"category\": \"mixto\",\n  \"ageGroup\": \"Adultos\",\n  \"tournament\": \"{{tournament_id}}\",\n  \"maxTeams\": 12\n}" }, "url": "{{base_url}}/api/divisions", "description": "La ruta actualmente no valida una sesión." } }
+          { "name": "POST Crear división (admin)", "request": { "method": "POST", "header": [{ "key": "Cookie", "value": "lufa_session={{session_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mixto\",\n  \"category\": \"mixto\",\n  \"ageGroup\": \"Adultos\",\n  \"tournament\": \"{{tournament_id}}\",\n  \"maxTeams\": 12\n}" }, "url": "{{base_url}}/api/divisions", "description": "Requiere sesión de administrador." } }
         ] },
         { "name": "Privados", "item": [] }
       ]
@@ -109,8 +109,8 @@
         { "name": "Públicos", "item": [
           { "name": "GET Listar jugadores", "request": { "method": "GET", "url": "{{base_url}}/api/players?team={{team_id}}&position=QB&status=active&page=1&limit=20" } },
           { "name": "GET Jugador por ID", "request": { "method": "GET", "url": "{{base_url}}/api/players/{{player_id}}" } },
-          { "name": "POST Crear jugador (sin guardia de sesión)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Jugador\",\n  \"lastName\": \"Prueba\",\n  \"dateOfBirth\": \"2000-01-01\",\n  \"team\": \"{{team_id}}\",\n  \"position\": \"QB\",\n  \"email\": \"jugador@example.com\",\n  \"status\": \"active\"\n}" }, "url": "{{base_url}}/api/players", "description": "La ruta actualmente no valida una sesión." } },
-          { "name": "DELETE Eliminar jugador (sin guardia de sesión)", "request": { "method": "DELETE", "url": "{{base_url}}/api/players/{{player_id}}", "description": "La ruta actualmente no valida una sesión." } }
+          { "name": "POST Crear jugador (admin)", "request": { "method": "POST", "header": [{ "key": "Cookie", "value": "lufa_session={{session_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Jugador\",\n  \"lastName\": \"Prueba\",\n  \"dateOfBirth\": \"2000-01-01\",\n  \"team\": \"{{team_id}}\",\n  \"position\": \"QB\",\n  \"email\": \"jugador@example.com\",\n  \"status\": \"active\"\n}" }, "url": "{{base_url}}/api/players", "description": "Requiere sesión de administrador." } },
+          { "name": "DELETE Eliminar jugador (admin)", "request": { "method": "DELETE", "header": [{ "key": "Cookie", "value": "lufa_session={{session_token}}" }], "url": "{{base_url}}/api/players/{{player_id}}", "description": "Requiere sesión de administrador." } }
         ] },
         { "name": "Privados", "item": [
           { "name": "PUT Actualizar jugador", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Cookie", "value": "lufa_session={{session_token}}" }], "body": { "mode": "raw", "raw": "{ \"jerseyNumber\": 7 }" }, "url": "{{base_url}}/api/players/{{player_id}}", "description": "Administrador, dueño del perfil o juez (solo número de camiseta)." } }

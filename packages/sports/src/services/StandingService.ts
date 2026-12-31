@@ -126,8 +126,42 @@ export class StandingService {
    */
   async getStandingsByTournamentAndDivision(tournamentId: string, divisionId: string): Promise<Standing[]> {
     await this.ensureStandingsForTournamentDivision(tournamentId, divisionId);
+    return this.sortForTable(
+      await this.standingRepo.findByTournamentAndDivision(tournamentId, divisionId),
+      tournamentId,
+      divisionId,
+    );
+  }
 
-    const standings = await this.standingRepo.findByTournamentAndDivision(tournamentId, divisionId);
+  /**
+   * Misma tabla sin escribir en la base: los equipos sin fila se muestran en
+   * cero en vez de crearla. Para consumidores de sólo lectura.
+   */
+  async readStandings(tournamentId: string, divisionId: string): Promise<Standing[]> {
+    const [teamIds, standings] = await Promise.all([
+      this.getParticipatingTeamIds(tournamentId, divisionId),
+      this.standingRepo.findByTournamentAndDivision(tournamentId, divisionId),
+    ]);
+    const existing = new Set(standings.map((standing) => this.getReferenceId(standing.team)));
+    const missing = teamIds
+      .filter((teamId) => !existing.has(teamId))
+      .map((teamId) => Standing.createInitial(divisionId, teamId, tournamentId));
+    return this.sortForTable([...standings, ...missing], tournamentId, divisionId);
+  }
+
+  /** Saca de la tabla a los equipos que dejaron el torneo sin haber jugado. */
+  async removeEmptyStandings(tournamentId: string, teamIds: string[]): Promise<void> {
+    const standings = await Promise.all(
+      teamIds.map((teamId) => this.standingRepo.findByTeamAndTournament(teamId, tournamentId)),
+    );
+    await Promise.all(
+      standings
+        .filter((standing) => standing?.id && !standing.wins && !standing.losses && !standing.ties)
+        .map((standing) => this.standingRepo.delete(standing!.id!)),
+    );
+  }
+
+  private async sortForTable(standings: Standing[], tournamentId: string, divisionId: string): Promise<Standing[]> {
     const standingsGames = (await this.gameRepo.findByTournament(tournamentId)).filter(
       (game) => this.getReferenceId(game.division) === divisionId && this.isCountableStandingGame(game),
     );
@@ -382,7 +416,9 @@ export class StandingService {
   private isCountableStandingGame(game: Game): boolean {
     const isRelevantStatus = game.status === "in_progress" || game.status === "completed";
     const isRegularSeason = !game.phase || game.phase === "regular";
-    return isRelevantStatus && isRegularSeason;
+    // Guest games of a "groups_playoffs" tournament are official but never count for a table.
+    const countsForStandings = game.format?.countsForStandings !== false;
+    return isRelevantStatus && isRegularSeason && countsForStandings;
   }
 
   /**
@@ -404,6 +440,14 @@ export class StandingService {
    * inicialización. También mantiene la creación de nuevos torneos idempotente.
    */
   async ensureStandingsForTournamentDivision(tournamentId: string, divisionId: string): Promise<void> {
+    await this.ensureStandingsExist(
+      await this.getParticipatingTeamIds(tournamentId, divisionId),
+      tournamentId,
+      divisionId,
+    );
+  }
+
+  private async getParticipatingTeamIds(tournamentId: string, divisionId: string): Promise<string[]> {
     const tournament = await this.tournamentRepo.findById(tournamentId);
     if (!tournament) {
       throw new Error("Torneo no encontrado");
@@ -413,12 +457,10 @@ export class StandingService {
     const teams = await Promise.all(
       participatingTeams.map((teamReference) => this.teamRepo.findById(this.getReferenceId(teamReference))),
     );
-    const teamIds = teams
+    return teams
       .filter((team): team is NonNullable<typeof team> => Boolean(team))
       .filter((team) => this.getReferenceId(team.division) === divisionId)
       .map((team) => this.getReferenceId(team));
-
-    await this.ensureStandingsExist(teamIds, tournamentId, divisionId);
   }
 
   /**

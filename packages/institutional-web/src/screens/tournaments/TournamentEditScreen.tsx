@@ -28,7 +28,7 @@ interface TournamentFormData {
   startDate: string;
   endDate: string;
   registrationDeadline: string;
-  format: "league" | "playoff" | "tournament";
+  format: "league" | "playoff" | "tournament" | "groups_playoffs";
   playoffCriteria: "NFL" | "DIRECT_FINAL" | "SEMIFINAL";
   status: "upcoming" | "active" | "completed" | "cancelled";
   rules: {
@@ -376,7 +376,10 @@ export default function EditTournamentPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        // Groups + playoffs tournaments define their bracket in the fixture, not with a criterion.
+        body: JSON.stringify(
+          formData.format === "groups_playoffs" ? { ...formData, playoffCriteria: undefined } : formData,
+        ),
       });
 
       const result = await response.json();
@@ -526,9 +529,10 @@ export default function EditTournamentPage() {
                   <option value="league">Liga Regular</option>
                   <option value="playoff">Playoff</option>
                   <option value="tournament">Torneo</option>
+                  {formData.format === "groups_playoffs" && <option value="groups_playoffs">Grupos + playoffs</option>}
                 </select>
               </div>
-              <div>
+              <div className={formData.format === "groups_playoffs" ? "hidden" : undefined}>
                 <label htmlFor="playoffCriteria" className="block text-sm font-medium text-gray-700 mb-2">
                   Criterio Playoffs
                 </label>
