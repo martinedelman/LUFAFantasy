@@ -7,6 +7,7 @@ import connectToDatabase from "../../mongodb";
 import mongoose, { ClientSession } from "mongoose";
 import { withoutModality } from "./modality";
 import type { Modality } from "@lufa/sports/entities/Modality";
+import type { UnplayedGameData } from "@lufa/sports/ports";
 
 export class MongoGameRepository implements IGameRepository {
   async findById(id: string): Promise<Game | null> {
@@ -335,6 +336,21 @@ export class MongoGameRepository implements IGameRepository {
     }
 
     return updatedGame;
+  }
+
+  async updateUnplayed(id: string, data: UnplayedGameData): Promise<Game | null> {
+    await connectToDatabase();
+    if (await GameEventModel.exists({ game: id })) return null;
+    const entries = Object.entries(data).filter(([, value]) => value !== undefined);
+    const { matchedCount } = await GameModel.updateOne(
+      { _id: id, status: { $in: ["scheduled", "postponed", "cancelled"] }, actualStartTime: null },
+      {
+        $set: Object.fromEntries(entries.filter(([, value]) => value !== null)),
+        $unset: Object.fromEntries(entries.filter(([, value]) => value === null).map(([key]) => [key, ""])),
+      },
+      { runValidators: true },
+    );
+    return matchedCount ? this.findById(id) : null;
   }
 
   async startGame(id: string, presentPlayers: { home: string[]; away: string[] }): Promise<Game> {

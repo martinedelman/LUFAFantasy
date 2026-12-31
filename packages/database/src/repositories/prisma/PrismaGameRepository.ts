@@ -2,6 +2,7 @@
 import { Game, type GameEvent, type GameStatus } from "@lufa/sports/entities/Game";
 import { GameScore } from "@lufa/sports/entities/valueObjects/Score";
 import type { Modality } from "@lufa/sports/entities/Modality";
+import type { UnplayedGameData } from "@lufa/sports/ports";
 import { getPrismaClient, qualifiedTable } from "@lufa/database/prisma";
 import type { IGameRepository } from "../contracts";
 import { gameFormatData, modalityFilter, plainJson, referenceId, toGame } from "./mappers";
@@ -204,6 +205,28 @@ export class PrismaGameRepository implements IGameRepository {
       data: { status, ...(status === "completed" ? { actualEndTime: new Date() } : {}) },
     });
     return (await this.findById(id))!;
+  }
+
+  async updateUnplayed(id: string, { homeTeam, awayTeam, venue, ...data }: UnplayedGameData): Promise<Game | null> {
+    const updated = await this.db.$transaction(async (tx) => {
+      // Mismo bloqueo que las jugadas: el Live Match no puede empezar entre la revisión y el cambio.
+      await tx.$queryRaw`SELECT "id" FROM ${qualifiedTable("games")} WHERE "id" = ${id} FOR UPDATE`;
+      const unplayed = await tx.game.count({
+        where: { id, status: { in: ["scheduled", "postponed", "cancelled"] }, actualStartTime: null, events: { none: {} } },
+      });
+      if (!unplayed) return null;
+      return tx.game.update({
+        where: { id },
+        data: {
+          ...data,
+          ...(homeTeam !== undefined ? { homeTeamId: homeTeam } : {}),
+          ...(awayTeam !== undefined ? { awayTeamId: awayTeam } : {}),
+          ...(venue ? { venue: plainJson(venue) } : {}),
+        },
+        include: gameInclude,
+      });
+    });
+    return toGame(updated);
   }
 
   async findScheduledForDate(date: Date): Promise<Game[]> {

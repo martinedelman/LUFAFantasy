@@ -4,6 +4,8 @@ import { allowsRedirect, findMcpClient, isLoopback, type McpClient } from "../mc
 import type { IMcpOAuthRepository, IUserRepository, McpCredentialKind, NewMcpCredential } from "../ports";
 
 export const MCP_SCOPE = "lufa:read";
+/** Crear y editar torneos y partidos. Se suma al de lectura, nunca va solo. */
+export const MCP_WRITE_SCOPE = "lufa:write";
 export const MCP_CODE_TTL_MS = 5 * 60 * 1000;
 export const MCP_ACCESS_TTL_MS = 60 * 60 * 1000;
 /** Se renueva con cada uso: vence a los 30 días sin usar la conexión. */
@@ -39,6 +41,8 @@ export type McpAuthorizationView =
       clientName: string;
       redirectHost: string;
       isLocalApp: boolean;
+      /** Si la cuenta puede además habilitar la edición. */
+      canEdit: boolean;
       account: { name: string; email: string };
     };
 
@@ -53,6 +57,8 @@ export interface McpTokenResponse {
 export interface McpAccess {
   connectionId: string;
   userId: string;
+  userName: string;
+  userEmail: string;
   role: User["role"];
   clientId: string;
   clientName: string;
@@ -69,6 +75,9 @@ type AuthorizationRequest = {
 const sha256 = (value: string, encoding: "hex" | "base64url") => createHash("sha256").update(value).digest(encoding);
 /** admin, redes y entrenador_juveniles, con la cuenta activa: los mismos que ven la analítica. */
 const canConnect = (user: User | null): user is User & { id: string } => Boolean(user?.id && user.canViewAnalytics());
+/** Lo que la conexión puede hacer hoy: si la persona deja de ser admin, pierde la edición pero no la lectura. */
+const effectiveScope = (user: User, scope: string) =>
+  scope.split(" ").filter((item) => item !== MCP_WRITE_SCOPE || user.canModify()).join(" ");
 
 function readParams(params: URLSearchParams) {
   if (new Set(params.keys()).size !== [...params.keys()].length) {
@@ -111,7 +120,7 @@ export class McpOAuthService {
       code_challenge_methods_supported: ["S256"],
       token_endpoint_auth_methods_supported: ["none"],
       revocation_endpoint_auth_methods_supported: ["none"],
-      scopes_supported: [MCP_SCOPE],
+      scopes_supported: [MCP_SCOPE, MCP_WRITE_SCOPE],
       client_id_metadata_document_supported: true,
       authorization_response_iss_parameter_supported: true,
     };
@@ -123,7 +132,7 @@ export class McpOAuthService {
     return {
       resource,
       authorization_servers: [issuer],
-      scopes_supported: [MCP_SCOPE],
+      scopes_supported: [MCP_SCOPE, MCP_WRITE_SCOPE],
       bearer_methods_supported: ["header"],
       resource_name: "LUFA",
     };
@@ -180,21 +189,28 @@ export class McpOAuthService {
       clientName: request.client.name,
       redirectHost: new URL(request.redirectUri).host,
       isLocalApp: isLoopback(request.redirectUri),
+      canEdit: canConnect(user) && user.canModify(),
       account: { name: user.name, email: user.email },
     };
   }
 
-  /** Resuelve la decisión y devuelve a dónde volver. */
-  async decideAuthorization(user: User, query: URLSearchParams, approved: boolean): Promise<string> {
+  /**
+   * Resuelve la decisión y devuelve a dónde volver. La edición la elige la persona
+   * en la pantalla, la haya pedido la aplicación o no (RFC 6749, 3.3): el token informa qué se otorgó.
+   */
+  async decideAuthorization(user: User, query: URLSearchParams, approved: boolean, allowEdit = false): Promise<string> {
     const request = this.parseAuthorization(query);
     if ("error" in request) return this.errorRedirect(request, request.error);
     if (!approved) return this.errorRedirect(request, new McpOAuthError("access_denied", "The user denied access"));
     if (!canConnect(user)) throw new McpOAuthError("access_denied", "Tu cuenta no tiene permiso para conectar asistentes.", 403);
+    if (allowEdit && !user.canModify()) {
+      throw new McpOAuthError("access_denied", "Sólo una cuenta de administración puede habilitar la edición.", 403);
+    }
 
     const now = this.now();
     const [code, credential] = this.issue("code", MCP_CODE_TTL_MS, now);
     await this.repository.createConnection(
-      { userId: user.id, clientId: request.client.id, resource: this.config().resource, scope: MCP_SCOPE },
+      { userId: user.id, clientId: request.client.id, resource: this.config().resource, scope: allowEdit ? `${MCP_SCOPE} ${MCP_WRITE_SCOPE}` : MCP_SCOPE },
       { ...credential, redirectUri: request.redirectUri, codeChallenge: request.codeChallenge },
       now,
     );
@@ -233,7 +249,8 @@ export class McpOAuthService {
       if (!/^[\w.~-]{43,128}$/.test(verifier) || sha256(verifier, "base64url") !== credential.codeChallenge) throw invalid();
       if (read("redirect_uri") && read("redirect_uri") !== credential.redirectUri) throw invalid();
     }
-    if (!canConnect(await this.users.findById(connection.userId))) throw invalid();
+    const user = await this.users.findById(connection.userId);
+    if (!canConnect(user)) throw invalid();
 
     const [accessToken, access] = this.issue("access", MCP_ACCESS_TTL_MS, now);
     const [refreshToken, refresh] = this.issue("refresh", MCP_REFRESH_TTL_MS, now);
@@ -244,7 +261,7 @@ export class McpOAuthService {
       token_type: "Bearer",
       expires_in: MCP_ACCESS_TTL_MS / 1000,
       refresh_token: refreshToken,
-      scope: connection.scope,
+      scope: effectiveScope(user, connection.scope),
     };
   }
 
@@ -261,10 +278,12 @@ export class McpOAuthService {
     return {
       connectionId: connection.id,
       userId: user.id,
+      userName: user.name,
+      userEmail: user.email,
       role: user.role,
       clientId: client.id,
       clientName: client.name,
-      scope: connection.scope,
+      scope: effectiveScope(user, connection.scope),
       expiresAt: credential.expiresAt,
     };
   }
@@ -283,10 +302,14 @@ export class McpOAuthService {
 
   async listConnections(userId: string) {
     this.config();
-    const connections = await this.repository.listConnections(userId, this.now());
+    const [user, connections] = await Promise.all([
+      this.users.findById(userId),
+      this.repository.listConnections(userId, this.now()),
+    ]);
     return connections.map((connection) => ({
       id: connection.id,
       clientName: findMcpClient(connection.clientId)?.name || "Aplicación",
+      canEdit: Boolean(user && effectiveScope(user, connection.scope).split(" ").includes(MCP_WRITE_SCOPE)),
       createdAt: connection.createdAt.toISOString(),
       lastUsedAt: connection.lastUsedAt.toISOString(),
     }));

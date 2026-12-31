@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Game, type GameEvent } from "../entities/Game";
 import { Venue } from "../entities/valueObjects/Venue";
 import type { IGameRepository, ITeamRepository } from "../ports";
-import { GameService } from "./GameService";
+import { GameAlreadyPlayedError, GameService } from "./GameService";
 import type { StandingService } from "./StandingService";
 
 function makeGame(events: Array<GameEvent & { _id?: string }> = []) {
@@ -181,5 +181,41 @@ describe("GameService server-side scoring details", () => {
       quarter: 1, type: "pick_six", team: "home", player: "cb", details: { qb: "qb", qbStatValue: 0 },
     });
     expect((pickSix.details as { qbStatValue: number }).qbStatValue).toBe(-6);
+  });
+});
+
+describe("GameService.editUnplayedGame", () => {
+  const scheduled = () => Object.assign(makeGame(), { status: "scheduled" });
+  const setup = (game: Game, saved: Game | null = game) => {
+    const gameRepo = {
+      findById: vi.fn().mockResolvedValue(game),
+      findAll: vi.fn().mockResolvedValue([]),
+      update: vi.fn(),
+      updateUnplayed: vi.fn().mockResolvedValue(saved),
+    };
+    const standingService = { recalculateForTeam: vi.fn() };
+    const service = new GameService(
+      gameRepo as unknown as IGameRepository, {} as ITeamRepository, standingService as unknown as StandingService,
+    );
+    return { service, gameRepo, standingService };
+  };
+
+  it("escribe sólo lo indicado y no toca la tabla", async () => {
+    const { service, gameRepo, standingService } = setup(scheduled());
+    await service.editUnplayedGame("g1", { week: 3 });
+    expect(gameRepo.updateUnplayed).toHaveBeenCalledWith("g1", { week: 3, playoffSlot: null });
+    expect(gameRepo.update).not.toHaveBeenCalled();
+    expect(standingService.recalculateForTeam).not.toHaveBeenCalled();
+  });
+
+  it.each(["in_progress", "completed"])("rechaza un partido %s", async (status) => {
+    const { service, gameRepo } = setup(Object.assign(makeGame(), { status }));
+    await expect(service.editUnplayedGame("g1", { week: 3 })).rejects.toBeInstanceOf(GameAlreadyPlayedError);
+    expect(gameRepo.updateUnplayed).not.toHaveBeenCalled();
+  });
+
+  it("rechaza si el partido empezó mientras se editaba", async () => {
+    const { service } = setup(scheduled(), null);
+    await expect(service.editUnplayedGame("g1", { week: 3 })).rejects.toBeInstanceOf(GameAlreadyPlayedError);
   });
 });

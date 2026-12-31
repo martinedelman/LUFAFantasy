@@ -239,6 +239,48 @@ describe("tokens", () => {
     expect(await other.verifyAccessToken(tokens.access_token)).toBeNull();
   });
 
+  describe("permiso de edición", () => {
+    const connectEditing = async (params = query()) => {
+      const url = new URL(await service.decideAuthorization(user, params, true, true));
+      return redeem(url.searchParams.get("code")!);
+    };
+
+    it("sólo se otorga si la persona lo marca, aunque la aplicación lo pida", async () => {
+      const params = query({ scope: "lufa:read lufa:write" });
+      const code = new URL(await service.decideAuthorization(user, params, true)).searchParams.get("code")!;
+      expect((await redeem(code)).scope).toBe("lufa:read");
+    });
+
+    it("un admin lo habilita, se mantiene al renovar y figura en sus aplicaciones", async () => {
+      const tokens = await connectEditing();
+      expect(tokens.scope).toBe("lufa:read lufa:write");
+      expect(await service.verifyAccessToken(tokens.access_token)).toMatchObject({
+        scope: "lufa:read lufa:write", userName: "Ana", userEmail: "ana@lufa.test",
+      });
+      expect((await refresh(tokens.refresh_token)).scope).toBe("lufa:read lufa:write");
+      expect(await service.listConnections("u1")).toMatchObject([{ canEdit: true }]);
+    });
+
+    it.each([["admin", true], ["redes", false], ["entrenador_juveniles", false], ["user", false]] as const)(
+      "rol %s: puede habilitarlo = %s",
+      async (role, allowed) => {
+        user = makeUser(role);
+        expect(service.describeAuthorization(user, query())).toMatchObject({ canEdit: allowed });
+        if (allowed) await expect(connectEditing()).resolves.toBeDefined();
+        else await expect(connectEditing()).rejects.toMatchObject({ status: 403 });
+        expect(repository.credentials.size > 0).toBe(allowed);
+      },
+    );
+
+    it("si deja de ser admin pierde la edición enseguida y conserva la lectura", async () => {
+      const tokens = await connectEditing();
+      user = makeUser("redes");
+      expect(await service.verifyAccessToken(tokens.access_token)).toMatchObject({ scope: "lufa:read" });
+      expect((await refresh(tokens.refresh_token)).scope).toBe("lufa:read");
+      expect(await service.listConnections("u1")).toMatchObject([{ canEdit: false }]);
+    });
+  });
+
   it("la aplicación puede revocar lo suyo, y nadie más", async () => {
     const tokens = await connect();
     await service.revokeToken(form({ token: tokens.refresh_token, client_id: CHATGPT.id }));
@@ -251,7 +293,7 @@ describe("tokens", () => {
   it("sólo el dueño puede desconectar", async () => {
     const tokens = await connect();
     const [connection] = await service.listConnections("u1");
-    expect(connection).toEqual({ id: "c1", clientName: "Claude", createdAt: now.toISOString(), lastUsedAt: now.toISOString() });
+    expect(connection).toEqual({ id: "c1", clientName: "Claude", canEdit: false, createdAt: now.toISOString(), lastUsedAt: now.toISOString() });
     await expect(service.disconnect("otro", "c1")).rejects.toMatchObject({ status: 404 });
     await service.disconnect("u1", "c1");
     expect(await service.verifyAccessToken(tokens.access_token)).toBeNull();

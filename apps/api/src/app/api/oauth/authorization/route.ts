@@ -21,10 +21,15 @@ export async function POST(request: NextRequest) {
     }
     const user = await mcpSessionUser(request);
     if (!user) throw new McpOAuthError("login_required", "Tu sesión venció. Recargá la página para volver a ingresar.", 401);
-    const body = (await request.json().catch(() => null)) as { approve?: unknown } | null;
+    const body = (await request.json().catch(() => null)) as { approve?: unknown; allowEdit?: unknown } | null;
     if (typeof body?.approve !== "boolean") throw new McpOAuthError("invalid_request", "La solicitud no es válida.");
     return {
-      redirectTo: await serviceContainer.mcpOAuthService.decideAuthorization(user, request.nextUrl.searchParams, body.approve),
+      redirectTo: await serviceContainer.mcpOAuthService.decideAuthorization(
+        user,
+        request.nextUrl.searchParams,
+        body.approve,
+        body.allowEdit === true,
+      ),
     };
   });
 }

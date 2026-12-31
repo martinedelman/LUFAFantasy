@@ -13,7 +13,7 @@ import type {
 import type { Division } from "@lufa/sports/entities/Division";
 import type { Game } from "@lufa/sports/entities/Game";
 import { GROUPS_PLAYOFFS_FORMAT } from "@lufa/sports/entities/GroupsPlayoffsFormat";
-import { MODALITIES, type Modality } from "@lufa/sports/entities/Modality";
+import { MODALITIES } from "@lufa/sports/entities/Modality";
 import type { Player } from "@lufa/sports/entities/Player";
 import type { Team } from "@lufa/sports/entities/Team";
 import {
@@ -33,7 +33,8 @@ import {
   toRef,
   toTorneo,
 } from "./format";
-import { modalidad, output } from "./schemas";
+import { output } from "./schemas";
+import { createLookups, defineTool, findDivision, findOne, id, McpToolError, modalidadInput, normalize, type McpTool } from "./toolkit";
 
 /** Sólo métodos de lectura: el MCP no puede llamar a nada que escriba. */
 export interface McpServices {
@@ -47,67 +48,9 @@ export interface McpServices {
   tournamentService: Pick<TournamentService, "listTournaments">;
 }
 
-/** Error con un mensaje pensado para quien usa la herramienta. */
-export class McpToolError extends Error {}
-
-export interface McpTool {
-  name: string;
-  title: string;
-  description: string;
-  inputSchema: z.ZodObject;
-  outputSchema: z.ZodObject;
-  annotations: { readOnlyHint: true; openWorldHint: false };
-  run(input: unknown): Promise<Record<string, unknown>>;
-}
-
-function defineTool<I extends z.ZodObject, O extends z.ZodObject>(definition: {
-  name: string;
-  title: string;
-  description: string;
-  inputSchema: I;
-  outputSchema: O;
-  execute(input: z.output<I>): Promise<z.input<O>>;
-}): McpTool {
-  const { execute, ...tool } = definition;
-  return {
-    ...tool,
-    annotations: { readOnlyHint: true, openWorldHint: false },
-    async run(raw) {
-      const input = tool.inputSchema.safeParse(raw ?? {});
-      if (!input.success) throw new McpToolError(`Parámetros inválidos: ${z.prettifyError(input.error)}`);
-      try {
-        // El esquema estricto es la última barrera: un campo de más corta la respuesta.
-        return tool.outputSchema.parse(await execute(input.data)) as Record<string, unknown>;
-      } catch (error) {
-        if (error instanceof McpToolError) throw error;
-        console.error(`[mcp] ${tool.name}`, error);
-        throw new McpToolError("No se pudo completar la consulta.");
-      }
-    },
-  };
-}
-
-const normalize = (value: string) =>
-  value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
-
-/** Busca por id, nombre exacto o parte del nombre. Si hay más de uno pide precisar en vez de elegir. */
-function findOne<T>(kind: string, query: string, items: T[], name: (item: T) => string, detail: (item: T) => string): T {
-  const byId = items.find((item) => idOf(item) === query);
-  if (byId) return byId;
-  const needle = normalize(query);
-  const exact = items.filter((item) => normalize(name(item)) === needle);
-  const matches = exact.length ? exact : items.filter((item) => normalize(name(item)).includes(needle));
-  if (matches.length === 1) return matches[0];
-  if (!matches.length) throw new McpToolError(`No encontré ${kind} "${query}".`);
-  const options = matches.slice(0, 10).map((item) => `${name(item)} (${detail(item)}, id: ${idOf(item)})`);
-  throw new McpToolError(`Hay más de un resultado para "${query}". Repetí la consulta con el id: ${options.join("; ")}.`);
-}
-
 const isActiveRoster = (player: Player) => player.status !== "inactive" && player.status !== "pre_approved";
 const byDate = (left: Game, right: Game) => left.scheduledDate.getTime() - right.scheduledDate.getTime();
 
-const id = (what: string) => z.string().trim().min(2).max(100).describe(`Nombre o id de ${what}`);
-const modalidadInput = modalidad.optional().describe("flag o tackle. Algunos equipos existen en las dos.");
 const day = z.iso.date().optional();
 
 /** Jugadas del ataque: en ellas el equipo del evento es el del quarterback. En las demás es el rival. */
@@ -122,35 +65,7 @@ const DIMENSIONS = {
 } as const;
 
 export function createMcpTools(services: McpServices, now: () => Date = () => new Date()): McpTool[] {
-  const findTournament = async (query: string, modality?: Modality) =>
-    findOne(
-      "el torneo",
-      query,
-      await services.tournamentService.listTournaments(modality ? { modality } : {}),
-      (item) => item.name,
-      (item) => `${item.modality}, ${item.year}`,
-    );
-
-  const loadTeams = async (modality?: Modality) => {
-    const [teams, divisions] = await Promise.all([
-      services.teamService.listTeams(modality ? { modality } : {}),
-      services.divisionService.listDivisions(modality ? { modality } : {}),
-    ]);
-    const divisionById = new Map(divisions.map((division) => [idOf(division), division]));
-    return { teams, divisionOf: (team: Team) => divisionById.get(idOf(team.division)) };
-  };
-
-  const findTeam = async (query: string, modality?: Modality) => {
-    const { teams, divisionOf } = await loadTeams(modality);
-    const team = findOne("el equipo", query, teams, (item) => item.name, (item) => {
-      const division = divisionOf(item);
-      return `${division?.modality}, ${division?.name}`;
-    });
-    const division = divisionOf(team);
-    if (!division) throw new Error("El equipo no tiene división");
-    return { team, division };
-  };
-
+  const { findTournament, loadTeams, findTeam } = createLookups(services);
   const toDivision = (division: Division) => ({ id: idOf(division), nombre: division.name, categoria: division.category });
 
   return [
@@ -216,6 +131,25 @@ export function createMcpTools(services: McpServices, now: () => Date = () => ne
           })),
           eliminatorias: games.filter((game) => game.phase !== "regular").sort(byDate).map((game) => toPartido(game, now())),
           posicionesFinales: finalPositions(),
+        };
+      },
+    }),
+
+    defineTool({
+      name: "listar_equipos",
+      title: "Listar equipos",
+      description: "Divisiones de LUFA con los equipos de cada una, jueguen o no un torneo. Sirve para armar torneos y partidos.",
+      inputSchema: z.strictObject({ modalidad: modalidadInput, division: id("división").optional() }),
+      outputSchema: output.listarEquipos,
+      async execute(input) {
+        const { teams, divisions } = await loadTeams(input.modalidad);
+        const selected = input.division ? [findDivision(input.division, divisions)] : divisions;
+        return {
+          divisiones: selected.map((division) => ({
+            ...toDivision(division),
+            modalidad: division.modality,
+            equipos: teams.filter((team) => idOf(team.division) === idOf(division)).map((team) => toRef(team, "Equipo")),
+          })),
         };
       },
     }),

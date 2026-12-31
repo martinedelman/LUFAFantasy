@@ -167,6 +167,7 @@ beforeEach(() => {
 const CALLS: Array<[string, object]> = [
   ["listar_torneos", {}],
   ["ver_torneo", { torneo: "torneo-1" }],
+  ["listar_equipos", {}],
   ["listar_partidos", {}],
   ["ver_partido", { partido_id: "jugado" }],
   ["tabla_posiciones", { torneo: "torneo-1" }],
@@ -177,8 +178,8 @@ const CALLS: Array<[string, object]> = [
 ];
 
 describe("privacidad del MCP", () => {
-  it("cubre las ocho herramientas, todas de sólo lectura", () => {
-    expect(tools).toHaveLength(8);
+  it("cubre las nueve consultas, todas de sólo lectura", () => {
+    expect(tools).toHaveLength(9);
     expect(new Set(CALLS.map(([name]) => name))).toEqual(new Set(tools.map((tool) => tool.name)));
     for (const tool of tools) expect(tool.annotations.readOnlyHint).toBe(true);
   });
