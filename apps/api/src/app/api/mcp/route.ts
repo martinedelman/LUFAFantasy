@@ -3,12 +3,17 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { oauthErrorResponse } from "@/lib/mcpOAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { createMcpEndpoint } from "@/mcp/endpoint";
+import { invalidateCacheByPrefix } from "@/lib/serverCache";
+import { createMcpEditTools } from "@/mcp/editTools";
 import { createMcpTools } from "@/mcp/tools";
 
 const endpoint = createMcpEndpoint({
   oauth: serviceContainer.mcpOAuthService,
   accessLog: serviceContainer.mcpAccessLog,
-  tools: createMcpTools(serviceContainer),
+  tools: [
+    ...createMcpTools(serviceContainer),
+    ...createMcpEditTools(serviceContainer, () => invalidateCacheByPrefix(["dashboard", "standings", "rankings"])),
+  ],
 });
 
 async function handle(request: NextRequest) {

@@ -22,6 +22,17 @@ export interface TournamentRules {
   };
 }
 
+/** Las mismas con las que arranca el formulario del sitio. La ficha del torneo necesita que existan. */
+export const DEFAULT_TOURNAMENT_RULES: TournamentRules = {
+  gameDuration: 40,
+  quarters: 4,
+  timeoutsPerTeam: 3,
+  playersPerTeam: 7,
+  minimumPlayers: 5,
+  overtimeRules: "Tiempo extra de 10 minutos, muerte súbita",
+  scoringRules: { touchdown: 6, extraPoint1Yard: 1, extraPoint5Yard: 2, extraPoint10Yard: 3, safety: 2, fieldGoal: 3 },
+};
+
 export interface TournamentPrize {
   description: string;
   condition: string;

@@ -74,6 +74,7 @@ describe.skipIf(process.env.LUFA_REAL_ID_POSTGRES_TEST !== "1")("herramientas de
       run("listar_torneos", {}),
       run("ver_torneo", { torneo }),
       run("listar_partidos", { torneo }),
+      run("listar_equipos", { division: ids.division }),
       run("ver_partido", { partido_id: `${prefix}-partido` }),
       run("tabla_posiciones", { torneo }),
       run("ver_equipo", { equipo: ids.home }),
@@ -81,7 +82,7 @@ describe.skipIf(process.env.LUFA_REAL_ID_POSTGRES_TEST !== "1")("herramientas de
       run("consultar_estadisticas", { torneo, metrica: "jugadas", agrupar_por: "jugador" }),
     ]);
     expect(results).toHaveLength(tools.length);
-    expect(results[6].jugadores).toHaveLength(1);
+    expect(results[7].jugadores).toHaveLength(1);
     expect(JSON.stringify(results)).not.toMatch(/PRIVADO|2011-03-04|1234\.5|5432\.1|injur|lesi[oó]n/i);
   });
 

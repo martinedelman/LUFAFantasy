@@ -149,6 +149,18 @@ export class StandingService {
     return this.sortForTable([...standings, ...missing], tournamentId, divisionId);
   }
 
+  /** Saca de la tabla a los equipos que dejaron el torneo sin haber jugado. */
+  async removeEmptyStandings(tournamentId: string, teamIds: string[]): Promise<void> {
+    const standings = await Promise.all(
+      teamIds.map((teamId) => this.standingRepo.findByTeamAndTournament(teamId, tournamentId)),
+    );
+    await Promise.all(
+      standings
+        .filter((standing) => standing?.id && !standing.wins && !standing.losses && !standing.ties)
+        .map((standing) => this.standingRepo.delete(standing!.id!)),
+    );
+  }
+
   private async sortForTable(standings: Standing[], tournamentId: string, divisionId: string): Promise<Standing[]> {
     const standingsGames = (await this.gameRepo.findByTournament(tournamentId)).filter(
       (game) => this.getReferenceId(game.division) === divisionId && this.isCountableStandingGame(game),

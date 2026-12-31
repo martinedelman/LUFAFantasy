@@ -90,6 +90,13 @@ export const output = {
     eliminatorias: z.array(partido),
     posicionesFinales: z.array(posicionFinal),
   }),
+  listarEquipos: z.strictObject({
+    divisiones: z.array(z.strictObject({ ...division.shape, modalidad, equipos: z.array(ref) })),
+  }),
+  /** Los cambios van en palabras: así no hace falta exponer valores que las consultas no muestran. */
+  torneoEditado: z.strictObject({ torneo, cambios: z.array(z.string()), avisos: z.array(z.string()) }),
+  partidosCreados: z.strictObject({ partidos: z.array(partido), avisos: z.array(z.string()) }),
+  partidoEditado: z.strictObject({ partido, cambios: z.array(z.string()), avisos: z.array(z.string()) }),
   listarPartidos: z.strictObject({ total: z.number(), pagina: z.number(), hayMas: z.boolean(), partidos: z.array(partido) }),
   verPartido: z.strictObject({
     partido,
@@ -103,6 +110,7 @@ export const output = {
     modalidad,
     tablas: z.array(z.strictObject({ nombre: z.string(), completa: z.boolean(), filas: z.array(fila) })),
     invitados: z.array(filaInvitado),
+    avisos: z.array(z.string()),
   }),
   verEquipo: z.strictObject({
     equipo: z.strictObject({ id: z.string(), nombre: z.string(), nombreCorto: z.string().nullable(), modalidad, division }),

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 // Comparte la tarjeta con las passkeys: son los dos ajustes de acceso de la cuenta.
 import "./PasskeySettings.css";
 
-type Connection = { id: string; clientName: string; createdAt: string; lastUsedAt: string };
+type Connection = { id: string; clientName: string; canEdit: boolean; createdAt: string; lastUsedAt: string };
 type Payload = { success?: boolean; message?: string; data?: Connection[] } | null;
 
 const dateFormat = new Intl.DateTimeFormat("es-UY", { day: "numeric", month: "short", year: "numeric" });
@@ -49,7 +49,7 @@ export function ConnectedApps() {
       <div className="passkeys-header">
         <div>
           <h2 id="connected-apps-title">Aplicaciones conectadas</h2>
-          <p>Asistentes que pueden consultar datos de LUFA en tu nombre.</p>
+          <p>Asistentes que pueden usar datos de LUFA en tu nombre.</p>
         </div>
       </div>
       {feedback ? (
@@ -63,7 +63,7 @@ export function ConnectedApps() {
             <li key={connection.id}>
               <div>
                 <strong>{connection.clientName}</strong>
-                <span>Conectada el {formatDate(connection.createdAt)} · Último uso: {formatDate(connection.lastUsedAt)}</span>
+                <span>{connection.canEdit ? "Consulta y edita" : "Sólo consulta"} · Conectada el {formatDate(connection.createdAt)} · Último uso: {formatDate(connection.lastUsedAt)}</span>
               </div>
               <button type="button" onClick={() => disconnect(connection)} disabled={pending !== null}>
                 {pending === connection.id ? "Desconectando…" : "Desconectar"}

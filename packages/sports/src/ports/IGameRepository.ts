@@ -1,7 +1,21 @@
 import { IRepository } from "./IRepository";
-import { Game, GameEvent, GameStatus } from "@lufa/sports/entities/Game";
+import { Game, GameEvent, GamePhase, GameStatus } from "@lufa/sports/entities/Game";
+import type { Venue } from "@lufa/sports/entities/valueObjects/Venue";
 import { GameScore } from "@lufa/sports/entities/valueObjects/Score";
 import type { Modality } from "@lufa/sports/entities/Modality";
+
+/** Datos de programación: nunca marcador, estadísticas, presentes ni jugadas. */
+export interface UnplayedGameData {
+  homeTeam?: string | null;
+  awayTeam?: string | null;
+  venue?: Venue;
+  scheduledDate?: Date;
+  phase?: GamePhase;
+  status?: "scheduled" | "postponed" | "cancelled";
+  playoffSlot?: string | null;
+  week?: number | null;
+  round?: string | null;
+}
 
 /**
  * Interface para el repositorio de Games
@@ -66,6 +80,12 @@ export interface IGameRepository extends IRepository<Game> {
    * Actualiza el estado de un partido
    */
   updateStatus(id: string, status: GameStatus): Promise<Game>;
+
+  /**
+   * Cambia la programación sólo si el partido no empezó, revisándolo en la misma
+   * operación. Devuelve null si ya empezó, terminó o tiene jugadas.
+   */
+  updateUnplayed(id: string, data: UnplayedGameData): Promise<Game | null>;
 
   /**
    * Busca partidos programados para una fecha

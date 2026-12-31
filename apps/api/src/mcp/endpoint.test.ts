@@ -4,7 +4,9 @@ import { z } from "zod";
 import type { McpAccess } from "@lufa/identity-institutional";
 import type { IMcpAccessLog } from "@lufa/identity-institutional/ports";
 import { createMcpEndpoint, MCP_CALLS_PER_MINUTE } from "./endpoint";
-import { createMcpTools, McpToolError, type McpServices, type McpTool } from "./tools";
+import { createMcpEditTools, type McpEditServices } from "./editTools";
+import { McpToolError, type McpTool } from "./toolkit";
+import { createMcpTools, type McpServices } from "./tools";
 
 const URL_MCP = "https://api.lufa.test/api/mcp";
 const TOKEN = "lufa_access_bueno";
@@ -17,6 +19,7 @@ const tool = {
   description: "Prueba",
   inputSchema: z.strictObject({ nombre: z.string() }),
   outputSchema: z.strictObject({ saludo: z.string() }),
+  scope: "lufa:read",
   annotations: { readOnlyHint: true, openWorldHint: false },
   run,
 } as unknown as McpTool;
@@ -55,7 +58,7 @@ beforeEach(() => {
   run.mockResolvedValue({ saludo: "hola Ana" });
   recentCalls = 1;
   access = {
-    connectionId: "c1", userId: "u1", role: "redes", clientId: "https://claude.ai/x", clientName: "Claude",
+    connectionId: "c1", userId: "u1", userName: "Ana", userEmail: "ana@lufa.test", role: "redes", clientId: "https://claude.ai/x", clientName: "Claude",
     scope: "lufa:read", expiresAt: new Date(Date.now() + 60_000),
   };
 });
@@ -116,10 +119,10 @@ describe.each(["auto", "legacy"] as const)("con un cliente MCP real (%s)", (mode
 });
 
 describe("consultas", () => {
-  it("publica las ocho herramientas de LUFA con sus esquemas", async () => {
+  it("publica las nueve consultas de LUFA con sus esquemas", async () => {
     const client = await connect(endpointWith(createMcpTools({} as McpServices)));
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(8);
+    expect(tools).toHaveLength(9);
     for (const item of tools) expect(item.outputSchema).toMatchObject({ type: "object", additionalProperties: false });
   });
 
@@ -164,5 +167,44 @@ describe("consultas", () => {
     expect(run).not.toHaveBeenCalled();
     log.finish.mockRejectedValueOnce(new Error("base caída"));
     expect((await client.callTool({ name: "eco", arguments: { nombre: "Ana" } })).structuredContent).toEqual({ saludo: "hola Ana" });
+  });
+});
+
+describe("edición", () => {
+  const all = endpointWith([
+    ...createMcpTools({} as McpServices),
+    ...createMcpEditTools({} as McpEditServices, () => {}),
+  ]);
+  const EDIT_TOOLS = ["crear_partidos", "crear_torneo", "editar_partido", "editar_torneo"];
+
+  it("una conexión de sólo lectura no ve ni puede llamar a las herramientas de edición", async () => {
+    const client = await connect(all);
+    const { tools } = await client.listTools();
+    expect(tools.every((item) => item.annotations?.readOnlyHint)).toBe(true);
+    expect(client.getInstructions()).toContain("sólo lectura");
+    for (const name of EDIT_TOOLS) {
+      const result = await client.callTool({ name, arguments: {} }).catch((error: Error) => ({ isError: true, content: error.message }));
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result.content)).toMatch(/not found|unknown/i);
+    }
+    expect(log.begin).not.toHaveBeenCalled();
+  });
+
+  it("con el permiso aparecen, marcadas como escritura y con su permiso declarado", async () => {
+    access = { ...access!, role: "admin", scope: "lufa:read lufa:write" };
+    const client = await connect(all);
+    const { tools } = await client.listTools();
+    const editing = tools.filter((item) => !item.annotations?.readOnlyHint);
+    expect(editing.map((item) => item.name).sort()).toEqual(EDIT_TOOLS);
+    for (const item of editing) {
+      expect(item._meta).toEqual({ securitySchemes: [{ type: "oauth2", scopes: ["lufa:read", "lufa:write"] }] });
+      expect(item.annotations?.destructiveHint).toBe(item.name.startsWith("editar"));
+    }
+    expect(client.getInstructions()).toContain("esperá que confirme");
+  });
+
+  it("el permiso de edición solo, sin el de lectura, no alcanza", async () => {
+    access = { ...access!, role: "admin", scope: "lufa:write" };
+    expect((await post({ Authorization: `Bearer ${TOKEN}` })).status).toBe(403);
   });
 });

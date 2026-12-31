@@ -13,6 +13,7 @@ type View =
       clientName: string;
       redirectHost: string;
       isLocalApp: boolean;
+      canEdit: boolean;
       account: { name: string; email: string };
     };
 type Payload<T> = { success?: boolean; message?: string; data?: T } | null;
@@ -28,10 +29,12 @@ async function call<T>(init?: RequestInit): Promise<T> {
   return payload.data;
 }
 
-/** Pantalla donde la persona decide si una aplicación (Claude, ChatGPT, VS Code) puede consultar LUFA. */
+/** Pantalla donde la persona decide si una aplicación (Claude, ChatGPT, VS Code) puede usar LUFA en su nombre. */
 export function AuthorizeApp() {
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState("");
+  // Apagado a propósito: editar es una decisión aparte de conectar.
+  const [allowEdit, setAllowEdit] = useState(false);
   const [pending, setPending] = useState<"approve" | "deny" | null>(null);
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export function AuthorizeApp() {
       const { redirectTo } = await call<{ redirectTo: string }>({
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ approve }),
+        body: JSON.stringify({ approve, allowEdit: approve && allowEdit }),
       });
       window.location.assign(redirectTo);
     } catch (caught) {
@@ -105,16 +108,37 @@ export function AuthorizeApp() {
     <AuthFrame
       eyebrow="Conectar aplicación"
       title={`¿Conectar ${view.clientName}?`}
-      description={`${view.clientName} va a poder consultar datos de LUFA en tu nombre.`}
+      description={`${view.clientName} va a poder ${allowEdit ? "consultar y editar" : "consultar"} datos de LUFA en tu nombre.`}
     >
       <div className={authStyles.form}>
         {feedback}
         <div className={styles.permissions}>
           <h2>Puede ver</h2>
           <p>Torneos, partidos, posiciones, estadísticas, equipos y planteles, con nombre, número y posición de cada jugador.</p>
+          {allowEdit ? (
+            <>
+              <h2>Puede cambiar</h2>
+              <p>Crear y editar torneos y partidos que no empezaron. Cada cambio queda registrado a tu nombre.</p>
+            </>
+          ) : null}
           <h2>No puede</h2>
-          <p>Cambiar nada ni ver datos de contacto, fechas de nacimiento o información de salud.</p>
+          <p>
+            {allowEdit
+              ? "Tocar equipos, jugadores, Live Match, resultados o estadísticas, ni ver datos de contacto, fechas de nacimiento o información de salud."
+              : "Cambiar nada ni ver datos de contacto, fechas de nacimiento o información de salud."}
+          </p>
         </div>
+        {view.canEdit ? (
+          <label className={styles.edit}>
+            <input
+              type="checkbox"
+              checked={allowEdit}
+              disabled={pending !== null}
+              onChange={(event) => setAllowEdit(event.target.checked)}
+            />
+            <span>Permitir también crear y editar torneos y partidos</span>
+          </label>
+        ) : null}
         <p className={styles.destination}>
           {view.isLocalApp ? (
             <>Vas a volver a una aplicación de esta computadora (<strong>{view.redirectHost}</strong>). Continuá sólo si acabás de iniciar la conexión desde {view.clientName}.</>

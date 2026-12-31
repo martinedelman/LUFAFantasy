@@ -58,6 +58,20 @@ export function localDateTime(date: Date) {
 export const isPlayed = (game: Game) => game.status === "completed" || game.status === "in_progress";
 export const isOverdue = (game: Game, now: Date) => game.status === "scheduled" && game.scheduledDate < now;
 
+/** Ya cuentan en la tabla y en las estadísticas, igual que en el sitio, pero su resultado puede cambiar. */
+export function avisosEnJuego(games: Game[], now: Date): string[] {
+  const live = games.filter((game) => game.status === "in_progress");
+  if (!live.length) return [];
+  const dayAgo = now.getTime() - 24 * 60 * 60 * 1000;
+  return live.map((game) => {
+    const teams = `${nameOf(game.homeTeam, "Equipo")} - ${nameOf(game.awayTeam, "Equipo")}`;
+    const { fecha } = localDateTime(game.scheduledDate);
+    return game.scheduledDate.getTime() < dayAgo
+      ? `${teams} (${fecha}) figura en juego desde esa fecha: probablemente nadie lo cerró. Su resultado no es confiable y ya está sumado.`
+      : `${teams} (${fecha}) está en juego: su resultado es provisorio y ya está sumado.`;
+  });
+}
+
 export function playsOf(game: Game) {
   const events = (game as Game & { events?: Array<Record<string, unknown>> }).events || [];
   return events.filter((event) => PLAY_TYPES.includes(event.type as GameEventType));

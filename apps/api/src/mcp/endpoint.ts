@@ -6,19 +6,26 @@ import {
   requireBearerAuth,
   type CallToolResult,
 } from "@modelcontextprotocol/server";
-import { MCP_SCOPE, type McpAccess, type McpOAuthService } from "@lufa/identity-institutional";
+import { MCP_SCOPE, MCP_WRITE_SCOPE, type McpAccess, type McpOAuthService } from "@lufa/identity-institutional";
 import type { IMcpAccessLog, McpCallStatus } from "@lufa/identity-institutional/ports";
-import { McpToolError, type McpTool } from "./tools";
+import { McpToolError, type McpTool } from "./toolkit";
 
 export const MCP_CALLS_PER_MINUTE = 60;
 export const MCP_LOG_RETENTION_DAYS = 90;
 const MINUTE_MS = 60_000;
 
 const INSTRUCTIONS = [
-  "Datos de LUFA, la Liga Uruguaya de Football Americano (flag y tackle). Sólo lectura.",
+  "Datos de LUFA, la Liga Uruguaya de Football Americano (flag y tackle).",
   "Los torneos, equipos y jugadores se pueden buscar por nombre; si hay varios resultados, repetí la consulta con el id.",
   "Las fechas y horas son de Uruguay. Contale a la persona los avisos: que falten datos no significa cero.",
   "No hay datos de contacto, edad ni salud de los jugadores.",
+].join(" ");
+const READ_ONLY_INSTRUCTIONS =
+  "Esta conexión es de sólo lectura. Para editar torneos y partidos, una cuenta de administración tiene que desconectarla, volver a conectarla y marcar el permiso de edición.";
+const EDIT_INSTRUCTIONS = [
+  "Podés crear y editar torneos y partidos que no empezaron.",
+  "Antes de escribir, mostrale a la persona exactamente qué vas a cambiar y esperá que confirme; después contale los cambios y los avisos.",
+  "No se pueden crear ni editar equipos ni jugadores, ni tocar Live Match, resultados o estadísticas: eso se hace desde el panel. Tampoco se borra nada: se cancela.",
 ].join(" ");
 
 interface Dependencies {
@@ -52,7 +59,7 @@ export function createMcpEndpoint({ oauth, accessLog, tools, now = () => new Dat
       return failure(`Llegaste al límite de ${MCP_CALLS_PER_MINUTE} consultas por minuto. Esperá un minuto antes de seguir.`);
     }
     try {
-      const result = await tool.run(input);
+      const result = await tool.run(input, access);
       await finish("ok");
       return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
     } catch (error) {
@@ -66,8 +73,13 @@ export function createMcpEndpoint({ oauth, accessLog, tools, now = () => new Dat
     ({ authInfo }) => {
       const access = authInfo?.extra?.access as McpAccess | undefined;
       if (!access) throw new Error("Pedido sin autenticar");
-      const server = new McpServer({ name: "lufa", title: "LUFA", version: "1.0.0" }, { instructions: INSTRUCTIONS });
-      for (const tool of tools) {
+      const scopes = access.scope.split(" ");
+      const server = new McpServer(
+        { name: "lufa", title: "LUFA", version: "1.1.0" },
+        { instructions: `${INSTRUCTIONS} ${scopes.includes(MCP_WRITE_SCOPE) ? EDIT_INSTRUCTIONS : READ_ONLY_INSTRUCTIONS}` },
+      );
+      // Sin el permiso, las herramientas de edición no existen para esa conexión.
+      for (const tool of tools.filter((item) => scopes.includes(item.scope))) {
         server.registerTool(
           tool.name,
           {
@@ -77,7 +89,7 @@ export function createMcpEndpoint({ oauth, accessLog, tools, now = () => new Dat
             outputSchema: tool.outputSchema,
             annotations: tool.annotations,
             // ChatGPT necesita que cada herramienta declare que requiere iniciar sesión.
-            _meta: { securitySchemes: [{ type: "oauth2", scopes: [MCP_SCOPE] }] },
+            _meta: { securitySchemes: [{ type: "oauth2", scopes: [...new Set([MCP_SCOPE, tool.scope])] }] },
           },
           async (input) => {
             try {

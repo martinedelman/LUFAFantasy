@@ -116,6 +116,8 @@ const commerceService = new CommerceService(
 /** Único composition root del transporte HTTP. */
 export const serviceContainer = {
   adminService: new AdminService(playerImportService, auxiliaryRepository, getDatabaseProvider),
+  /** Registro de cambios hechos fuera del panel. */
+  auditLog: auxiliaryRepository as Pick<typeof auxiliaryRepository, "createAuditLog">,
   analyticsService: new AnalyticsService(reportingRepository),
   analyticsReportService: new AnalyticsReportService(getAnalyticsReportRepository()),
   adminAnalyticsService: new AdminAnalyticsService(tournamentRepository, divisionRepository, reportingRepository),
