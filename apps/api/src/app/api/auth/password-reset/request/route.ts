@@ -30,6 +30,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Tope por cuenta: cada código nuevo trae intentos nuevos.
+    const perAccount = await checkRateLimit(request, { key: "auth:password-reset:account", limit: 5, windowMs: 60 * 60 * 1000 }, email);
+    if (!perAccount.allowed) return rateLimitResponse(perAccount.resetAt);
+
     await authService.requestPasswordReset(email);
 
     return NextResponse.json({

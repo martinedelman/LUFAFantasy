@@ -8,7 +8,11 @@ export async function POST(request: NextRequest) {
   if (!rate.allowed) return rateLimitResponse(rate.resetAt);
   try {
     const body = await request.json();
-    await serviceContainer.fantasyIdentityService.requestPasswordReset(String(body.email || ""));
+    const email = String(body.email || "");
+    // Tope por cuenta: cada código nuevo trae intentos nuevos.
+    const perAccount = await checkRateLimit(request, { key: "fantasy:password-reset:account", limit: 5, windowMs: 60 * 60_000 }, email);
+    if (!perAccount.allowed) return rateLimitResponse(perAccount.resetAt);
+    await serviceContainer.fantasyIdentityService.requestPasswordReset(email);
     return NextResponse.json({ success: true, message: "Si el email existe, vas a recibir un código." });
   } catch (error) {
     return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/auth/password-reset/request" });

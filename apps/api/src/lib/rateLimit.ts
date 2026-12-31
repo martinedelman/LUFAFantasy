@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabaseProvider } from "@lufa/database/databaseProvider";
 import { hitRateLimit } from "@lufa/database/repositories/rateLimit";
@@ -67,8 +68,12 @@ async function hit(storeKey: string, config: RateLimitConfig): Promise<RateLimit
   return hitMemory(storeKey, config.windowMs);
 }
 
-export async function checkRateLimit(request: NextRequest, config: RateLimitConfig) {
-  const { count, resetAt } = await hit(`${config.key}:${getClientIp(request)}`, config);
+/** `subject` limita por cuenta en vez de por IP; se guarda hasheado para no dejar emails en la tabla. */
+export async function checkRateLimit(request: NextRequest, config: RateLimitConfig, subject?: string) {
+  const who = subject
+    ? createHash("sha256").update(subject.trim().toLowerCase()).digest("hex")
+    : getClientIp(request);
+  const { count, resetAt } = await hit(`${config.key}:${who}`, config);
 
   return {
     allowed: count <= config.limit,
@@ -83,7 +88,7 @@ export function rateLimitResponse(resetAt: number) {
   return NextResponse.json(
     {
       success: false,
-      message: "Demasiados intentos. Probá de nuevo en un minuto.",
+      message: "Demasiados intentos. Probá de nuevo más tarde.",
     },
     {
       status: 429,

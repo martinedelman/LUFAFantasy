@@ -126,6 +126,12 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/** Muestra los mensajes de negocio; los errores de base de datos quedan sólo en el log. */
+function userMessage(error: unknown, fallback: string) {
+  if (!(error instanceof Error) || /^(Prisma|Mongo|CastError|ValidationError)/.test(error.name)) return fallback;
+  return error.message;
+}
+
 // POST /api/games - Crear nuevo partido
 export async function POST(request: NextRequest) {
   try {
@@ -168,7 +174,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Error al crear partido";
+    const message = userMessage(error, "Error al crear partido");
     return apiErrorResponse({ request, error, message, status: 400, route: "/api/games" });
   }
 }
@@ -209,7 +215,7 @@ export async function PUT(request: NextRequest) {
       message: "Partido actualizado exitosamente",
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Error al actualizar partido";
+    const message = userMessage(error, "Error al actualizar partido");
     const status = message.includes("no encontrado") ? 404 : 400;
 
     return apiErrorResponse({ request, error, message, status, route: "/api/games" });

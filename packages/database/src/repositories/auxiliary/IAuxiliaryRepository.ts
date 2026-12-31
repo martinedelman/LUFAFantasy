@@ -35,7 +35,7 @@ export interface IAuxiliaryRepository {
   createOtp(data: Omit<OtpRecord, "id" | "createdAt" | "consumedAt">): Promise<void>;
   findOpenOtpByToken(purpose: OtpPurpose, tokenHash: string): Promise<OtpRecord | null>;
   findLatestOpenOtpByEmail(email: string, purpose: OtpPurpose): Promise<OtpRecord | null>;
-  incrementOtpAttempts(id: string): Promise<void>;
+  claimOtpAttempt(id: string): Promise<boolean>;
   consumeOtp(id: string, consumedAt: Date): Promise<void>;
   deleteExpiredOtps(now: Date): Promise<void>;
 
