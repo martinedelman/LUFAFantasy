@@ -3,11 +3,14 @@ import { getAppEnvironment } from "@lufa/database/appEnvironment";
 import { getDatabaseProvider } from "@lufa/database/databaseProvider";
 import { getAuxiliaryRepository } from "@lufa/database/repositories/auxiliary";
 import { getAnalyticsReportRepository, getReportingRepository } from "@lufa/database/repositories/reporting";
-import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository } from "@lufa/database/repositories/fantasy";
-import { FantasyCompetitionService, FantasyIdentityService } from "@lufa/fantasy-core";
-import { AuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
+import { PrismaFantasyCompetitionRepository, PrismaFantasyIdentityRepository, PrismaFantasyPlayerRepository } from "@lufa/database/repositories/fantasy";
+import { FantasyCompetitionService, FantasyIdentityService, FantasyPlayerService } from "@lufa/fantasy-core";
+import { AuthService, McpOAuthService, OtpService, PasskeyService } from "@lufa/identity-institutional";
+import { PrismaMcpAccessLog } from "@lufa/database/repositories/mcpAccessLog";
+import { PrismaMcpOAuthRepository } from "@lufa/database/repositories/mcpOAuth";
 import { PrismaPasskeyRepository } from "@lufa/database/repositories/passkeys";
 import { PrismaTournamentFormatRepository } from "@lufa/database/repositories/tournamentFormat";
+import { resolveMcpOAuthConfig } from "@/lib/mcpOAuthConfig";
 import { resolvePasskeyConfig } from "@/lib/passkeyConfig";
 import { CommerceService } from "@lufa/commerce";
 import { PrismaCommerceRepository } from "@lufa/database/repositories/commerce";
@@ -71,11 +74,16 @@ const fantasyIdentityService = new FantasyIdentityService(new PrismaFantasyIdent
   },
 });
 const fantasyCompetitionService = new FantasyCompetitionService(new PrismaFantasyCompetitionRepository());
+const fantasyPlayerService = new FantasyPlayerService(new PrismaFantasyPlayerRepository());
 const otpService = new OtpService(userRepository, auxiliaryRepository);
 const authService = new AuthService(userRepository, emailService, otpService);
 // Las passkeys sólo se guardan en PostgreSQL; con MongoDB quedan deshabilitadas.
 const passkeyService = new PasskeyService(userRepository, new PrismaPasskeyRepository(), () =>
   resolvePasskeyConfig(process.env, getDatabaseProvider() === "postgres"),
+);
+// Igual que las passkeys: las conexiones del MCP sólo existen en PostgreSQL.
+const mcpOAuthService = new McpOAuthService(userRepository, new PrismaMcpOAuthRepository(), () =>
+  resolveMcpOAuthConfig(process.env, getDatabaseProvider() === "postgres"),
 );
 const notificationService = new PreApprovedPlayerNotificationService(emailService);
 const dashboardService = new DashboardService(reportingRepository);
@@ -108,6 +116,8 @@ const commerceService = new CommerceService(
 /** Único composition root del transporte HTTP. */
 export const serviceContainer = {
   adminService: new AdminService(playerImportService, auxiliaryRepository, getDatabaseProvider),
+  /** Registro de cambios hechos fuera del panel. */
+  auditLog: auxiliaryRepository as Pick<typeof auxiliaryRepository, "createAuditLog">,
   analyticsService: new AnalyticsService(reportingRepository),
   analyticsReportService: new AnalyticsReportService(getAnalyticsReportRepository()),
   adminAnalyticsService: new AdminAnalyticsService(tournamentRepository, divisionRepository, reportingRepository),
@@ -120,8 +130,11 @@ export const serviceContainer = {
   emailService,
   fantasyIdentityService,
   fantasyCompetitionService,
+  fantasyPlayerService,
   gameService,
   judgeService: new JudgeService(auxiliaryRepository),
+  mcpAccessLog: new PrismaMcpAccessLog(),
+  mcpOAuthService,
   notificationService,
   passkeyService,
   playerImportService,

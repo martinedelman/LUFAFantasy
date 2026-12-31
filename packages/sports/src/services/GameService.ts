@@ -1,7 +1,7 @@
 import { Game, GameEvent, GameEventType, GameOfficial, GamePhase, GameStatus } from "@lufa/sports/entities/Game";
 import { GameScore, QuarterScore } from "@lufa/sports/entities/valueObjects/Score";
 import { Venue } from "@lufa/sports/entities/valueObjects/Venue";
-import type { IGameRepository, ITeamRepository } from "@lufa/sports/ports";
+import type { IGameRepository, ITeamRepository, UnplayedGameData } from "@lufa/sports/ports";
 import { StandingService } from "./StandingService";
 import { DEFAULT_MODALITY, isModality, type Modality } from "@lufa/sports/entities/Modality";
 import { GAME_EVENT_LABELS, eventRule, qbStatValue, resolveEventPoints } from "@lufa/contracts/game-events";
@@ -12,6 +12,14 @@ interface ScoreUpdate {
 }
 
 type WalkOverWinner = "home" | "away";
+
+/** El partido empezó o terminó: su programación ya no se puede cambiar sin tocar el resultado. */
+export class GameAlreadyPlayedError extends Error {
+  constructor() {
+    super("El partido ya empezó o terminó");
+    this.name = "GameAlreadyPlayedError";
+  }
+}
 
 /**
  * Hooks of the "groups_playoffs" format (TournamentBracketService), so games
@@ -707,6 +715,38 @@ export class GameService {
     await this.notifyFormatChange(savedGame);
 
     return savedGame;
+  }
+
+  /**
+   * Cambia la programación de un partido que no empezó. A diferencia de
+   * updateGame nunca escribe marcador, estadísticas ni presentes, así que no
+   * puede pisar un Live Match que arranque al mismo tiempo.
+   */
+  async editUnplayedGame(id: string, data: UnplayedGameData): Promise<Game> {
+    const game = await this.gameRepo.findById(id);
+    if (!game) throw new Error("Partido no encontrado");
+    if (game.status === "in_progress" || game.status === "completed") throw new GameAlreadyPlayedError();
+
+    const phase = data.phase || game.phase || "regular";
+    const playoffSlot = this.normalizePlayoffSlot(phase, data.playoffSlot !== undefined ? data.playoffSlot : game.playoffSlot);
+    if ((data.status || game.status) !== "cancelled") {
+      await this.assertPlayoffSlotAvailable({
+        tournament: this.getReferenceId(game.tournament),
+        division: this.getReferenceId(game.division),
+        playoffSlot,
+        excludeGameId: id,
+      });
+    }
+    const homeTeam = data.homeTeam !== undefined ? data.homeTeam : this.getReferenceId(game.homeTeam);
+    const awayTeam = data.awayTeam !== undefined ? data.awayTeam : this.getReferenceId(game.awayTeam);
+    if (homeTeam && homeTeam === awayTeam) throw new Error("Un equipo no puede jugar contra sí mismo");
+    const venue = data.venue?.validate();
+    if (venue && !venue.isValid) throw new Error(venue.errors.join(", "));
+
+    const saved = await this.gameRepo.updateUnplayed(id, { ...data, playoffSlot: playoffSlot ?? null });
+    if (!saved) throw new GameAlreadyPlayedError();
+    await this.notifyFormatChange(saved);
+    return saved;
   }
 
   private normalizePlayoffSlot(phase: GamePhase, playoffSlot?: string | null): string | undefined {

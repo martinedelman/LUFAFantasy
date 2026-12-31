@@ -233,7 +233,13 @@ export class TournamentService {
       throw new Error(validation.errors.join(", "));
     }
 
-    return await this.tournamentRepo.update(id, updatedTournament);
+    const savedTournament = await this.tournamentRepo.update(id, updatedTournament);
+    const remaining = new Set(nextParticipatingTeams);
+    const removed = (tournament.participatingTeams || [])
+      .map((teamRef) => this.getReferenceId(teamRef))
+      .filter((teamId) => !remaining.has(teamId));
+    if (removed.length) await this.standingService.removeEmptyStandings(id, removed);
+    return savedTournament;
   }
 
   /**
