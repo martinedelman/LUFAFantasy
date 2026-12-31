@@ -79,12 +79,11 @@ function playGroupsInOrder(games: FormatGameSnapshot[]) {
   }
 }
 
-const localHour = (date: Date) =>
-  Number(
-    new Intl.DateTimeFormat("en-US", { timeZone: "America/Montevideo", hour: "2-digit", hourCycle: "h23" }).format(date),
-  );
-const localDay = (date: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Montevideo" }).format(date);
+// Crear un formateador es caro y la prueba exhaustiva los usa cientos de miles de veces.
+const hourFormat = new Intl.DateTimeFormat("en-US", { timeZone: "America/Montevideo", hour: "2-digit", hourCycle: "h23" });
+const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Montevideo" });
+const localHour = (date: Date) => Number(hourFormat.format(date));
+const localDay = (date: Date) => dayFormat.format(date);
 
 describe("seed spec (§9)", () => {
   it("has 18 group-stage games: 12 internal and 6 for Charruas", () => {
