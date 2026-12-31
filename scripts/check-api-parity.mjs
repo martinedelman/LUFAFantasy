@@ -178,9 +178,11 @@ async function inspect(directory) {
       .replace(/\[([^\]]+)\]/g, ":$1");
     const source = await readFile(absolute, "utf8");
     // Toda ruta se exporta envuelta en withErrorLog para que sus errores lleguen a los logs.
-    if (/export (async )?function (GET|POST|PUT|PATCH|DELETE|OPTIONS)\b/.test(source)) {
-      unlogged.push(route);
-    }
+    // Cuenta cualquier forma de exportar un método: función, const o `export { x as GET }`.
+    const exported = source.matchAll(
+      /export\s+(?:(?:async\s+)?function\s+|const\s+)(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)\b(?!\s*=\s*withErrorLog\()|export\s*\{[^}]*\b(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)\b[^}]*\}/g,
+    );
+    for (const match of exported) unlogged.push(`${match[1] ?? match[2]} ${route}`);
     for (const match of source.matchAll(/export const (GET|POST|PUT|PATCH|DELETE) = withErrorLog\(/g)) {
       actual.add(`${match[1]} ${route}`);
     }
