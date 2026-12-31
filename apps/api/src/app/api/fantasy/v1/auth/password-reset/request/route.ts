@@ -8,6 +8,9 @@ async function handlePOST(request: NextRequest) {
   const rate = await checkRateLimit(request, { key: "fantasy:password-reset", limit: 4, windowMs: 60_000 });
   if (!rate.allowed) return rateLimitResponse(rate.resetAt);
   try {
+    // Pocos pedidos por día desde una misma IP: limita los rebotes con cuentas de emails inventados.
+    const daily = await checkRateLimit(request, { key: "fantasy:password-reset:day", limit: 10, windowMs: 24 * 60 * 60 * 1000 });
+    if (!daily.allowed) return rateLimitResponse(daily.resetAt);
     const body = await request.json();
     const email = String(body.email || "");
     // Tope por cuenta: cada código nuevo trae intentos nuevos.

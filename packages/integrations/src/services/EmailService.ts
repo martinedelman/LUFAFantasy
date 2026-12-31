@@ -1,5 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { GmailApiTransport } from "./GmailApiTransport";
+import { memoryMailCounter, takeMailQuota, type MailCounter } from "./mailQuota";
 
 export interface EmailAttachment {
   filename: string;
@@ -137,6 +138,8 @@ export class EmailService {
   private transporter: Transporter | null = null;
   private gmailTransport: GmailApiTransport | null = null;
 
+  constructor(private readonly counter: MailCounter = memoryMailCounter()) {}
+
   private getTransporter() {
     if (this.transporter) {
       return this.transporter;
@@ -168,7 +171,15 @@ export class EmailService {
     return this.transporter;
   }
 
-  async send(message: EmailMessage) {
+  /** `critical` (códigos pedidos por la persona) usa cupo propio y falla si no hay; un aviso se descarta. */
+  async send({ critical = false, ...message }: EmailMessage & { critical?: boolean }) {
+    const recipients = [message.to, message.cc ?? []].flat();
+    if (!(await takeMailQuota(this.counter, recipients, critical))) {
+      if (critical) throw new Error("Se alcanzó el límite diario de correos. Probá de nuevo más tarde.");
+      console.warn("Correo descartado por el límite diario de avisos:", message.subject);
+      return { skipped: true as const };
+    }
+
     const mail = {
       from: getMailFrom(),
       ...message,
@@ -188,6 +199,7 @@ export class EmailService {
       return this.send({
         ...message,
         to: template.to,
+        critical: true,
       });
     }
 
@@ -196,6 +208,7 @@ export class EmailService {
       return this.send({
         ...message,
         to: template.to,
+        critical: true,
       });
     }
 

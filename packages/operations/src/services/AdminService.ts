@@ -432,7 +432,6 @@ export class AdminService {
     const configuredCrons = await this.readConfiguredCrons();
     const expectedCrons = [
       { path: "/api/cron/import-players", schedule: "0 6 * * *", label: "Importación diaria de jugadores" },
-      { path: "/api/cron/weekly-digest", schedule: "0 8 * * 1", label: "Digest semanal" },
     ];
 
     const cronRows = expectedCrons.map((expected) => {
@@ -499,7 +498,7 @@ export class AdminService {
           path: "/api/cron/weekly-digest",
           label: "Digest semanal",
           ok: true,
-          detail: "Endpoint existente; revisar que esté agendado en Vercel",
+          detail: "Sin agendar a propósito: el resumen está desactivado con Gmail",
         },
         {
           path: "/sitemap.xml",

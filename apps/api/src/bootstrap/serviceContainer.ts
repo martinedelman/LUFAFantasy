@@ -1,3 +1,4 @@
+import { countHit } from "@/lib/rateLimit";
 import RepositoryContainer from "@lufa/database/repositories";
 import { getAppEnvironment } from "@lufa/database/appEnvironment";
 import { getDatabaseProvider } from "@lufa/database/databaseProvider";
@@ -61,12 +62,13 @@ const gameService = new GameService(gameRepository, teamRepository, standingServ
 const playerService = new PlayerService(playerRepository, teamRepository);
 const teamService = new TeamService(teamRepository, divisionRepository);
 const divisionService = new DivisionService(divisionRepository, tournamentRepository);
-const emailService = new EmailService();
+const emailService = new EmailService(countHit);
 const fantasyIdentityService = new FantasyIdentityService(new PrismaFantasyIdentityRepository(), {
   async sendPasswordReset({ to, name, code, expiresInMinutes }) {
     const safeName = name.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" })[character]!);
     await emailService.send({
       to,
+      critical: true,
       subject: "Tu código para volver a Fantasy Flag Uruguay",
       text: `Hola ${name}. Tu código es ${code}. Vence en ${expiresInMinutes} minutos.`,
       html: `<div style="font-family:Arial,sans-serif;color:#101713;line-height:1.5"><p>Hola ${safeName},</p><h1 style="font-size:24px">Volvé a tu equipo</h1><p>Usá este código para crear una nueva contraseña:</p><p style="font-size:30px;letter-spacing:8px;font-weight:800">${code}</p><p>Vence en ${expiresInMinutes} minutos.</p></div>`,

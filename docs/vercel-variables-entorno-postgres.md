@@ -83,10 +83,11 @@ usar siempre `NEXT_PUBLIC_APP_URL`.
    `https://developers.google.com/oauthplayground` como URI de redirección y
    seleccionar **Use your own OAuth credentials** en Playground.
 3. Autorizar el permiso con `lufaflag@gmail.com` y canjear el código por tokens.
-   Guardar el refresh token. Si el cliente externo está en estado **Testing**,
-   [Google emite tokens que vencen en siete días](https://developers.google.com/identity/protocols/oauth2#expiration).
-   Para el envío continuo usar un cliente publicado y completar la verificación
-   de Google si corresponde.
+   Guardar el refresh token. Conviene crear el proyecto en
+   [modo Personal](https://support.google.com/cloud/answer/13464323) si está
+   disponible; si es externo, publicarlo: en **Testing**
+   [el token vence a los siete días](https://developers.google.com/identity/protocols/oauth2#expiration).
+   Cambiar la contraseña de la cuenta invalida el token.
 
 En `lufa-api`, configurar las siguientes variables en el entorno que se va a desplegar.
 
@@ -99,9 +100,13 @@ En `lufa-api`, configurar las siguientes variables en el entorno que se va a des
 | `GOOGLE_GMAIL_REFRESH_TOKEN` | Refresh token de la cuenta, guardado como secreto en Vercel |
 
 Después de guardar las variables, volver a desplegar la API y comprobar el
-remitente y la recepción con una cuenta de prueba. El resumen semanal envía un
-mensaje por usuario activo y comparte la
-[cuota de envío de Gmail](https://support.google.com/mail/answer/22839) con los demás flujos.
+remitente y la recepción con una cuenta de prueba.
+
+Para no arriesgar la cuenta, `EmailService` limita los envíos por día: 150
+destinatarios de códigos (5 por persona) y 100 de avisos. El resumen semanal
+está desactivado con Gmail. Para volver a activarlo hace falta un proveedor con
+dominio propio, verificación de email y baja de la suscripción, y reponer su
+cron en `apps/api/vercel.json`.
 
 ## Secuencia recomendada de despliegue
 

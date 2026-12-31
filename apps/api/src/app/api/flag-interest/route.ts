@@ -164,7 +164,14 @@ async function handlePOST(request: NextRequest) {
         ? String((await auxiliaryRepo.getSiteSettings(siteSettingsKey(modality)))?.contactEmail || "")
         : "";
 
-    await emailService.send({
+    // Tope diario del formulario, por IP y total: cada envío sale de la cuenta de correo de LUFA.
+    const day = 24 * 60 * 60 * 1000;
+    const perIp = await checkRateLimit(request, { key: "flag-interest:day", limit: 3, windowMs: day });
+    if (!perIp.allowed) return rateLimitResponse(perIp.resetAt);
+    const total = await checkRateLimit(request, { key: "flag-interest:all", limit: 30, windowMs: day }, "all");
+    if (!total.allowed) return rateLimitResponse(total.resetAt);
+
+    const sent = await emailService.send({
       to: tackleContact || "lufaflag@gmail.com",
       subject: `${subjectTag} Nuevo interesado: ${interestLabel}`,
       text: [
@@ -187,6 +194,7 @@ async function handlePOST(request: NextRequest) {
         </div>
       `,
     });
+    if ("skipped" in sent) return rateLimitResponse(Date.now() + day);
 
     await safeTrack(modality === "tackle" ? "Tackle interest submitted" : "Flag interest submitted", {
       interestType,
