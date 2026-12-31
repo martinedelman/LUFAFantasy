@@ -62,7 +62,7 @@ Agregar solo las que correspondan a funcionalidades habilitadas:
 | Funcionalidad | Variables | Sensibles |
 | --- | --- | --- |
 | OTP con pepper propio | `OTP_SECRET` | Sí. Si falta, se usa `JWT_SECRET`; en producción se recomienda definirlo por separado. |
-| Envío de email | `MAIL_FROM`, `MAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | `SMTP_USER` y `SMTP_PASS`. |
+| Envío de email por SMTP | `MAIL_FROM`, `MAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | `SMTP_USER` y `SMTP_PASS`. |
 | Carga de imágenes | `BLOB_READ_WRITE_TOKEN` | Sí. |
 | Endpoints cron | `CRON_SECRET` | Sí. Debe coincidir con el header `Authorization: Bearer …` de quien invoque el cron. |
 | Importación desde Google Sheets | `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_SHEETS_TAB_NAME`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` | `GOOGLE_PRIVATE_KEY`; las cuatro se requieren juntas. |
@@ -72,6 +72,60 @@ Agregar solo las que correspondan a funcionalidades habilitadas:
 `APP_URL` es un fallback de compatibilidad y `VERCEL_URL` es inyectada por
 Vercel. No agregar ninguna de las dos en configuraciones nuevas:
 usar siempre `NEXT_PUBLIC_APP_URL`.
+
+### Correo saliente con Gmail y contraseña de aplicación
+
+Es la opción más simple: no necesita proyecto en Google Cloud ni OAuth. Activar
+la verificación en dos pasos en `lufaflag@gmail.com`, crear una
+[contraseña de aplicación](https://myaccount.google.com/apppasswords) y
+configurar en `lufa-api`:
+
+| Variable | Valor |
+| --- | --- |
+| `MAIL_PROVIDER` | `gmail` |
+| `MAIL_FROM` | `LUFA Flag <lufaflag@gmail.com>` |
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_USER` | `lufaflag@gmail.com` |
+| `SMTP_PASS` | La contraseña de aplicación, sin espacios, guardada como secreto |
+
+La clave da acceso completo al correo de la cuenta: usar una cuenta dedicada.
+Cambiar la contraseña de la cuenta la revoca. Los límites diarios y el bloqueo
+del resumen semanal descritos abajo también aplican.
+
+### Correo saliente con Gmail y OAuth
+
+1. Habilitar Gmail API en un proyecto de Google Cloud. Configurar la pantalla
+   de consentimiento OAuth y solicitar el permiso
+   `https://www.googleapis.com/auth/gmail.send`.
+2. Crear un cliente OAuth de tipo Web. Para obtener el token con
+   [OAuth Playground](https://developers.google.com/oauthplayground/), registrar
+   `https://developers.google.com/oauthplayground` como URI de redirección y
+   seleccionar **Use your own OAuth credentials** en Playground.
+3. Autorizar el permiso con `lufaflag@gmail.com` y canjear el código por tokens.
+   Guardar el refresh token. Conviene crear el proyecto en
+   [modo Personal](https://support.google.com/cloud/answer/13464323) si está
+   disponible; si es externo, publicarlo: en **Testing**
+   [el token vence a los siete días](https://developers.google.com/identity/protocols/oauth2#expiration).
+   Cambiar la contraseña de la cuenta invalida el token.
+
+En `lufa-api`, configurar las siguientes variables en el entorno que se va a desplegar.
+
+| Variable | Valor |
+| --- | --- |
+| `MAIL_PROVIDER` | `gmail-api` |
+| `MAIL_FROM` | `LUFA Flag <lufaflag@gmail.com>` |
+| `GOOGLE_GMAIL_CLIENT_ID` | ID del cliente OAuth |
+| `GOOGLE_GMAIL_CLIENT_SECRET` | Secreto del cliente OAuth, guardado como secreto en Vercel |
+| `GOOGLE_GMAIL_REFRESH_TOKEN` | Refresh token de la cuenta, guardado como secreto en Vercel |
+
+Después de guardar las variables, volver a desplegar la API y comprobar el
+remitente y la recepción con una cuenta de prueba.
+
+Para no arriesgar la cuenta, `EmailService` limita los envíos por día: 150
+destinatarios de códigos (5 por persona) y 100 de avisos. El resumen semanal
+está desactivado con Gmail. Para volver a activarlo hace falta un proveedor con
+dominio propio, verificación de email y baja de la suscripción, y reponer su
+cron en `apps/api/vercel.json`.
 
 ## Secuencia recomendada de despliegue
 

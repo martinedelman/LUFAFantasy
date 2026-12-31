@@ -1,4 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import { GmailApiTransport } from "./GmailApiTransport";
+import { memoryMailCounter, takeMailQuota, type MailCounter } from "./mailQuota";
 
 export interface EmailAttachment {
   filename: string;
@@ -48,7 +50,7 @@ function getMailFrom() {
 
 function getSmtpConfig() {
   const provider = process.env.MAIL_PROVIDER?.toLowerCase();
-  const isSecureByDefault = provider === "zoho" || provider === "zeptomail";
+  const isSecureByDefault = provider === "gmail" || provider === "zoho" || provider === "zeptomail";
 
   return {
     host: process.env.SMTP_HOST,
@@ -57,6 +59,10 @@ function getSmtpConfig() {
     port: Number(process.env.SMTP_PORT || (isSecureByDefault ? 465 : 587)),
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : isSecureByDefault,
   };
+}
+
+export function usesGmailApi() {
+  return process.env.MAIL_PROVIDER?.toLowerCase() === "gmail-api";
 }
 
 function escapeHtml(value: string) {
@@ -130,6 +136,9 @@ function renderPasswordReset(data: PasswordResetTemplateData): EmailMessage {
 
 export class EmailService {
   private transporter: Transporter | null = null;
+  private gmailTransport: GmailApiTransport | null = null;
+
+  constructor(private readonly counter: MailCounter = memoryMailCounter()) {}
 
   private getTransporter() {
     if (this.transporter) {
@@ -162,11 +171,26 @@ export class EmailService {
     return this.transporter;
   }
 
-  async send(message: EmailMessage) {
-    return this.getTransporter().sendMail({
+  /** `critical` (códigos pedidos por la persona) usa cupo propio y falla si no hay; un aviso se descarta. */
+  async send({ critical = false, ...message }: EmailMessage & { critical?: boolean }) {
+    const recipients = [message.to, message.cc ?? []].flat();
+    if (!(await takeMailQuota(this.counter, recipients, critical))) {
+      if (critical) throw new Error("Se alcanzó el límite diario de correos. Probá de nuevo más tarde.");
+      console.warn("Correo descartado por el límite diario de avisos:", message.subject);
+      return { skipped: true as const };
+    }
+
+    const mail = {
       from: getMailFrom(),
       ...message,
-    });
+    };
+
+    if (usesGmailApi()) {
+      this.gmailTransport ??= new GmailApiTransport();
+      return this.gmailTransport.send(mail);
+    }
+
+    return this.getTransporter().sendMail(mail);
   }
 
   async sendTemplate(template: EmailTemplate) {
@@ -175,6 +199,7 @@ export class EmailService {
       return this.send({
         ...message,
         to: template.to,
+        critical: true,
       });
     }
 
@@ -183,6 +208,7 @@ export class EmailService {
       return this.send({
         ...message,
         to: template.to,
+        critical: true,
       });
     }
 

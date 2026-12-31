@@ -13,7 +13,6 @@ export const runtime = "nodejs";
 const SERVICE_NAME = "lufa-api";
 const EXPECTED_CRONS = [
   { path: "/api/cron/import-players", schedule: "0 6 * * *" },
-  { path: "/api/cron/weekly-digest", schedule: "0 8 * * 1" },
 ];
 
 function noStoreHeaders() {

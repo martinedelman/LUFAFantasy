@@ -69,6 +69,11 @@ async function hit(storeKey: string, config: RateLimitConfig): Promise<RateLimit
 }
 
 /** `subject` limita por cuenta en vez de por IP; se guarda hasheado para no dejar emails en la tabla. */
+/** Contador compartido para los topes de envío de correo. */
+export async function countHit(key: string, limit: number, windowMs: number) {
+  return (await hit(key, { key, limit, windowMs })).count;
+}
+
 export async function checkRateLimit(request: NextRequest, config: RateLimitConfig, subject?: string) {
   const who = subject
     ? createHash("sha256").update(subject.trim().toLowerCase()).digest("hex")

@@ -18,6 +18,9 @@ async function handlePOST(request: NextRequest) {
   }
 
   try {
+    // Pocos pedidos por día desde una misma IP: limita los rebotes con cuentas de emails inventados.
+    const daily = await checkRateLimit(request, { key: "auth:password-reset:day", limit: 10, windowMs: 24 * 60 * 60 * 1000 });
+    if (!daily.allowed) return rateLimitResponse(daily.resetAt);
     const body = (await request.json()) as { email?: string };
     const email = body.email?.trim().toLowerCase();
 
