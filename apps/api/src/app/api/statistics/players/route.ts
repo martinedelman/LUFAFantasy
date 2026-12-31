@@ -2,6 +2,7 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
+import { withErrorLog } from "@/lib/errorLog";
 
 const statisticsService = serviceContainer.statisticsService;
 const ALLOWED_SORT_FIELDS = new Set([
@@ -14,7 +15,7 @@ const ALLOWED_SORT_FIELDS = new Set([
   "gamesPlayed",
 ]);
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const sortBy = searchParams.get("sortBy") || "passing.touchdowns";
@@ -51,3 +52,5 @@ function positiveInteger(value: string | null, fallback: number) {
   const parsed = Number.parseInt(value || "", 10);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
+
+export const GET = withErrorLog(handleGET);

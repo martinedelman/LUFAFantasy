@@ -4,11 +4,12 @@ import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
 import type { AdminAnalyticsSubject } from "@lufa/contracts";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 const analyticsService = serviceContainer.adminAnalyticsService;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
     if (!token) return NextResponse.json({ success: false, message: "No autenticado" }, { status: 401 });
@@ -41,3 +42,5 @@ export async function GET(request: NextRequest) {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);

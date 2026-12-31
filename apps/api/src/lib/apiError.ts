@@ -12,53 +12,23 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-function getRequestContext(request: NextRequest) {
-  return {
-    method: request.method,
-    url: request.url,
-    pathname: request.nextUrl.pathname,
-    search: request.nextUrl.search,
-    userAgent: request.headers.get("user-agent"),
-    forwardedFor: request.headers.get("x-forwarded-for"),
-    realIp: request.headers.get("x-real-ip"),
-    referer: request.headers.get("referer"),
+/** El detalle interno de lo que falló. La línea `[HTTP_xxx]` la agrega `withErrorLog`. */
+export function logApiError({ request, error, message, status, route }: ApiErrorResponseOptions) {
+  if (status < 400) return;
+  const log = status >= 500 ? console.error : console.warn;
+  log(`[API_ERROR_${status}] ${request.method} ${route} - ${getErrorMessage(error)}`, {
+    message,
     requestId: request.headers.get("x-vercel-id") || request.headers.get("x-request-id"),
-  };
+    userAgent: request.headers.get("user-agent"),
+  });
+  // El objeto completo trae stack, código de Prisma y causa.
+  if (error instanceof Error) log(error);
 }
 
-export function logApiError(options: ApiErrorResponseOptions) {
-  const errorMessage = getErrorMessage(options.error);
-
-  if (options.status >= 500) {
-    console.error("[API_ERROR_500] summary", {
-      route: options.route,
-      message: options.message,
-      errorMessage,
-      status: options.status,
-      timestamp: new Date().toISOString(),
-    });
-
-    console.error("[API_ERROR_500] request", getRequestContext(options.request));
-
-    if (options.error instanceof Error) {
-      console.error("[API_ERROR_500] stack", {
-        name: options.error.name,
-        stack: options.error.stack,
-      });
-
-      if (options.error.cause) {
-        console.error("[API_ERROR_500] cause", options.error.cause);
-      }
-    } else {
-      console.error("[API_ERROR_500] raw", options.error);
-    }
-
-    return;
-  }
-
-  if (options.status >= 400) {
-    console.warn("[API_ERROR_400]", errorMessage);
-  }
+/** Muestra los mensajes de negocio; los errores de base de datos quedan sólo en el log. */
+export function userMessage(error: unknown, fallback: string) {
+  if (!(error instanceof Error) || /^(Prisma|Mongo|CastError|ValidationError)/.test(error.name)) return fallback;
+  return error.message;
 }
 
 export function apiErrorResponse(options: ApiErrorResponseOptions) {

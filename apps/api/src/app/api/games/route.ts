@@ -1,11 +1,12 @@
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
-import { apiErrorResponse } from "@/lib/apiError";
+import { apiErrorResponse, userMessage } from "@/lib/apiError";
 import { adminOnly } from "@/lib/routeAuth";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import type { GamePhase, GameStatus } from "@lufa/sports/entities/Game";
 import { toGameResponseDto } from "@/app/DTOs";
 import type { CreateGameRequestDto, UpdateGameRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const gameService = serviceContainer.gameService;
 const judgeService = serviceContainer.judgeService;
@@ -78,7 +79,7 @@ async function resolveOfficials(assignments: CreateGameRequestDto["officials"]) 
 }
 
 // GET /api/games - Obtener todos los partidos
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const tournament = searchParams.get("tournament") || undefined;
@@ -126,14 +127,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** Muestra los mensajes de negocio; los errores de base de datos quedan sólo en el log. */
-function userMessage(error: unknown, fallback: string) {
-  if (!(error instanceof Error) || /^(Prisma|Mongo|CastError|ValidationError)/.test(error.name)) return fallback;
-  return error.message;
-}
-
 // POST /api/games - Crear nuevo partido
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -180,7 +175,7 @@ export async function POST(request: NextRequest) {
 }
 
 // PUT /api/games - Actualizar partido existente
-export async function PUT(request: NextRequest) {
+async function handlePUT(request: NextRequest) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -221,3 +216,7 @@ export async function PUT(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status, route: "/api/games" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);
+export const PUT = withErrorLog(handlePUT);

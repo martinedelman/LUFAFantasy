@@ -4,6 +4,7 @@ import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
 import { toDivisionResponseDto, toTeamResponseDto, toTournamentResponseDto } from "@/app/DTOs";
 import type { TournamentResponseDto, UpdateTournamentRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const tournamentService = serviceContainer.tournamentService;
 const authService = serviceContainer.authService;
@@ -26,7 +27,7 @@ function getReferenceId(reference: unknown): string {
 /**
  * GET /api/tournaments/:id - Obtiene un torneo por ID con divisiones pobladas
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
 
@@ -87,7 +88,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * PUT /api/tournaments/:id - Actualiza un torneo (solo admin)
  */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -159,7 +160,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * DELETE /api/tournaments/:id - Elimina un torneo (solo admin)
  */
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -199,3 +200,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     return apiErrorResponse({ request, error, message, status, route: "/api/tournaments/[id]" });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const PUT = withErrorLog(handlePUT);
+export const DELETE = withErrorLog(handleDELETE);

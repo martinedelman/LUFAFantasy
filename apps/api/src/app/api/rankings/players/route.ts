@@ -5,13 +5,14 @@ import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import { buildRequestCacheKey, createCacheHeaders, getCachedValue } from "@/lib/serverCache";
 import { type RankingStage } from "@lufa/sports/services/PlayerRankingService";
 import { RANKING_EVENT_TYPES, type RankingEventType } from "@lufa/contracts/game-events";
+import { withErrorLog } from "@/lib/errorLog";
 
 const ALLOWED_EVENT_TYPES: readonly RankingEventType[] = RANKING_EVENT_TYPES;
 const ALLOWED_STAGES: RankingStage[] = ["all", "regular", "playoff", "final", "postseason"];
 const RANKINGS_CACHE_TTL_SECONDS = 1800;
 const rankingService = serviceContainer.rankingService;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const mode = searchParams.get("mode") === "points" ? "points" : "count";
@@ -73,3 +74,5 @@ export async function GET(request: NextRequest) {
 function parseOptionalNumber(value: string | null): number | null {
   return value !== null && value !== "" ? Number(value) : null;
 }
+
+export const GET = withErrorLog(handleGET);

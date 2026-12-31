@@ -2,11 +2,12 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
+import { withErrorLog } from "@/lib/errorLog";
 
 const adminService = serviceContainer.adminService;
 const authService = serviceContainer.authService;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -27,3 +28,5 @@ export async function GET(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status: 500, route: "/api/admin/stats" });
   }
 }
+
+export const GET = withErrorLog(handleGET);

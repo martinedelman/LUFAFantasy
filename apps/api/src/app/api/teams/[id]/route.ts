@@ -8,6 +8,7 @@ import { toTeamResponseDto } from "@/app/DTOs";
 import type { UpdateTeamRequestDto } from "@/app/DTOs";
 import type { Team } from "@lufa/sports/entities/Team";
 import type { UserRole } from "@lufa/sports/entities/User";
+import { withErrorLog } from "@/lib/errorLog";
 
 const teamService = serviceContainer.teamService;
 const authService = serviceContainer.authService;
@@ -59,7 +60,7 @@ function sanitizeContactForService(contact?: UpdateTeamRequestDto["contact"]) {
 /**
  * GET /api/teams/:id - Obtiene un equipo por ID
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
 
@@ -106,7 +107,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * PUT /api/teams/:id - Actualiza un equipo
  */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const token = getSessionTokenFromRequest(request);
@@ -213,7 +214,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 /**
  * DELETE /api/teams/:id - Eliminar equipo (no permitido)
  */
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   void request;
   void params;
 
@@ -225,3 +226,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     { status: 405 },
   );
 }
+
+export const GET = withErrorLog(handleGET);
+export const PUT = withErrorLog(handlePUT);
+export const DELETE = withErrorLog(handleDELETE);

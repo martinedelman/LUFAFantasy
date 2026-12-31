@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const rate = await checkRateLimit(request, { key: "fantasy:password-reset", limit: 4, windowMs: 60_000 });
   if (!rate.allowed) return rateLimitResponse(rate.resetAt);
   try {
@@ -18,3 +19,5 @@ export async function POST(request: NextRequest) {
     return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/auth/password-reset/request" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

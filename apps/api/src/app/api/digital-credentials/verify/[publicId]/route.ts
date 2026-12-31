@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
 import { verifyCredential } from "@/lib/digitalCredential";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ publicId: string }> }) {
+async function handleGET(request: NextRequest, { params }: { params: Promise<{ publicId: string }> }) {
   const limit = await checkRateLimit(request, { key: "digital-credential-verify", limit: 60, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetAt);
   try {
@@ -15,3 +16,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return apiErrorResponse({ request, error, message: "No pudimos verificar la credencial.", status: 500, route: "/api/digital-credentials/verify" });
   }
 }
+
+export const GET = withErrorLog(handleGET);

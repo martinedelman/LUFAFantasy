@@ -2,10 +2,11 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const rateLimit = await checkRateLimit(request, {
     key: "auth:password-reset:request",
     limit: 3,
@@ -45,3 +46,5 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status: 500, route: "/api/auth/password-reset/request" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

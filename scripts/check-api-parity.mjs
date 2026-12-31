@@ -162,6 +162,7 @@ GET /api/fantasy/v1/players
 
 const apiRoot = path.join(process.cwd(), "apps/api/src/app/api");
 const actual = new Set();
+const unlogged = [];
 
 async function inspect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -176,7 +177,11 @@ async function inspect(directory) {
       .replaceAll(path.sep, "/")
       .replace(/\[([^\]]+)\]/g, ":$1");
     const source = await readFile(absolute, "utf8");
-    for (const match of source.matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\b/g)) {
+    // Toda ruta se exporta envuelta en withErrorLog para que sus errores lleguen a los logs.
+    if (/export (async )?function (GET|POST|PUT|PATCH|DELETE|OPTIONS)\b/.test(source)) {
+      unlogged.push(route);
+    }
+    for (const match of source.matchAll(/export const (GET|POST|PUT|PATCH|DELETE) = withErrorLog\(/g)) {
       actual.add(`${match[1]} ${route}`);
     }
   }
@@ -186,6 +191,11 @@ await inspect(apiRoot);
 
 const missing = [...expected].filter((endpoint) => !actual.has(endpoint));
 const unexpected = [...actual].filter((endpoint) => !expected.has(endpoint));
+
+if (unlogged.length) {
+  console.error(`Rutas sin withErrorLog:\n- ${unlogged.join("\n- ")}`);
+  process.exitCode = 1;
+}
 
 if (missing.length || unexpected.length) {
   console.error("La superficie HTTP dejó de ser compatible con la línea base de testing.");

@@ -6,11 +6,12 @@ import { safeTrack } from "@/lib/serverAnalytics";
 import { setSessionCookie } from "@/lib/auth";
 import { toUserResponseDto } from "@/app/DTOs";
 import type { UserRegistrationRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 
 // POST /api/auth/register - Registrar nuevo usuario
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const rateLimit = await checkRateLimit(request, {
     key: "auth:register",
     limit: 4,
@@ -81,3 +82,5 @@ export async function POST(request: NextRequest) {
     });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

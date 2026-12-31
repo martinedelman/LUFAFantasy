@@ -4,6 +4,7 @@ import { apiErrorResponse } from "@/lib/apiError";
 import { adminOnly } from "@/lib/routeAuth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { toGameResponseDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const gameService = serviceContainer.gameService;
 
@@ -14,7 +15,7 @@ interface WalkOverRequest {
 /**
  * PATCH /api/games/:id/walkover - Marca un partido como Walk Over (14-0)
  */
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -46,3 +47,5 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return apiErrorResponse({ request, error, message, status, route: "/api/games/[id]/walkover" });
   }
 }
+
+export const PATCH = withErrorLog(handlePATCH);

@@ -6,10 +6,11 @@ import { apiErrorResponse } from "@/lib/apiError";
 import { safeTrack } from "@/lib/serverAnalytics";
 import { toUserResponseDto } from "@/app/DTOs";
 import type { LoginRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const rateLimit = await checkRateLimit(request, {
     key: "auth:login",
     limit: 4,
@@ -64,3 +65,5 @@ export async function POST(request: NextRequest) {
     });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

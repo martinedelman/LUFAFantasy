@@ -3,8 +3,9 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { safeTrack } from "@/lib/serverAnalytics";
 import { passkeyErrorResponse, readJsonBody, sessionUserOrNull, unauthenticatedResponse } from "@/lib/passkeys";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const rateLimit = await checkRateLimit(request, { key: "auth:passkey-registration-verify", limit: 10, windowMs: 60 * 1000 });
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit.resetAt);
 
@@ -22,3 +23,5 @@ export async function POST(request: NextRequest) {
     return passkeyErrorResponse(request, error, "/api/auth/passkeys/registration/verify");
   }
 }
+
+export const POST = withErrorLog(handlePOST);

@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import type { UpdateMembershipPeriodRequestDto } from "@lufa/contracts";
 import { auditCredential, credentialTransaction } from "@lufa/database/repositories/digitalCredentials";
 import { actorOf, adminCredentialError, credentialForMember, CredentialError, forbidden, loadAdminDetail, readJson, requireAdmin } from "@/lib/adminDigitalCredential";
+import { withErrorLog } from "@/lib/errorLog";
 
 /** Anula un período de membresía (pago rechazado, error de carga). Los pagos de la tienda se anulan con el reembolso. */
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string; periodId: string }> }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Promise<{ id: string; periodId: string }> }) {
   try {
     const user = await requireAdmin(request);
     if (!user) return forbidden();
@@ -26,3 +27,5 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return adminCredentialError(request, error, "No pudimos anular la membresía.");
   }
 }
+
+export const PATCH = withErrorLog(handlePATCH);

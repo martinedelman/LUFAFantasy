@@ -6,6 +6,7 @@ import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { toGameResponseDto } from "@/app/DTOs";
 import { formatGameEventTime } from "@/lib/gameEventTime";
 import type { GameEventType } from "@lufa/sports/entities/Game";
+import { withErrorLog } from "@/lib/errorLog";
 
 const gameService = serviceContainer.gameService;
 const correctionService = serviceContainer.correctionService;
@@ -20,7 +21,7 @@ interface CreateGameEventRequest {
   details?: unknown;
 }
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const token = getSessionTokenFromRequest(request);
@@ -84,3 +85,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return apiErrorResponse({ request, error, message, status, route: "/api/games/[id]/events" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

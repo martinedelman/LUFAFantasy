@@ -4,8 +4,9 @@ import { apiErrorResponse } from "@/lib/apiError";
 import type { AnalyticsQueryDto } from "@lufa/contracts";
 import { NextRequest, NextResponse } from "next/server";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const access = await analyticsActor(request);
   if (access.response) return access.response;
   const modality = parseModality(request.nextUrl.searchParams);
@@ -20,3 +21,5 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message: "Error al consultar analítica", status: 500, route: "/api/analytics/query" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

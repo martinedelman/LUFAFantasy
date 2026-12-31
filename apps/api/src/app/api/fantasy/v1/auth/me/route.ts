@@ -2,15 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { fantasyUserFromRequest } from "@/lib/fantasyAuth";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const user = await fantasyUserFromRequest(request);
   return user
     ? NextResponse.json({ success: true, data: user })
     : NextResponse.json({ success: false, message: "No autenticado" }, { status: 401 });
 }
 
-export async function PATCH(request: NextRequest) {
+async function handlePATCH(request: NextRequest) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "No autenticado" }, { status: 401 });
   try {
@@ -26,3 +27,6 @@ export async function PATCH(request: NextRequest) {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const PATCH = withErrorLog(handlePATCH);

@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import type { UpdateCertificationRequestDto } from "@lufa/contracts";
 import { auditCredential, credentialTransaction } from "@lufa/database/repositories/digitalCredentials";
 import { actorOf, adminCredentialError, credentialForMember, CredentialError, forbidden, loadAdminDetail, readJson, requireAdmin } from "@/lib/adminDigitalCredential";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string; certificationId: string }> }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Promise<{ id: string; certificationId: string }> }) {
   try {
     const user = await requireAdmin(request);
     if (!user) return forbidden();
@@ -24,3 +25,5 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return adminCredentialError(request, error, "No pudimos revocar la certificación.");
   }
 }
+
+export const PATCH = withErrorLog(handlePATCH);

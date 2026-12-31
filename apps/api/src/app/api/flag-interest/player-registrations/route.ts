@@ -4,6 +4,7 @@ import { apiErrorResponse } from "@/lib/apiError";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { getAuxiliaryRepository } from "@lufa/database/repositories/auxiliary";
+import { withErrorLog } from "@/lib/errorLog";
 
 const authService = serviceContainer.authService;
 const adminService = serviceContainer.adminService;
@@ -38,7 +39,7 @@ function toRegistrationResponse(doc: PlayerRegistrationDocument) {
   };
 }
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -85,3 +86,5 @@ export async function GET(request: NextRequest) {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);

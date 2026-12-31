@@ -6,6 +6,7 @@ import { createMcpEndpoint } from "@/mcp/endpoint";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { createMcpEditTools } from "@/mcp/editTools";
 import { createMcpTools } from "@/mcp/tools";
+import { withErrorLog } from "@/lib/errorLog";
 
 const endpoint = createMcpEndpoint({
   oauth: serviceContainer.mcpOAuthService,
@@ -29,11 +30,14 @@ async function handle(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   return handle(request);
 }
 
 /** No hay sesiones que retomar, pero sin token tiene que responder cómo iniciar sesión. */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   return handle(request);
 }
+
+export const POST = withErrorLog(handlePOST);
+export const GET = withErrorLog(handleGET);

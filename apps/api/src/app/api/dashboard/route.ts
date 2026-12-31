@@ -3,11 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/apiError";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import { createCacheHeaders, getCachedValue } from "@/lib/serverCache";
+import { withErrorLog } from "@/lib/errorLog";
 
 const dashboardService = serviceContainer.dashboardService;
 const DASHBOARD_CACHE_TTL_SECONDS = 1800; // 30 minutos
 
-export async function GET(request: NextRequest): Promise<NextResponse> {
+async function handleGET(request: NextRequest): Promise<NextResponse> {
   try {
     const modality = parseModality(request.nextUrl.searchParams);
     if (!modality) return invalidModalityResponse();
@@ -33,3 +34,5 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);

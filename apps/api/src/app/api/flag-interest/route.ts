@@ -6,6 +6,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { safeTrack } from "@/lib/serverAnalytics";
 import { getAuxiliaryRepository } from "@lufa/database/repositories/auxiliary";
 import { siteSettingsKey } from "@lufa/operations";
+import { withErrorLog } from "@/lib/errorLog";
 
 const emailService = serviceContainer.emailService;
 const auxiliaryRepo = getAuxiliaryRepository();
@@ -65,7 +66,7 @@ function renderLine(label: string, value: string) {
   )}</th><td style="padding: 8px 12px; color: #0f172a;">${escapeHtml(value)}</td></tr>`;
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const rateLimit = await checkRateLimit(request, {
     key: "flag-interest",
     limit: 5,
@@ -201,3 +202,5 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse({ request, error, message, status: 500, route: "/api/flag-interest" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

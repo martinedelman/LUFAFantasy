@@ -5,8 +5,9 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { safeTrack } from "@/lib/serverAnalytics";
 import { toUserResponseDto } from "@/app/DTOs";
 import { passkeyErrorResponse, readJsonBody } from "@/lib/passkeys";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const rateLimit = await checkRateLimit(request, { key: "auth:passkey-login", limit: 10, windowMs: 60 * 1000 });
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit.resetAt);
 
@@ -27,3 +28,5 @@ export async function POST(request: NextRequest) {
     return passkeyErrorResponse(request, error, "/api/auth/passkeys/authentication/verify");
   }
 }
+
+export const POST = withErrorLog(handlePOST);
