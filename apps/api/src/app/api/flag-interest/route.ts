@@ -66,7 +66,7 @@ function renderLine(label: string, value: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, {
+  const rateLimit = await checkRateLimit(request, {
     key: "flag-interest",
     limit: 5,
     windowMs: 60 * 1000,

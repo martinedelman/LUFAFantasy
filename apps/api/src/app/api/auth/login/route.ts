@@ -10,7 +10,7 @@ import type { LoginRequestDto } from "@/app/DTOs";
 const authService = serviceContainer.authService;
 
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, {
+  const rateLimit = await checkRateLimit(request, {
     key: "auth:login",
     limit: 4,
     windowMs: 60 * 1000,

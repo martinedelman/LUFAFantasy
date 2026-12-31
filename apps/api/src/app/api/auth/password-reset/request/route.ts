@@ -6,7 +6,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 const authService = serviceContainer.authService;
 
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, {
+  const rateLimit = await checkRateLimit(request, {
     key: "auth:password-reset:request",
     limit: 3,
     windowMs: 60 * 1000,

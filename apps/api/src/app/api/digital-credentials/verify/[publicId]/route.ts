@@ -4,7 +4,7 @@ import { verifyCredential } from "@/lib/digitalCredential";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ publicId: string }> }) {
-  const limit = checkRateLimit(request, { key: "digital-credential-verify", limit: 60, windowMs: 60_000 });
+  const limit = await checkRateLimit(request, { key: "digital-credential-verify", limit: 60, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetAt);
   try {
     const { publicId } = await params;

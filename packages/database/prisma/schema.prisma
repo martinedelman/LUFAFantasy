@@ -706,6 +706,7 @@ model FantasyPasswordReset {
   codeHash   String    @map("code_hash")
   expiresAt  DateTime  @map("expires_at")
   consumedAt DateTime? @map("consumed_at")
+  attempts   Int       @default(0)
   createdAt  DateTime  @default(now()) @map("created_at")
 
   user FantasyUser @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1236,4 +1237,14 @@ model DigitalCredentialAudit {
   @@index([credentialId, createdAt])
   @@index([action, createdAt])
   @@map("digital_credential_audits")
+}
+
+/// Contadores de rate limiting compartidos entre instancias.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @map("reset_at")
+
+  @@index([resetAt])
+  @@map("rate_limits")
 }

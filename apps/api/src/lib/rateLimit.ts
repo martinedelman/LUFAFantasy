@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDatabaseProvider } from "@lufa/database/databaseProvider";
+import { hitRateLimit } from "@lufa/database/repositories/rateLimit";
 
 interface RateLimitConfig {
   key: string;
@@ -14,7 +16,11 @@ interface RateLimitEntry {
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
 function getClientIp(request: NextRequest) {
-  const forwardedFor = request.headers.get("x-forwarded-for");
+  // En Vercel estos headers los escribe la plataforma y pisan lo que mande el cliente.
+  // Fuera de Vercel son falsificables.
+  const forwardedFor =
+    (process.env.VERCEL ? request.headers.get("x-vercel-forwarded-for") : null) ||
+    request.headers.get("x-forwarded-for");
   if (forwardedFor) {
     return forwardedFor.split(",")[0]?.trim() || "unknown";
   }
@@ -30,45 +36,44 @@ function pruneExpiredEntries(now: number) {
   }
 }
 
-export function checkRateLimit(request: NextRequest, config: RateLimitConfig) {
+function hitMemory(storeKey: string, windowMs: number): RateLimitEntry {
   const now = Date.now();
-  const ip = getClientIp(request);
-  const storeKey = `${config.key}:${ip}`;
-  const currentEntry = rateLimitStore.get(storeKey);
-
   if (rateLimitStore.size > 1000) {
     pruneExpiredEntries(now);
   }
 
-  if (!currentEntry || currentEntry.resetAt <= now) {
-    const resetAt = now + config.windowMs;
-    rateLimitStore.set(storeKey, {
-      count: 1,
-      resetAt,
-    });
+  const current = rateLimitStore.get(storeKey);
+  const entry = !current || current.resetAt <= now
+    ? { count: 1, resetAt: now + windowMs }
+    : { count: current.count + 1, resetAt: current.resetAt };
+  rateLimitStore.set(storeKey, entry);
+  return entry;
+}
 
-    return {
-      allowed: true,
-      remaining: config.limit - 1,
-      resetAt,
-    };
+/**
+ * El contador vive en PostgreSQL para que valga entre instancias. Con el proveedor
+ * MongoDB, o si la base falla, se degrada a un contador en memoria por instancia:
+ * no deja a nadie afuera por un problema del limitador ni queda totalmente abierto.
+ */
+async function hit(storeKey: string, config: RateLimitConfig): Promise<RateLimitEntry> {
+  if (getDatabaseProvider() === "postgres") {
+    try {
+      const { count, resetInMs } = await hitRateLimit(storeKey, config.limit, config.windowMs);
+      return { count, resetAt: Date.now() + resetInMs };
+    } catch (error) {
+      console.error("Rate limit sin base de datos; se usa memoria", error);
+    }
   }
+  return hitMemory(storeKey, config.windowMs);
+}
 
-  if (currentEntry.count >= config.limit) {
-    return {
-      allowed: false,
-      remaining: 0,
-      resetAt: currentEntry.resetAt,
-    };
-  }
-
-  currentEntry.count += 1;
-  rateLimitStore.set(storeKey, currentEntry);
+export async function checkRateLimit(request: NextRequest, config: RateLimitConfig) {
+  const { count, resetAt } = await hit(`${config.key}:${getClientIp(request)}`, config);
 
   return {
-    allowed: true,
-    remaining: config.limit - currentEntry.count,
-    resetAt: currentEntry.resetAt,
+    allowed: count <= config.limit,
+    remaining: Math.max(0, config.limit - count),
+    resetAt,
   };
 }
 

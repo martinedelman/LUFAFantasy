@@ -5,7 +5,7 @@ import { safeTrack } from "@/lib/serverAnalytics";
 import { passkeyErrorResponse, readJsonBody, sessionUserOrNull, unauthenticatedResponse } from "@/lib/passkeys";
 
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, { key: "auth:passkey-registration-verify", limit: 10, windowMs: 60 * 1000 });
+  const rateLimit = await checkRateLimit(request, { key: "auth:passkey-registration-verify", limit: 10, windowMs: 60 * 1000 });
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit.resetAt);
 
   const user = await sessionUserOrNull(request);

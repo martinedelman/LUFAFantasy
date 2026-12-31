@@ -9,7 +9,7 @@ import { toUserResponseDto } from "@/app/DTOs";
 const authService = serviceContainer.authService;
 
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, {
+  const rateLimit = await checkRateLimit(request, {
     key: "auth:verify-registration",
     limit: 6,
     windowMs: 60 * 1000,

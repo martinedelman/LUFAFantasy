@@ -11,7 +11,7 @@ const authService = serviceContainer.authService;
 
 // POST /api/auth/register - Registrar nuevo usuario
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, {
+  const rateLimit = await checkRateLimit(request, {
     key: "auth:register",
     limit: 4,
     windowMs: 60 * 1000,

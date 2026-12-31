@@ -4,7 +4,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { passkeyErrorResponse } from "@/lib/passkeys";
 
 export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, { key: "auth:passkey-options", limit: 20, windowMs: 60 * 1000 });
+  const rateLimit = await checkRateLimit(request, { key: "auth:passkey-options", limit: 20, windowMs: 60 * 1000 });
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit.resetAt);
 
   try {

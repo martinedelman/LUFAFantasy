@@ -18,7 +18,7 @@ const endpoint = createMcpEndpoint({
 
 async function handle(request: NextRequest) {
   // Freno por instancia contra pedidos sin sesión; el límite por persona está en el endpoint.
-  const rateLimit = checkRateLimit(request, { key: "mcp", limit: 300, windowMs: 60 * 1000 });
+  const rateLimit = await checkRateLimit(request, { key: "mcp", limit: 300, windowMs: 60 * 1000 });
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit.resetAt);
   try {
     const response = await endpoint(request);

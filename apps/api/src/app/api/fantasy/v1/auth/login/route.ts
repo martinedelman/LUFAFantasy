@@ -6,7 +6,7 @@ import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
 import { safeTrack } from "@/lib/serverAnalytics";
 
 export async function POST(request: NextRequest) {
-  const rate = checkRateLimit(request, { key: "fantasy:login", limit: 6, windowMs: 60_000 });
+  const rate = await checkRateLimit(request, { key: "fantasy:login", limit: 6, windowMs: 60_000 });
   if (!rate.allowed) return rateLimitResponse(rate.resetAt);
   try {
     const body = await request.json();
