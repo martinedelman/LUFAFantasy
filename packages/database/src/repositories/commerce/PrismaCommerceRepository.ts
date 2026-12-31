@@ -1,7 +1,7 @@
 import type { CommerceAdminDashboardDto, CommerceCheckoutQuoteDto, CommerceFulfillmentStatus, CommerceItemDetailsDto, CommerceItemDto, CommerceOrderDto, CommerceOrderFiltersDto, CommerceTournamentOptionDto, CreateCommerceCheckoutDto, CreateCommerceItemDto, CreateCommerceRefundRequestDto, CreateCommerceSellerDto, UpdateCommerceItemDto } from "@lufa/contracts";
 import { randomUUID } from "node:crypto";
 import { COMMERCE_VAT_RATES, CommerceError, type CommerceActor, type CommerceRepository, type ProviderPaymentUpdate, type ReservedOrder } from "@lufa/commerce";
-import { getPrismaClient } from "../../prisma";
+import { getPrismaClient, isRetryableTransactionConflict } from "../../prisma";
 import { CredentialDomainError, type CredentialTransaction, findUniquePlayerByEmail, grantMembershipMonths, hasValidRealId, issueCredential, upsertMember } from "../digitalCredentials";
 import { credentialRoles, sortRoles, roleLabelFor } from "../digitalCredentialEvaluation";
 
@@ -129,9 +129,8 @@ export class PrismaCommerceRepository implements CommerceRepository {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         return await (this.database as any).$transaction(work, { isolationLevel: "Serializable", maxWait: 5_000, timeout: 12_000 });
-      } catch (error: any) {
-        const retryable = error?.code === "P2034" || error?.code === "40001" || error?.code === "40P01";
-        if (!retryable || attempt === 2) throw error;
+      } catch (error) {
+        if (!isRetryableTransactionConflict(error) || attempt === 2) throw error;
       }
     }
     throw new CommerceError("No se pudo confirmar la operación local.", "TRANSACTION_RETRY_EXHAUSTED", 503);

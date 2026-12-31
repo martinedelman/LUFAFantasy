@@ -45,6 +45,33 @@ export function qualifiedTable(name: string) {
   return Prisma.raw(`"${schema}"."${name}"`);
 }
 
+type DriverAdapterErrorCause = { originalCode?: unknown; kind?: unknown };
+
+/** Causa SQL de un error del driver adapter, venga envuelto por Prisma o no. */
+function driverAdapterCause(error: unknown): DriverAdapterErrorCause | undefined {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    return (error.meta?.driverAdapterError as { cause?: DriverAdapterErrorCause } | undefined)?.cause;
+  }
+  if (error instanceof Error && error.name === "DriverAdapterError") {
+    return (error as Error & { cause?: DriverAdapterErrorCause }).cause;
+  }
+  return undefined;
+}
+
+/**
+ * Conflictos que se resuelven reintentando la transacción serializable. Con el
+ * adapter de Postgres, un fallo de serialización (40001) o un deadlock (40P01) no
+ * siempre llega como P2034: si ocurre en el COMMIT es un DriverAdapterError sin
+ * envolver, y si ocurre dentro de `$queryRaw` es un P2010 con el error del adapter
+ * en `meta`. No incluye P2002: reintentar una clave duplicada depende de cada flujo.
+ */
+export function isRetryableTransactionConflict(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null | undefined)?.code;
+  if (["P2034", "40001", "40P01"].includes(String(code ?? ""))) return true;
+  const cause = driverAdapterCause(error);
+  return cause?.kind === "TransactionWriteConflict" || ["40001", "40P01"].includes(String(cause?.originalCode ?? ""));
+}
+
 export async function disconnectPrisma(): Promise<void> {
   if (!cache.client) return;
   await cache.client.$disconnect();
