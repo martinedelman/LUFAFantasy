@@ -17,6 +17,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Consulta inválida";
     if (/widget|Fuente|Métrica|Dimensión|Serie|Visualización/i.test(message)) return NextResponse.json({ success: false, message }, { status: 400 });
-    return apiErrorResponse({ request, error, message: "Error al consultar analítica", status: 500, route: "/api/analytics/query", exposeError: true });
+    return apiErrorResponse({ request, error, message: "Error al consultar analítica", status: 500, route: "/api/analytics/query" });
   }
 }

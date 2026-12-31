@@ -122,7 +122,6 @@ export async function GET(request: NextRequest) {
       message: "Error al obtener partidos",
       status: 500,
       route: "/api/games",
-      exposeError: true,
     });
   }
 }

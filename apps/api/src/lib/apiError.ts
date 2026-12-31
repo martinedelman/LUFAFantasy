@@ -6,7 +6,6 @@ interface ApiErrorResponseOptions {
   message: string;
   status: number;
   route: string;
-  exposeError?: boolean;
 }
 
 function getErrorMessage(error: unknown) {
@@ -65,12 +64,5 @@ export function logApiError(options: ApiErrorResponseOptions) {
 export function apiErrorResponse(options: ApiErrorResponseOptions) {
   logApiError(options);
 
-  return NextResponse.json(
-    {
-      success: false,
-      message: options.message,
-      ...(options.exposeError ? { error: getErrorMessage(options.error) } : {}),
-    },
-    { status: options.status },
-  );
+  return NextResponse.json({ success: false, message: options.message }, { status: options.status });
 }

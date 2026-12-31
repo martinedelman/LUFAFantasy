@@ -38,7 +38,6 @@ export async function GET(request: NextRequest) {
       message: "Error al obtener analítica deportiva",
       status: 500,
       route: "/api/admin/analytics",
-      exposeError: true,
     });
   }
 }

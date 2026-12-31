@@ -51,7 +51,6 @@ export async function GET(request: NextRequest) {
       message: "Error al obtener ranking de defensivas",
       status: 500,
       route: "/api/rankings/teams",
-      exposeError: true,
     });
   }
 }
