@@ -3,9 +3,10 @@ import type { CreateCoachAssignmentRequestDto } from "@lufa/contracts";
 import { credentialTransaction } from "@lufa/database/repositories/digitalCredentials";
 import { credentialRoles } from "@lufa/database/repositories/digitalCredentialEvaluation";
 import { adminCredentialError, assignCoach, credentialForMember, CredentialError, forbidden, loadAdminDetail, readJson, requireAdmin } from "@/lib/adminDigitalCredential";
+import { withErrorLog } from "@/lib/errorLog";
 
 /** Vincula al entrenador con un equipo para una temporada; la verificación muestra los equipos vigentes. */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireAdmin(request);
     if (!user) return forbidden();
@@ -26,3 +27,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return adminCredentialError(request, error, "No pudimos vincular al entrenador.");
   }
 }
+
+export const POST = withErrorLog(handlePOST);

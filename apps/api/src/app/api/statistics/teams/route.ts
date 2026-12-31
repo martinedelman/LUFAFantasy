@@ -4,6 +4,7 @@ import { apiErrorResponse } from "@/lib/apiError";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
+import { withErrorLog } from "@/lib/errorLog";
 
 const statisticsService = serviceContainer.statisticsService;
 const authService = serviceContainer.authService;
@@ -48,7 +49,7 @@ const NON_NEGATIVE_NUMBER_FIELDS = [
 ] as const;
 const SIGNED_NUMBER_FIELDS = ["pointsDifferential", "turnoverDifferential"] as const;
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const sortBy = searchParams.get("sortBy") || "wins";
@@ -77,7 +78,6 @@ export async function GET(request: NextRequest) {
       message: "Error al obtener estadísticas de equipos",
       status: 500,
       route: "/api/statistics/teams",
-      exposeError: true,
     });
   }
 }
@@ -87,7 +87,7 @@ function positiveInteger(value: string | null, fallback: number) {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const token = getSessionTokenFromRequest(request);
     if (!token) {
@@ -146,7 +146,9 @@ export async function POST(request: NextRequest) {
       message: "Error al actualizar estadísticas de equipo",
       status: authenticationError ? 401 : 400,
       route: "/api/statistics/teams",
-      exposeError: true,
     });
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const POST = withErrorLog(handlePOST);

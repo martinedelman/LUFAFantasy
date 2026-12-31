@@ -5,8 +5,9 @@ import {
   activeCredentialWhere, actorOf, adminCredentialError, checkedRoles, CredentialError, forbidden, parseNationality, readJson, rejectExistingCredential, requireAdmin,
 } from "@/lib/adminDigitalCredential";
 import { serializeCredentialById } from "@/lib/digitalCredential";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const actor = await requireAdmin(request);
     if (!actor) return forbidden();
@@ -56,3 +57,5 @@ export async function POST(request: NextRequest) {
     return adminCredentialError(request, error, "No pudimos emitir la credencial de jugador.");
   }
 }
+
+export const POST = withErrorLog(handlePOST);

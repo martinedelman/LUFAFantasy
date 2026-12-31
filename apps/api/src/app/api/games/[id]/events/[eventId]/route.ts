@@ -5,6 +5,7 @@ import { getSessionTokenFromRequest } from "@/lib/auth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
 import { toGameResponseDto } from "@/app/DTOs";
 import type { GameEventType } from "@lufa/sports/entities/Game";
+import { withErrorLog } from "@/lib/errorLog";
 
 const gameService = serviceContainer.gameService;
 const correctionService = serviceContainer.correctionService;
@@ -19,7 +20,7 @@ interface UpdateGameEventRequest {
   details?: unknown;
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string; eventId: string }> }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Promise<{ id: string; eventId: string }> }) {
   try {
     const { id, eventId } = await params;
     const token = getSessionTokenFromRequest(request);
@@ -84,7 +85,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string; eventId: string }> }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Promise<{ id: string; eventId: string }> }) {
   try {
     const { id, eventId } = await params;
     const token = getSessionTokenFromRequest(request);
@@ -137,3 +138,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     return apiErrorResponse({ request, error, message, status, route: "/api/games/[id]/events/[eventId]" });
   }
 }
+
+export const PATCH = withErrorLog(handlePATCH);
+export const DELETE = withErrorLog(handleDELETE);

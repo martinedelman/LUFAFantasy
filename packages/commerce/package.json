@@ -11,5 +11,5 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": { "@lufa/contracts": "*" },
-  "devDependencies": { "typescript": "5.9.2", "vitest": "4.1.10" }
+  "devDependencies": { "typescript": "5.9.2", "vitest": "4.1.12" }
 }

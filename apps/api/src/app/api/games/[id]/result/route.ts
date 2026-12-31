@@ -4,13 +4,14 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { apiErrorResponse } from "@/lib/apiError";
 import { adminOnly } from "@/lib/routeAuth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
+import { withErrorLog } from "@/lib/errorLog";
 
 /**
  * PUT /api/games/:id/result - Carga el marcador final y el estado de un partido
  * de un torneo "groups_playoffs" y actualiza los cruces (solo admin).
  * Body: { homeScore, awayScore, status }.
  */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -29,3 +30,5 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     return apiErrorResponse({ request, error, message, status, route: "/api/games/[id]/result" });
   }
 }
+
+export const PUT = withErrorLog(handlePUT);

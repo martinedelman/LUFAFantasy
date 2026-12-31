@@ -24,7 +24,7 @@ export interface OtpRepositoryPort {
   createOtp(data: Omit<OtpRecord, "id" | "createdAt" | "consumedAt">): Promise<void>;
   findOpenOtpByToken(purpose: OtpPurpose, tokenHash: string): Promise<OtpRecord | null>;
   findLatestOpenOtpByEmail(email: string, purpose: OtpPurpose): Promise<OtpRecord | null>;
-  incrementOtpAttempts(id: string): Promise<void>;
+  claimOtpAttempt(id: string): Promise<boolean>;
   consumeOtp(id: string, consumedAt: Date): Promise<void>;
   deleteExpiredOtps(now: Date): Promise<void>;
 }
@@ -126,13 +126,12 @@ export class OtpService {
       throw new Error("El código expiró");
     }
 
-    if (otp.attempts >= otp.maxAttempts) {
+    if (!(await this.auxiliaryRepo.claimOtpAttempt(otp.id))) {
       throw new Error("Se superó el máximo de intentos");
     }
 
     const isCodeValid = otp.codeHash === hashOtpValue(data.code.trim());
     if (!isCodeValid) {
-      await this.auxiliaryRepo.incrementOtpAttempts(otp.id);
       throw new Error("Código o link inválido");
     }
 
@@ -195,13 +194,12 @@ export class OtpService {
       throw new Error("El código expiró");
     }
 
-    if (otp.attempts >= otp.maxAttempts) {
+    if (!(await this.auxiliaryRepo.claimOtpAttempt(otp.id))) {
       throw new Error("Se superó el máximo de intentos");
     }
 
     const isCodeValid = otp.codeHash === hashOtpValue(data.code.trim());
     if (!isCodeValid) {
-      await this.auxiliaryRepo.incrementOtpAttempts(otp.id);
       throw new Error("Código inválido");
     }
 

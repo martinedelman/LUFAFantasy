@@ -3,6 +3,8 @@ import { analyticsActor } from "@/lib/analyticsAccess";
 import type { AnalyticsQueryDto } from "@lufa/contracts";
 import { NextRequest, NextResponse } from "next/server";
 import { invalidModalityResponse, parseModality } from "@/lib/modality";
+import { apiErrorResponse, userMessage } from "@/lib/apiError";
+import { withErrorLog } from "@/lib/errorLog";
 
 const csvCell = (value: string | number | undefined) => {
   const text = String(value ?? "");
@@ -10,7 +12,7 @@ const csvCell = (value: string | number | undefined) => {
   return `"${safe.replaceAll('"', '""')}"`;
 };
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const access = await analyticsActor(request);
   if (access.response) return access.response;
   const modality = parseModality(request.nextUrl.searchParams);
@@ -23,6 +25,8 @@ export async function POST(request: NextRequest) {
     const csv = ["Etiqueta,Serie,Valor,Eventos", ...rows.map((row) => [row.label, row.series, row.value, row.eventIds.length].map(csvCell).join(","))].join("\r\n");
     return new NextResponse(`\ufeff${csv}`, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${query.widgets[0].title.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "analytics"}.csv"`, "Cache-Control": "no-store" } });
   } catch (error) {
-    return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "No se pudo exportar" }, { status: 400 });
+    return apiErrorResponse({ request, error, message: userMessage(error, "No se pudo exportar"), status: 400, route: request.nextUrl.pathname });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

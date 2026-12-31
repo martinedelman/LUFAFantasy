@@ -3,11 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/apiError";
 import type { UpdateAdminUserRequestDto } from "@/app/DTOs";
+import { withErrorLog } from "@/lib/errorLog";
 
 const adminService = serviceContainer.adminService;
 const authService = serviceContainer.authService;
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = getSessionTokenFromRequest(request);
 
@@ -35,3 +36,5 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return apiErrorResponse({ request, error, message, status, route: "/api/admin/users/[id]" });
   }
 }
+
+export const PATCH = withErrorLog(handlePATCH);

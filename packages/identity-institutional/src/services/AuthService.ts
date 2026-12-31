@@ -165,7 +165,9 @@ export class AuthService {
     try {
       const user = await this.verifyToken(token);
       return user.isAdmin() && user.isActive;
-    } catch {
+    } catch (error) {
+      // Un token vencido es normal; una base caída también cae acá y sin esto se vería como 403.
+      console.warn("[AUTH] verifyAdmin rechazado:", error instanceof Error ? error.message : error);
       return false;
     }
   }
@@ -174,7 +176,9 @@ export class AuthService {
     try {
       const user = await this.verifyToken(token);
       return user.canUseLiveMatch();
-    } catch {
+    } catch (error) {
+      // Un token vencido es normal; una base caída también cae acá y sin esto se vería como 403.
+      console.warn("[AUTH] verifyLiveMatchAccess rechazado:", error instanceof Error ? error.message : error);
       return false;
     }
   }

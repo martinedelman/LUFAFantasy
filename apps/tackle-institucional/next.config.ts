@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 import path from "node:path";
 import { apiEndpoint } from "@lufa/api-client/config.ts";
 
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@lufa/api-client", "@lufa/contracts", "@lufa/institutional-web"],
   turbopack: {
@@ -15,6 +22,9 @@ const nextConfig: NextConfig = {
       "src/lib/vercelFlagsDefinitions.ts",
     );
     return config;
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
   async rewrites() {
     return [

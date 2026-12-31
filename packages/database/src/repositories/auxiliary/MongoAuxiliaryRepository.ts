@@ -162,9 +162,13 @@ export class MongoAuxiliaryRepository implements IAuxiliaryRepository {
     );
   }
 
-  async incrementOtpAttempts(idValue: string): Promise<void> {
+  async claimOtpAttempt(idValue: string): Promise<boolean> {
     await this.connect();
-    await OtpVerificationModel.findByIdAndUpdate(idValue, { $inc: { attempts: 1 } }).exec();
+    const claimed = await OtpVerificationModel.findOneAndUpdate(
+      { _id: idValue, consumedAt: null, $expr: { $lt: ["$attempts", "$maxAttempts"] } },
+      { $inc: { attempts: 1 } },
+    ).exec();
+    return Boolean(claimed);
   }
 
   async consumeOtp(idValue: string, consumedAt: Date): Promise<void> {

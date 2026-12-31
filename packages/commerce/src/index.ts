@@ -271,7 +271,8 @@ export class CommerceService {
       try {
         await this.repository.expireOrder(candidate.id);
         results.reconciled += 1;
-      } catch {
+      } catch (error) {
+        console.error(`[COMMERCE_RECONCILE] no se pudo liberar la orden ${candidate.id}`, error);
         results.failed += 1;
       }
     }

@@ -3,9 +3,10 @@ import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { apiErrorResponse } from "@/lib/apiError";
 import { adminOnly } from "@/lib/routeAuth";
 import { invalidateCacheByPrefix } from "@/lib/serverCache";
+import { withErrorLog } from "@/lib/errorLog";
 
 /** POST /api/tournaments/:id/bracket/resolve - Recalcula los cruces de playoffs (solo admin). */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const denied = await adminOnly(request);
     if (denied) return denied;
@@ -19,3 +20,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return apiErrorResponse({ request, error, message, status, route: "/api/tournaments/[id]/bracket/resolve" });
   }
 }
+
+export const POST = withErrorLog(handlePOST);

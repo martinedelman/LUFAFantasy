@@ -7,11 +7,12 @@ import {
   rejectExistingCredential, requireAdmin,
 } from "@/lib/adminDigitalCredential";
 import { credentialStatus, serializeCredentialById } from "@/lib/digitalCredential";
+import { withErrorLog } from "@/lib/errorLog";
 
 type Params = { params: Promise<{ id: string }> };
 const actions = new Set(["revoke", "renew", "set-roles", "suspend", "reinstate", "update-member"]);
 
-export async function GET(request: NextRequest, { params }: Params) {
+async function handleGET(request: NextRequest, { params }: Params) {
   try {
     if (!await requireAdmin(request)) return forbidden();
     const detail = await loadAdminDetail((await params).id);
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: Params) {
+async function handlePATCH(request: NextRequest, { params }: Params) {
   try {
     const user = await requireAdmin(request);
     if (!user) return forbidden();
@@ -118,3 +119,6 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return adminCredentialError(request, error, "No pudimos actualizar la credencial.");
   }
 }
+
+export const GET = withErrorLog(handleGET);
+export const PATCH = withErrorLog(handlePATCH);

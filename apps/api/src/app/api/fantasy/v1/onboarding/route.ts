@@ -3,11 +3,12 @@ import { FANTASY_ONBOARDING_STEPS, type FantasyOnboardingStatus, type FantasyOnb
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { fantasyUserFromRequest } from "@/lib/fantasyAuth";
 import { fantasyApiErrorResponse } from "@/lib/fantasyApiError";
+import { withErrorLog } from "@/lib/errorLog";
 
 const validStatuses = new Set<FantasyOnboardingStatus>(["not_started", "in_progress", "completed", "skipped"]);
 const validSteps = new Set<string>(FANTASY_ONBOARDING_STEPS);
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para ver tu tutorial" }, { status: 401 });
   try {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   } catch (error) { return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/onboarding" }); }
 }
 
-export async function PATCH(request: NextRequest) {
+async function handlePATCH(request: NextRequest) {
   const user = await fantasyUserFromRequest(request);
   if (!user) return NextResponse.json({ success: false, message: "Iniciá sesión para actualizar tu tutorial" }, { status: 401 });
   try {
@@ -29,3 +30,6 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ success: true, data: onboarding });
   } catch (error) { return fantasyApiErrorResponse({ request, error, route: "/api/fantasy/v1/onboarding" }); }
 }
+
+export const GET = withErrorLog(handleGET);
+export const PATCH = withErrorLog(handlePATCH);

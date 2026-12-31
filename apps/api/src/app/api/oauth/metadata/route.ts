@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { oauthResponse } from "@/lib/mcpOAuth";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   return oauthResponse(request, "/api/oauth/metadata", () => serviceContainer.mcpOAuthService.authorizationServerMetadata());
 }
+
+export const GET = withErrorLog(handleGET);

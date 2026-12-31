@@ -4,6 +4,7 @@ import { apiErrorResponse } from "@/lib/apiError";
 import { getSessionTokenFromRequest } from "@/lib/auth";
 import { toGameResponseDto } from "@/app/DTOs";
 import type { Game } from "@lufa/sports/entities/Game";
+import { withErrorLog } from "@/lib/errorLog";
 
 const gameService = serviceContainer.gameService;
 const authService = serviceContainer.authService;
@@ -15,7 +16,7 @@ interface StartGameRequest {
   };
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const token = getSessionTokenFromRequest(request);
@@ -63,3 +64,5 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return apiErrorResponse({ request, error, message, status, route: "/api/games/[id]/start" });
   }
 }
+
+export const PATCH = withErrorLog(handlePATCH);

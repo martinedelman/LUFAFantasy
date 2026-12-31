@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { serviceContainer } from "@/bootstrap/serviceContainer";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rateLimit";
 import { passkeyErrorResponse, sessionUserOrNull, unauthenticatedResponse } from "@/lib/passkeys";
+import { withErrorLog } from "@/lib/errorLog";
 
-export async function POST(request: NextRequest) {
-  const rateLimit = checkRateLimit(request, { key: "auth:passkey-registration", limit: 10, windowMs: 60 * 1000 });
+async function handlePOST(request: NextRequest) {
+  const rateLimit = await checkRateLimit(request, { key: "auth:passkey-registration", limit: 10, windowMs: 60 * 1000 });
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit.resetAt);
 
   const user = await sessionUserOrNull(request);
@@ -17,3 +18,5 @@ export async function POST(request: NextRequest) {
     return passkeyErrorResponse(request, error, "/api/auth/passkeys/registration/options");
   }
 }
+
+export const POST = withErrorLog(handlePOST);
