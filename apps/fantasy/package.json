@@ -14,13 +14,13 @@
     "@lufa/api-client": "*",
     "@lufa/institutional-web": "*",
     "next": "15.5.31",
-    "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "22.18.1",
-    "@types/react": "19.1.12",
-    "@types/react-dom": "19.1.9",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "eslint": "9.35.0",
     "eslint-config-next": "15.5.31",
     "typescript": "5.9.2",
