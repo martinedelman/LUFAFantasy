@@ -31,7 +31,6 @@
     "db:sync-test-from-prod": "node --env-file=.env --import tsx scripts/sync-test-db-from-prod.ts"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "3.3.1",
     "eslint": "9.35.0",
     "eslint-config-next": "16.5.3",
     "turbo": "2.11.19",
