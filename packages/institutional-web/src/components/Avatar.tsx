@@ -55,6 +55,7 @@ export default function Avatar({
 
   useEffect(() => {
     if (!imageUrl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sigue el estado de carga de la imagen en el navegador
       setImageState("error");
       return;
     }

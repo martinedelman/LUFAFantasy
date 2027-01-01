@@ -252,15 +252,18 @@ export default function TournamentDetailPage() {
 
   useEffect(() => {
     if (tournamentId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
       fetchTournament();
     }
   }, [tournamentId, fetchTournament]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchStandings(selectedStandingsDivision);
   }, [fetchStandings, selectedStandingsDivision]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchFinalGames(selectedStandingsDivision, tournament?.status);
   }, [fetchFinalGames, selectedStandingsDivision, tournament?.status]);
 

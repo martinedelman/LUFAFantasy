@@ -11,7 +11,7 @@ export function SellerWorkspace() {
   const [sellers, setSellers] = useState<Seller[]>([]), [items, setItems] = useState<CommerceItemDto[]>([]), [orders, setOrders] = useState<CommerceOrderDto[]>([]), [error, setError] = useState(""), [busy, setBusy] = useState(false), [kind, setKind] = useState<CommerceItemKind>("product"), [variants, setVariants] = useState<DraftVariant[]>([]);
   const [tournaments, setTournaments] = useState<CommerceTournamentOptionDto[]>([]), [tournamentId, setTournamentId] = useState(""), [divisionId, setDivisionId] = useState("");
   const load = useCallback(async () => { try { const [s, i, o, t] = await Promise.all([api<Seller[]>("/api/commerce/seller/profile"), api<CommerceItemDto[]>("/api/commerce/seller/items"), api<CommerceOrderDto[]>("/api/commerce/seller/orders"), api<CommerceTournamentOptionDto[]>("/api/commerce/seller/tournaments")]); setSellers(s); setItems(i); setOrders(o); setTournaments(t); } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos abrir el portal."); } }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void (async () => { await load(); })(); }, [load]);
   const selectedTournament = tournaments.find((tournament) => tournament.id === tournamentId);
   const physicalOrders = useMemo(() => orders.filter((order) => order.status === "paid" && order.fulfillmentStatus !== "not_required"), [orders]);
   function addVariant() { setVariants((current) => [...current, { sku: "", label: "", optionName: "Talle", optionValue: "", price: "", stock: "" }]); }

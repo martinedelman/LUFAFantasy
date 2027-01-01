@@ -161,14 +161,17 @@ export default function TournamentPlayoffsPage() {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchTournament();
   }, [fetchTournament]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchStandings(selectedDivision);
   }, [fetchStandings, selectedDivision]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchPlayoffGames(selectedDivision);
   }, [fetchPlayoffGames, selectedDivision]);
 

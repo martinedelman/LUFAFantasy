@@ -103,6 +103,7 @@ export default function ImageUploader({
       return;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- el recorte queda ajustado al último zoom; derivarlo restauraría el valor anterior
     setOffset((currentOffset) => clampOffset(currentOffset, cropImage, cropSize, zoom));
   }, [cropImage, cropSize, zoom]);
 

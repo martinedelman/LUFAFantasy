@@ -38,6 +38,7 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
   const [drawTable, setDrawTable] = useState<GroupStandings | null>(null);
   const [notice, setNotice] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- lee una API del navegador que no existe en el servidor; hacerlo en el render rompe la hidratación
   useEffect(() => setTab(initialTab()), []);
 
   const load = useCallback(
@@ -59,6 +60,7 @@ export default function GroupsPlayoffsTournamentView({ tournamentId, isAdmin }: 
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     void load();
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void load(true);

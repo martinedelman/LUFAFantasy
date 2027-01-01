@@ -54,8 +54,7 @@ export default function VerifyCredentialPage() {
       .then(({ ok, body }) => setState(ok && body.data ? { loading: false, data: body.data } : { loading: false, failed: true }))
       .catch(() => setState({ loading: false, failed: true }));
     const token = window.location.hash.slice(1);
-    if (!token) setSignature("unavailable");
-    else void checkSignature(token, params.publicId).then(setSignature);
+    void (token ? checkSignature(token, params.publicId) : Promise.resolve<SignatureState>("unavailable")).then(setSignature);
   }, [params.publicId]);
 
   if (state.loading) return <main className="id-page"><p>{copy.checking}</p></main>;

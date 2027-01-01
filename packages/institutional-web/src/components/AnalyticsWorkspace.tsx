@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Responsive, useContainerWidth, type Layout, type ResponsiveLayouts } from "react-grid-layout";
 import type { AnalyticsCatalogDto, AnalyticsFiltersDto, AnalyticsQueryResponseDto, AnalyticsReportDto, AnalyticsResultRowDto, AnalyticsWidgetDto } from "@lufa/contracts";
 import Modal from "./Modal";
@@ -139,12 +139,13 @@ export default function AnalyticsWorkspace() {
   const widgetsKey = useMemo(() => JSON.stringify(draft?.widgets.map((widget) => ({ ...widget, title: "" })) || []), [draft?.widgets]);
   const queryKey = draft ? `${draft.id}|${widgetsKey}|${JSON.stringify(effectiveFilters)}|${refreshTick}` : null;
   const draftRef = useRef(draft);
-  draftRef.current = draft;
+  useLayoutEffect(() => { draftRef.current = draft; });
   const requestRef = useRef(0);
 
   useEffect(() => {
     if (!queryKey) return;
     const requestId = ++requestRef.current;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- el indicador se activa al cambiar la consulta, antes del debounce
     setQuerying(true);
     const timer = window.setTimeout(async () => {
       const current = draftRef.current;

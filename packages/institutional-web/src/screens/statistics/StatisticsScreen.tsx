@@ -192,6 +192,7 @@ export default function StatisticsPage() {
     if (!tabHydrated || !filtersHydrated) return;
 
     if (activeTab === "players") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
       fetchPlayerStatistics(1);
     } else {
       fetchTeamStatistics(1);

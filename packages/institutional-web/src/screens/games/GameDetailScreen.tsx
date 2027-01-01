@@ -365,6 +365,7 @@ export default function MatchPage() {
   }, [fetchTeamCoaches, fetchTeamPlayers, gameId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchMatch();
   }, [fetchMatch]);
 
@@ -408,8 +409,9 @@ export default function MatchPage() {
     };
   }, [game?.presentPlayers, game?.status, homeRoster, awayRoster, rosterById]);
 
+  const gameEvents = game?.events;
   const scorers = useMemo(() => {
-    if (!game?.events) return [];
+    if (!gameEvents) return [];
 
     const grouped = new Map<
       string,
@@ -425,7 +427,7 @@ export default function MatchPage() {
       }
     >();
 
-    game.events.forEach((event) => {
+    gameEvents.forEach((event) => {
       if (!event.player || !event.points || event.points <= 0) return;
 
       const playerId = getPlayerId(event.player);
@@ -446,7 +448,7 @@ export default function MatchPage() {
     });
 
     return [...grouped.values()].sort((left, right) => right.points - left.points);
-  }, [game?.events]);
+  }, [gameEvents]);
 
   const eventSequence = useMemo(() => {
     return buildGameEventTimeline(game?.events || [], {

@@ -348,6 +348,18 @@ const deriveTeamStatsFromGames = (team: Team, games: TeamGame[]): TeamStats => {
   return stats;
 };
 
+const splitGamesByDate = (games: TeamGame[]) => {
+  const now = Date.now();
+  const upcomingGames = [...games]
+    .filter((game) => game.status !== "completed" && new Date(game.scheduledDate).getTime() >= now)
+    .sort((left, right) => new Date(left.scheduledDate).getTime() - new Date(right.scheduledDate).getTime());
+  const previousGames = [...games]
+    .filter((game) => game.status === "completed" || new Date(game.scheduledDate).getTime() < now)
+    .sort((left, right) => new Date(right.scheduledDate).getTime() - new Date(left.scheduledDate).getTime());
+
+  return { upcomingGames, previousGames };
+};
+
 export default function TeamViewerPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
@@ -462,6 +474,7 @@ export default function TeamViewerPage() {
 
     if (teamId) {
       fetchTeamData();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
       void fetchPlayers();
     }
   }, [teamId, fetchPlayers]);
@@ -752,13 +765,7 @@ export default function TeamViewerPage() {
 
   const hasHeaderImage = Boolean(team.backgroundImage);
   const teamCoaches = team.coaches && team.coaches.length > 0 ? team.coaches : team.coach ? [team.coach] : [];
-  const now = Date.now();
-  const upcomingGames = [...teamGames]
-    .filter((game) => game.status !== "completed" && new Date(game.scheduledDate).getTime() >= now)
-    .sort((left, right) => new Date(left.scheduledDate).getTime() - new Date(right.scheduledDate).getTime());
-  const previousGames = [...teamGames]
-    .filter((game) => game.status === "completed" || new Date(game.scheduledDate).getTime() < now)
-    .sort((left, right) => new Date(right.scheduledDate).getTime() - new Date(left.scheduledDate).getTime());
+  const { upcomingGames, previousGames } = splitGamesByDate(teamGames);
 
   return (
     <div className="min-h-screen bg-gray-50">

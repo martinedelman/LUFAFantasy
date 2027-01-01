@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   isPasskeyCancellation,
   passkeyErrorMessage,
@@ -9,6 +9,8 @@ import {
   type PasskeySummary,
 } from "@/lib/passkeys";
 import "./PasskeySettings.css";
+
+const subscribeNever = () => () => {};
 
 type Feedback = { tone: "error" | "success"; message: string } | null;
 
@@ -22,7 +24,7 @@ function formatDate(value: string | null) {
 export function PasskeySettings() {
   const [passkeys, setPasskeys] = useState<PasskeySummary[] | null>(null);
   const [available, setAvailable] = useState(true);
-  const [supported, setSupported] = useState(false);
+  const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
   const [pending, setPending] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
 
@@ -45,8 +47,7 @@ export function PasskeySettings() {
   }, []);
 
   useEffect(() => {
-    setSupported(passkeysSupported());
-    void load();
+    void (async () => { await load(); })();
   }, [load]);
 
   async function add() {

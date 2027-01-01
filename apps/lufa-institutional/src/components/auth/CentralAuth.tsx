@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { getLufaAppUrl, normalizeAuthReturnTo } from "@lufa/api-client/authUrls";
 import {
   cancelPasskeyCeremony,
@@ -14,6 +14,8 @@ import {
   signInWithPasskey,
 } from "@/lib/passkeys";
 import styles from "./CentralAuth.module.css";
+
+const subscribeNever = () => () => {};
 
 type Mode = "login" | "signup" | "verify" | "forgot-password";
 type Feedback = { tone: "error" | "success"; message: string } | null;
@@ -53,17 +55,15 @@ function useRequestFeedback(pending: boolean, action: string) {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    if (!pending) {
-      setVisible(false);
-      setStep(0);
-      return;
-    }
+    if (!pending) return;
 
     const reveal = window.setTimeout(() => setVisible(true), 700);
     const advance = window.setInterval(() => setStep((current) => Math.min(current + 1, 3)), 2_400);
     return () => {
       window.clearTimeout(reveal);
       window.clearInterval(advance);
+      setVisible(false);
+      setStep(0);
     };
   }, [pending]);
 
@@ -144,7 +144,7 @@ function Login({ returnTo }: { returnTo: string }) {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [pending, setPending] = useState(false);
   const [passkeyPending, setPasskeyPending] = useState(false);
-  const [canUsePasskey, setCanUsePasskey] = useState(false);
+  const canUsePasskey = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
   const requestMessage = useRequestFeedback(pending, "Ingresando a tu cuenta");
 
   const errors = { email: validateEmail(email), password: password ? "" : "Ingresá tu contraseña." };
@@ -152,7 +152,6 @@ function Login({ returnTo }: { returnTo: string }) {
 
   useEffect(() => {
     if (!passkeysSupported()) return;
-    setCanUsePasskey(true);
 
     // Conditional UI: el navegador sugiere las passkeys guardadas en el campo de email.
     let active = true;

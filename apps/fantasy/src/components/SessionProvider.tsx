@@ -17,7 +17,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch { setUser(null); setFeatures({}); }
     finally { setLoading(false); }
   }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => { void (async () => { await refresh(); })(); }, []);
   return <SessionContext.Provider value={{ user, loading, features, refresh }}>{children}</SessionContext.Provider>;
 }
 

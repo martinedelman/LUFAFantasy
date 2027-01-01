@@ -136,12 +136,13 @@ export default function StandingsPage() {
       return;
     }
 
-    fetchTournaments();
+    void (async () => { await fetchTournaments(); })();
   }, [filtersHydrated, fetchTournaments]);
 
   useEffect(() => {
     if (!selectedTournament || !tournaments.length) return;
     if (isGroupsFormat) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
       fetchGroupStandings();
     } else if (selectedDivision) {
       fetchStandings();

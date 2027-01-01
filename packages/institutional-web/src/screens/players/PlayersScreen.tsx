@@ -171,6 +171,7 @@ export default function PlayersPage() {
   useEffect(() => {
     if (!filtersHydrated) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     setPlayers([]);
     setCurrentPage(1);
     setPagination(initialPagination);

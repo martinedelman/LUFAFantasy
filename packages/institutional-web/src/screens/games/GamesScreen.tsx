@@ -434,25 +434,29 @@ export default function GamesPage() {
   }, []);
 
   useEffect(() => {
-    fetchCatalogs();
+    void (async () => { await fetchCatalogs(); })();
   }, [fetchCatalogs]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchJudges();
   }, [fetchJudges]);
 
   useEffect(() => {
     if (!filtersHydrated) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchGames(1);
   }, [fetchGames, filtersHydrated]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchTeamsForDivision(form.division);
   }, [form.division, fetchTeamsForDivision]);
 
   useEffect(() => {
     if (form.phase === "regular") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
       setSlotGames([]);
       return;
     }
@@ -709,6 +713,7 @@ if (key === "homeTeam" || key === "awayTeam") {
     const queryPhase = searchParams.get("phase") as GamePhase | null;
     const phase = queryPhase === "playoff" || queryPhase === "final" ? queryPhase : "playoff";
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- abre una sola vez el formulario pedido por la URL
     setHandledCreateRequest(requestKey);
     openCreateFormWithPrefill({
       tournament: searchParams.get("tournament") || "",

@@ -109,6 +109,7 @@ export default function PrintTemplatePage() {
     if (authLoading) return;
 
     if (user?.role !== "admin") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
       setLoading(false);
       return;
     }
