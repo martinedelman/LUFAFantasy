@@ -14,17 +14,6 @@ const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   {
-    // Reglas de React Compiler que eslint-config-next 16 activa como error. El código
-    // existente todavía no las cumple, así que quedan como aviso hasta corregirlo.
-    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
-    rules: {
-      "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/preserve-manual-memoization": "warn",
-      "react-hooks/refs": "warn",
-      "react-hooks/purity": "warn",
-    },
-  },
-  {
     files: ["packages/**/*.{ts,tsx}"],
     rules: {
       "@next/next/no-html-link-for-pages": "off",

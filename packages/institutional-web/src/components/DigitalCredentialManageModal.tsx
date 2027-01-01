@@ -131,6 +131,7 @@ export default function DigitalCredentialManageModal({ credentialId, linkPlayerI
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     setLoadError("");
     load(id).catch((error) => setLoadError(errorMessage(error)));
   }, [id, load]);

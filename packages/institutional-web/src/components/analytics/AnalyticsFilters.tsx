@@ -23,14 +23,14 @@ export function MultiSelect({ label, options, value, onChange, hint }: { label: 
   const selected = useMemo(() => new Set(value.map(String)), [value]);
 
   useEffect(() => {
-    if (!open) { setQuery(""); return; }
+    if (!open) return;
     const close = (event: MouseEvent | KeyboardEvent) => {
       if (event instanceof KeyboardEvent ? event.key === "Escape" : !rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
     searchRef.current?.focus();
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); setQuery(""); };
   }, [open]);
 
   const visible = query ? options.filter((option) => fold(option.label).includes(fold(query))) : options;

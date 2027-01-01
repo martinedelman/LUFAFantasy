@@ -101,6 +101,7 @@ export default function Toast({
 
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- secuencia la animación de entrada y salida
       setShouldRender(true);
       setIsLeaving(false);
       setDragY(0);

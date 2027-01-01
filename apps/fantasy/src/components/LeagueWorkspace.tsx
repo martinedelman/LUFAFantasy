@@ -40,10 +40,11 @@ export function LeagueWorkspace() {
     try { const value = await fantasyRequest<LeagueDetail>(`/leagues/${id}`); setLeague(value); setSeconds(remaining(value.draft?.pickDeadline || null)); }
     catch (cause) { if (!silent) setError(cause instanceof Error ? cause.message : "No pudimos cargar la liga."); }
   }, [id]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void (async () => { await load(); })(); }, [load]);
   useEffect(() => { const poll = window.setInterval(() => void load(true), 5000); return () => window.clearInterval(poll); }, [load]);
   useEffect(() => { const clock = window.setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000); return () => window.clearInterval(clock); }, []);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fuera de un draft activo se descartan los jugadores ya cargados
     if (!league?.draft || league.draft.status !== "active") { setDraftPlayers([]); return; }
     const availableIds = new Set(league.draft.availablePlayers.map((player) => player.id));
     const query = new URLSearchParams({ leagueId: id, status: "", ...(playerSearch ? { search: playerSearch } : {}), ...(playerPosition !== "Todos" ? { position: playerPosition } : {}), ...(playerTeam ? { teamId: playerTeam } : {}) });
@@ -68,6 +69,13 @@ export function LeagueWorkspace() {
     if (typeof navigator.vibrate === "function") navigator.vibrate(seconds <= 3 ? [90, 60, 90] : 70);
   }, [league?.draft?.isMyTurn, seconds]);
 
+  const availablePlayers = league?.draft?.availablePlayers;
+  const available = useMemo<DraftPlayer[]>(() => {
+    const fallback = availablePlayers || [];
+    if (!draftPlayers.length) return fallback.map((player) => ({ ...player, secondaryPosition: null, status: "active", teamId: player.kind === "team_defense" ? player.id.replace("team-defense:", "") : "", lastSeasonPoints: 0, gamesPlayed: 0, favorite: false }));
+    return [...draftPlayers].filter((player) => !playerStatus || player.status === playerStatus).sort((left, right) => Number(right.favorite) - Number(left.favorite) || right.lastSeasonPoints - left.lastSeasonPoints || left.name.localeCompare(right.name, "es"));
+  }, [draftPlayers, availablePlayers, playerStatus]);
+
   async function startDraft() { setSaving(true); setError(""); try { const value = await fantasyRequest<LeagueDetail>(`/leagues/${id}/draft`, { method: "POST" }); setLeague(value); } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos iniciar el draft."); } finally { setSaving(false); } }
   async function pick() { if (!selected) return; const selection = available.find((player) => player.id === selected); if (!selection) return; setSaving(true); setError(""); try { const body = selection.kind === "team_defense" ? { defenseTeamId: selection.teamId } : { playerId: selection.id }; const value = await fantasyRequest<LeagueDetail>(`/leagues/${id}/draft/picks`, { method: "POST", body: JSON.stringify(body) }); setLeague(value); setSelected(""); await advanceFromAction("first_pick"); } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos confirmar la selección."); } finally { setSaving(false); } }
   async function toggleDraftFavorite(player: DraftPlayer) {
@@ -76,11 +84,6 @@ export function LeagueWorkspace() {
       setDraftPlayers((current) => current.map((item) => item.id === player.id ? { ...item, favorite: !item.favorite } : item));
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos actualizar el favorito."); }
   }
-  const available = useMemo<DraftPlayer[]>(() => {
-    const fallback = league?.draft?.availablePlayers || [];
-    if (!draftPlayers.length) return fallback.map((player) => ({ ...player, secondaryPosition: null, status: "active", teamId: player.kind === "team_defense" ? player.id.replace("team-defense:", "") : "", lastSeasonPoints: 0, gamesPlayed: 0, favorite: false }));
-    return [...draftPlayers].filter((player) => !playerStatus || player.status === playerStatus).sort((left, right) => Number(right.favorite) - Number(left.favorite) || right.lastSeasonPoints - left.lastSeasonPoints || left.name.localeCompare(right.name, "es"));
-  }, [draftPlayers, league, playerStatus]);
 
   if (!league) return <div className="shell-loading"><span className="loading-mark"><i /><i /><i /></span></div>;
   const draft = league.draft;

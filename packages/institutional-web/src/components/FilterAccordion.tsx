@@ -29,6 +29,7 @@ export default function FilterAccordion({
     const animationDuration = 300;
 
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- secuencia la animación de apertura y cierre
       setShouldRenderContent(true);
       setContentMaxHeight("0px");
       setContentOpacity(0);

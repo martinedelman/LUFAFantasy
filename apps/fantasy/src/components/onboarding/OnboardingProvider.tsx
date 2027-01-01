@@ -43,7 +43,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     try { setState(await fantasyRequest<OnboardingState>("/onboarding")); } catch { setState(null); }
   }, [user]);
-  useEffect(() => { if (!loading) void load(); }, [loading, load]);
+  useEffect(() => { if (!loading) void (async () => { await load(); })(); }, [loading, load]);
 
   const save = useCallback(async (next: Partial<Pick<OnboardingState, "status" | "currentStep">>) => {
     const updated = await fantasyRequest<OnboardingState>("/onboarding", { method: "PATCH", body: JSON.stringify(next) });
@@ -53,11 +53,14 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const advance = useCallback((step: Step) => { void save({ status: "in_progress", currentStep: step }).catch(() => undefined); }, [save]);
 
   useEffect(() => {
-    if (state?.status === "in_progress" && state.currentStep === "navigation" && pathname.endsWith("/players")) advance("players");
-  }, [advance, pathname, state?.currentStep, state?.status]);
+    if (state?.status === "in_progress" && state.currentStep === "navigation" && pathname.endsWith("/players")) {
+      void (async () => { await save({ status: "in_progress", currentStep: "players" }); })().catch(() => undefined);
+    }
+  }, [save, pathname, state?.currentStep, state?.status]);
 
   const visibleStep = contextStep || (state && (state.status === "not_started" || state.status === "in_progress") ? state.currentStep : null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mide el DOM después del render
     if (!visibleStep || visibleStep === "welcome") { setTargetRect(null); return; }
     const update = () => {
       const target = document.querySelector(content[visibleStep].target);

@@ -484,6 +484,7 @@ function AdminPanelContent() {
     const url = new URL(window.location.href);
     const tab = url.searchParams.get("tab") as AdminTab | null;
     if (tab && tabs.some((item) => item.id === tab)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lee una API del navegador que no existe en el servidor; hacerlo en el render rompe la hidratación
       setActiveTab(tab);
     }
 
@@ -505,6 +506,7 @@ function AdminPanelContent() {
   useEffect(() => {
     if (!user?.email) return;
     const storageKey = `${PENDING_SEEN_STORAGE_PREFIX}:${user.email}`;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lee una API del navegador que no existe en el servidor; hacerlo en el render rompe la hidratación
     setSeenPendingSignature(window.localStorage.getItem(storageKey) || "");
   }, [user?.email]);
 
@@ -512,6 +514,7 @@ function AdminPanelContent() {
     if (!pendingSignature || activeTab !== "pending" || !user?.email) return;
     const storageKey = `${PENDING_SEEN_STORAGE_PREFIX}:${user.email}`;
     window.localStorage.setItem(storageKey, pendingSignature);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- marca como vistos los pendientes al abrir la pestaña
     setSeenPendingSignature(pendingSignature);
   }, [activeTab, pendingSignature, user?.email]);
 

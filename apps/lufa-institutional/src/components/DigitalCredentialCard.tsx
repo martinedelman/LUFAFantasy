@@ -113,6 +113,7 @@ export function DigitalCredentialCard({ credential, initialLocale = "es", mode =
   useEffect(() => {
     try {
       const saved = localStorage.getItem("lufa-id-locale");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lee una API del navegador que no existe en el servidor; hacerlo en el render rompe la hidratación
       if (saved === "es" || saved === "en") setLocale(saved);
     } catch { /* almacenamiento no disponible */ }
   }, []);

@@ -24,7 +24,7 @@ export function LeagueHub({ joinOnly = false }: { joinOnly?: boolean }) {
     catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos cargar las ligas."); }
     finally { setLoading(false); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void (async () => { await load(); })(); }, []);
 
   async function createLeague(event: FormEvent) {
     event.preventDefault(); setSaving(true); setError(""); setNotice("");

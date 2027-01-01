@@ -213,6 +213,7 @@ export default function LiveMatchPage() {
   }, [gameId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchGameData();
   }, [fetchGameData]);
 
@@ -221,11 +222,13 @@ export default function LiveMatchPage() {
       return;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la selección editable se reinicia con cada versión del partido
     setSelectedHomePlayers(new Set((game.presentPlayers?.home || []).map(getReferenceId).filter(Boolean)));
     setSelectedAwayPlayers(new Set((game.presentPlayers?.away || []).map(getReferenceId).filter(Boolean)));
   }, [game]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- agrega borradores de jugadores nuevos sin pisar lo ya editado
     setJerseyDrafts((previousDrafts) => {
       const nextDrafts = { ...previousDrafts };
       [...homePlayers, ...awayPlayers].forEach((player) => {

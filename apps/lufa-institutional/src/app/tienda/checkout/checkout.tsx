@@ -30,6 +30,7 @@ export function StoreCheckout() {
     } finally { setLoadingQuote(false); }
   }, [cart]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
   useEffect(() => { void loadQuote(); }, [loadQuote]);
 
   function changeQuantity(itemId: string, variantId: string | null, quantity: number) {

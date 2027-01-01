@@ -29,6 +29,7 @@ export default function ProfilePage() {
     if (!user) {
       router.push("/auth/signin");
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- el formulario editable se inicializa cuando llega la sesión
       setFormData({
         name: user.name || "",
         email: user.email || "",

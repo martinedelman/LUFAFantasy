@@ -30,6 +30,7 @@ useEffect(() => {
   if (!homepageAnnouncementKey) return;
   const storageKey = `lufa-homepage-announcement:${homepageAnnouncementKey}`;
   if (window.localStorage.getItem(storageKey) === "dismissed") {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lee una API del navegador que no existe en el servidor; hacerlo en el render rompe la hidratación
     setDismissedAnnouncementKey(homepageAnnouncementKey);
   }
 }, [homepageAnnouncementKey]);

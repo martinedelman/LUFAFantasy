@@ -19,6 +19,7 @@ export default function RevealOnScroll({ children, className = "", delayMs = 0, 
     if (!element) return;
 
     if (!("IntersectionObserver" in window)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sin IntersectionObserver se muestra el contenido después de montar
       setIsVisible(true);
       return;
     }

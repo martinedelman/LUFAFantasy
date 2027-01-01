@@ -2,7 +2,7 @@
 
 import type { AnalyticsDimension, AnalyticsResultRowDto, AnalyticsVisualization } from "@lufa/contracts";
 import * as echarts from "echarts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ORDINAL_DIMENSIONS, SERIES_COLORS, formatValue } from "./analytics/analyticsModel";
 
 type Props = {
@@ -123,7 +123,8 @@ export default function AnalyticsChart({ visualization, rows, dimension, title, 
   const rowAtRef = useRef<Built["rowAt"]>(() => undefined);
   const onSelectRef = useRef(onSelect);
   const [width, setWidth] = useState(600);
-  onSelectRef.current = onSelect;
+
+  useLayoutEffect(() => { onSelectRef.current = onSelect; });
 
   useEffect(() => {
     if (!ref.current) return;

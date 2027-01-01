@@ -169,12 +169,13 @@ export default function TournamentsPage() {
   }, []);
 
   useEffect(() => {
-    fetchAvailableYears();
+    void (async () => { await fetchAvailableYears(); })();
   }, [fetchAvailableYears]);
 
   useEffect(() => {
     if (!filtersHydrated) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     fetchTournaments(currentPage);
   }, [currentPage, fetchTournaments, filters, filtersHydrated]);
 

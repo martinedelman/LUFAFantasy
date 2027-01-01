@@ -11,6 +11,7 @@ export function useCachedState<T>(key: string, initialValue: T): [T, Dispatch<Se
   useEffect(() => {
     const cachedValue = cache.get<T>(key);
     if (cachedValue !== null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hidrata desde el caché de sesión después de montar
       setValue(cachedValue);
     }
 

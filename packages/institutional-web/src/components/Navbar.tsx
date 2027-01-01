@@ -124,6 +124,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const controller = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la carga marca su estado (cargando/error/vacío) antes de pedir los datos
     refreshPendingCorrections(controller.signal);
 
     return () => {

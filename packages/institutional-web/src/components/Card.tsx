@@ -67,6 +67,7 @@ export default function Card({
 
   useEffect(() => {
     if (!backgroundImage) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sigue el estado de carga de la imagen en el navegador
       setBackgroundState("error");
       return;
     }
